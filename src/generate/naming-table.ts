@@ -10,10 +10,10 @@ export type EscalaId =
 export type Escalas = Record<EscalaId, readonly string[]> & { ritmo: readonly string[]; sizing: readonly string[] };
 
 export type Valor =
-    | { t: 'espaciado'; auto?: boolean; neg?: boolean; safe?: boolean }
+    | { t: 'espaciado'; auto?: boolean; neg?: boolean; safe?: boolean; sticky?: boolean }
     | { t: 'escala'; de: EscalaId; extra?: readonly string[] }
     | { t: 'px'; extra?: readonly string[]; patron?: RegExp }
-    | { t: 'conteo'; extra?: readonly string[]; patron?: RegExp }
+    | { t: 'conteo'; extra?: readonly string[]; patron?: RegExp; neg?: boolean }
     | { t: 'palabras'; lista: readonly string[]; patron?: RegExp }
     | { t: 'color'; extra?: readonly string[]; ancho?: boolean; anchoSolo?: boolean }
     | { t: 'ring-shadow' }
@@ -26,6 +26,7 @@ export interface Prefijo {
 }
 
 const ESP: Valor = { t: 'espaciado' };
+const ESPK: Valor = { t: 'espaciado', sticky: true };
 const ESPS: Valor = { t: 'espaciado', safe: true };
 const ESPN: Valor = { t: 'espaciado', neg: true, auto: true };
 const PX: Valor = { t: 'px' };
@@ -88,9 +89,12 @@ export const PREFIJOS: Record<string, Prefijo> = {
     'line-clamp': { prop: 'line-clamp', valor: { t: 'conteo', extra: ['none'] } },
     valign: { prop: 'vertical-align', valor: { t: 'palabras', lista: ['baseline', 'top', 'middle', 'bottom'] } },
     color: { prop: 'color', valor: { t: 'color', extra: ['white', 'black'] } },
-    bg: { prop: 'background-color', valor: { t: 'color', extra: ['white', 'black', 'transparent', 'glow-brand', 'glow-accent', 'highlight', 'highlight-strong'] } },
+    bg: { prop: 'background-color / background-image (gradiente)', valor: { t: 'color', extra: ['white', 'black', 'transparent', 'glow-brand', 'glow-accent', 'highlight', 'highlight-strong', 'linear-to-t', 'linear-to-b', 'linear-to-s', 'linear-to-e'] } },
+    from: { prop: 'parada inicial del gradiente', valor: { t: 'color', extra: ['white', 'black', 'transparent'] } },
+    via: { prop: 'parada intermedia del gradiente', valor: { t: 'color', extra: ['white', 'black', 'transparent'] } },
+    to: { prop: 'parada final del gradiente', valor: { t: 'color', extra: ['white', 'black', 'transparent'] } },
     accent: { prop: 'accent-color', valor: { t: 'palabras', lista: ['brand', 'accent', 'auto'] } },
-    border: { prop: 'border', valor: { t: 'color', ancho: true, anchoSolo: true, extra: ['none', 'transparent', 'separator'] } },
+    border: { prop: 'border', valor: { t: 'color', ancho: true, anchoSolo: true, extra: ['none', 'transparent', 'separator', 'solid', 'dashed', 'dotted'] } },
     'border-t': { prop: 'border-top', valor: COLB },
     'border-b': { prop: 'border-bottom', valor: COLB },
     'border-s': { prop: 'border-inline-start', valor: COLB },
@@ -103,7 +107,7 @@ export const PREFIJOS: Record<string, Prefijo> = {
     ring: { prop: 'box-shadow', valor: { t: 'color', anchoSolo: true } },
     'ring-shadow': { prop: 'box-shadow', valor: { t: 'ring-shadow' } },
     'focus-ring': { prop: 'color del foco', valor: { t: 'familia', extra: ['primary'] } },
-    divide: { prop: 'border-width (hijos)', valor: { t: 'palabras', lista: ['x', 'y'] } },
+    divide: { prop: 'border-width (hijos) / estilo del trazo', valor: { t: 'palabras', lista: ['x', 'y', 'dashed', 'dotted'] } },
     radius: { prop: 'border-radius', valor: { t: 'escala', de: 'radius' } },
     ...Object.fromEntries(
         (['ss', 'se', 'es', 'ee', 's', 'e'] as const).map((l) => [`radius-${l}`, { prop: 'border-radius (esquina lógica)', valor: { t: 'palabras', lista: ['inherit'] } } as Prefijo]),
@@ -146,6 +150,14 @@ export const PREFIJOS: Record<string, Prefijo> = {
     cursor: { prop: 'cursor', valor: { t: 'palabras', lista: ['pointer', 'not-allowed', 'default', 'wait', 'grab', 'grabbing', 'col-resize', 'row-resize', 'ew-resize', 'ns-resize', 'nwse-resize', 'nesw-resize', 'cell'] } },
     select: { prop: 'user-select', valor: { t: 'palabras', lista: ['none', 'text', 'all', 'auto'] } },
     'pointer-events': { prop: 'pointer-events', valor: { t: 'palabras', lista: ['none', 'auto'] } },
+    'scroll-pt': { prop: 'scroll-padding-block-start', valor: ESPK },
+    'scroll-pb': { prop: 'scroll-padding-block-end', valor: ESP },
+    'scroll-ps': { prop: 'scroll-padding-inline-start', valor: ESP },
+    'scroll-pe': { prop: 'scroll-padding-inline-end', valor: ESP },
+    'scroll-mt': { prop: 'scroll-margin-block-start', valor: ESPK },
+    'scroll-mb': { prop: 'scroll-margin-block-end', valor: ESP },
+    'scroll-ms': { prop: 'scroll-margin-inline-start', valor: ESP },
+    'scroll-me': { prop: 'scroll-margin-inline-end', valor: ESP },
     snap: { prop: 'scroll-snap-*', valor: { t: 'palabras', lista: ['x', 'y', 'both', 'none', 'start', 'center', 'end', 'align-none'] } },
     appearance: { prop: 'appearance', valor: { t: 'palabras', lista: ['none'] } },
     scheme: { prop: 'color-scheme + color', valor: { t: 'palabras', lista: ['dark', 'light'] } },
@@ -159,7 +171,7 @@ export const PREFIJOS: Record<string, Prefijo> = {
     animate: { prop: 'animation', valor: { t: 'palabras', lista: ['spin'] } },
     scale: { prop: 'transform: scale', valor: { t: 'conteo', extra: ['var'] } },
     origin: { prop: 'transform-origin', valor: { t: 'palabras', lista: ['top-left'] } },
-    rotate: { prop: 'transform: rotate', valor: { t: 'conteo' } },
+    rotate: { prop: 'rotate', valor: { t: 'conteo', extra: ['var'], neg: true } },
 };
 
 export const TEXTO_LEGADO: { patron: RegExp; sucesor: (v: string) => string }[] = [
@@ -194,9 +206,9 @@ export const CONTEXTOS: readonly string[] = ['compact'];
 export const MARCADORES: readonly string[] = ['group', 'peer'];
 
 export const COMPONENTES: readonly string[] = [
-    'icon', 'button', 'badge', 'calendar', 'card', 'checkbox', 'combobox', 'command',
+    'icon', 'button', 'badge', 'calendar', 'card', 'carousel', 'checkbox', 'combobox', 'command',
     'datepicker', 'drawer', 'empty', 'input', 'menu', 'modal', 'nav', 'note', 'number', 'pager', 'pagination',
-    'radio', 'segmented', 'select', 'sidebar', 'slider', 'table', 'tabs', 'textarea', 'toc', 'toggle',
+    'radio', 'segmented', 'select', 'sidebar', 'slider', 'stepper', 'table', 'tabs', 'textarea', 'toc', 'toggle', 'toggle-group',
     'tooltip', 'popover', 'toaster', 'toast', 'spinner', 'avatar', 'accordion', 'progress', 'skeleton', 'kbd', 'tag',
     'banner', 'link', 'collapsible', 'context', 'breadcrumbs', 'separator', 'code', 'inline-code', 'loading-dots',
     'file-upload', 'scroll-area', 'aspect-ratio', 'grid-container', 'required-proxy',
@@ -245,7 +257,7 @@ export function esColor(v: string, familias: readonly string[], extra: readonly 
 export function valorValido(valor: Valor, v: string, esc: Escalas, familias: readonly string[]): boolean {
     switch (valor.t) {
         case 'espaciado':
-            return esc.ritmo.includes(v) || esc.sizing.includes(v) || (!!valor.auto && v === 'auto') || (!!valor.safe && v === 'safe');
+            return esc.ritmo.includes(v) || esc.sizing.includes(v) || (!!valor.auto && v === 'auto') || (!!valor.safe && v === 'safe') || (!!valor.sticky && v === 'sticky');
         case 'escala':
             return esc[valor.de].includes(v) || (valor.extra?.includes(v) ?? false) || (valor.de === 'radius' && v === 'none');
         case 'px':
@@ -295,7 +307,7 @@ export function validarAtomico(nombre: string, esc: Escalas, familias: readonly 
     v = v.replace(/-(negative|important)$/, '');
     const neg = v.startsWith('neg-');
     if (neg) {
-        if (def.valor.t === 'espaciado' && def.valor.neg) {
+        if ((def.valor.t === 'espaciado' || def.valor.t === 'conteo') && def.valor.neg) {
             v = v.slice(4);
             if (['auto', 'none', '0'].includes(v)) out.push({ regla: 'valor', detalle: `neg-${v} no tiene sentido; se escribe ${v}` });
         } else out.push({ regla: 'valor', detalle: `neg- no corresponde a ${p}` });

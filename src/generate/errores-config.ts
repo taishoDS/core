@@ -10,6 +10,8 @@ export interface ConfigErrorParams {
 	'unsafe-value': { value: string };
 	'scope-invalid': { value: unknown };
 	'dark-mode-invalid': { value: unknown };
+	/** `contrastMode` que no es `'media'` ni `'off'`. */
+	'contrast-mode-invalid': { value: unknown };
 	'out-invalid': { value: unknown };
 	'icons-html-dirs-removed': Record<string, never>;
 	'brand-required': Record<string, never>;
@@ -27,6 +29,14 @@ export interface ConfigErrorParams {
 	'screen-above-max': { name: string; px: number };
 	/** `greater`: el ancho de `name` tiene que ser mayor que el de `other` (si no, menor). */
 	'screen-order': { name: string; value: string; greater: boolean; other: string; otherValue: string };
+	'container-exists': { name: string };
+	'container-name-invalid': Record<string, never>;
+	'container-value-invalid': { value: string };
+	'container-repeated': { value: string; other: string };
+	'container-below-min': { name: string; px: number };
+	'container-above-max': { name: string; px: number };
+	/** `greater`: el ancho de `name` tiene que ser mayor que el de `other` (si no, menor). */
+	'container-order': { name: string; value: string; greater: boolean; other: string; otherValue: string };
 	'scale-exists': { name: string; themePath: string };
 	'scale-name-invalid': Record<string, never>;
 	'space-neg-prefix': Record<string, never>;
@@ -132,10 +142,16 @@ export interface ConfigErrorParams {
 	'theme-name-unknown': { scale: string; name: string; extendPath?: string };
 	/** `cornerShape` con un valor que no es `'round'` ni `'squircle'`. */
 	'corner-shape-invalid': { value: unknown };
+	/** `controlShape` con un valor que no es `'scale'` ni `'pill'`. */
+	'control-shape-invalid': { value: unknown };
 	/** Una clave de `seedFit` que no es una familia de color del tema. `families`: las que sí lo son; `suggestion`: la más parecida. */
 	'seed-fit-key-unknown': { key: string; families: string[]; suggestion?: string };
 	/** Un valor de `seedFit` que no es `'shift'` ni `'keep'`. */
 	'seed-fit-value-invalid': { value: unknown };
+	/** `moreContrast` que no es un objeto. */
+	'more-contrast-invalid': { value: unknown };
+	/** `moreContrast.adjust` que no es `'aliases'` ni `'scales'`. */
+	'more-contrast-adjust-invalid': { value: unknown };
 	/** Un valor del tipo equivocado para su escala. */
 	'value-type-invalid': { kind: 'integer' | 'font-weight' | 'opacity' | 'duration' | 'iterations' | 'px'; value: unknown };
 	/** Un nivel de `extend.sizing` que ya está en la escala de fábrica o repetido en la lista. */
@@ -144,8 +160,16 @@ export interface ConfigErrorParams {
 	'font-size-needs-line-height': { name: string };
 	/** Un nombre de escala numérica que no es un número del rango. */
 	'scale-name-numeric': { range: string };
+	/** Un nombre de plantilla de columnas hecho sólo de dígitos: chocaría con `grid-cols-3`. */
+	'scale-name-only-digits': { example: string };
 	'theme-component-unknown': { slug: string; suggestion?: string };
 	'theme-component-token-unknown': { slug: string; key: string; suggestion?: string };
+	/** Un componente del Core que existe pero no declara tokens que el tema pueda cambiar. */
+	'theme-component-no-tokens': { slug: string };
+	/** El valor de un token no es del tipo que el componente declara (`pad: 'red'` en una medida). */
+	'theme-component-token-type': { slug: string; key: string; type: 'color' | 'length' | 'duration'; value: string };
+	/** Los `tipos` o los `pares` de un componente no cuadran con sus `tokens`. */
+	'ext-token-meta': { slug: string; reason: 'type-unknown-key' | 'type-invalid' | 'type-mismatch' | 'pair-unknown-token' | 'pair-not-color' | 'pair-target' | 'pair-shape'; key: string };
 }
 
 export type ConfigErrorCode = keyof ConfigErrorParams;

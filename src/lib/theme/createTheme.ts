@@ -16,6 +16,15 @@ import { effectiveNeutrals } from './neutrals';
 import { MEDIA_OSCURO, RAIZ_POR_SISTEMA, type DarkMode } from './modo-oscuro';
 import { luzOscuro, opcionesDeTema } from './opciones';
 import { bloqueSinLightDark } from './sin-light-dark';
+import { masContraste, type AvisoMas } from './mas-contraste';
+import { avisarMasContraste } from './aviso-mas-contraste';
+import { avisarParesFijados } from './aviso-pares';
+import { contornoDeCaja, contornoDeCampo } from './contornos';
+import { avisosDePares } from './pares-fijados';
+import type { ParamsParFijado } from './pares-fijados';
+import { semanticosDeFabrica } from './semanticos';
+import { DEFAULT_STATES } from './default-states';
+import { MEDIA_MAS, type ContrastMode } from './modo-contraste';
 import { densitySpacingCompact } from './density-scale';
 import { radius as radiusDeFabrica, radiosSquircle } from './radius-scale';
 import { reducedMotionDuration, reducedMotionIterations } from './motion-scale';
@@ -23,7 +32,7 @@ import { interlineadoRtl, letterSpacing as letterSpacingDeFabrica, reglaRtl, tra
 import { anchosDeFocoEnCero, textoBordeEnCero } from './aviso-borde';
 import type { ThemeDef } from './theme-def';
 
-export type { DarkMode };
+export type { DarkMode, ContrastMode };
 
 type Paletas = Record<string, Record<string, string>>;
 
@@ -33,6 +42,8 @@ let sheet: CSSStyleSheet | null = null;
 export interface CreateThemeOptions {
     /** Cómo se activa el modo oscuro; se usa el mismo valor que `darkMode` en la config. Hace falta para los materiales propios y en navegadores sin `light-dark()`. Predeterminado: `'class'`. */
     darkMode?: DarkMode;
+    /** Cómo se activa el modo de más contraste; se usa el mismo valor que `contrastMode` en la config. Predeterminado: `'media'`. */
+    contrastMode?: ContrastMode;
 }
 
 function tallesDeDensidad(def: ThemeDef, modo: 'comfortable' | 'compact'): string {
@@ -56,13 +67,17 @@ function avisarAnchosEnCero(borderWidths: Record<string, string> | undefined): v
 function escalasDeTema(def: ThemeDef): [string, Record<string, string> | undefined][] {
     return [
         ['--ts-fontsize-', def.fontSizes], ['--ts-lh-', def.lineHeights], ['--ts-ls-', def.letterSpacing], ['--ts-fw-', def.fontWeights],
-        ['--ts-border-width-', def.borderWidths], ['--ts-blur-', def.blurs], ['--ts-z-', def.zIndex], ['--ts-opacity-', def.opacities],
+        ['--ts-border-width-', def.borderWidths], ['--ts-blur-', def.blurs], ['--ts-grid-cols-', def.gridCols], ['--ts-z-', def.zIndex], ['--ts-opacity-', def.opacities],
         ['--ts-screen-', def.screens], ['--ts-duration-', def.motion?.durations], ['--ts-duration-', def.motion?.loops], ['--ts-iterations-', def.motion?.iterations], ['--ts-ease-', def.motion?.easings],
     ];
 }
 
 /** Construye el CSS del tema (parte pura, testeable sin DOM). */
-export function buildThemeCss(def: ThemeDef, { darkMode = 'class' }: CreateThemeOptions = {}): string {
+export function buildThemeCss(def: ThemeDef, opciones: CreateThemeOptions = {}): string {
+    return construirTema(def, opciones).css;
+}
+
+function construirTema(def: ThemeDef, { darkMode = 'class', contrastMode = 'media' }: CreateThemeOptions): { css: string; avisos: AvisoMas[]; pares: ParamsParFijado[] } {
     const ov: ThemeDef = def.locked ? { colors: def.colors, primary: def.primary, focusRing: def.focusRing } : def;
     const eff = effectiveNeutrals(ov.neutral);
     const seeds = { ...def.colors, ...(ov.states ?? {}) };
@@ -82,10 +97,14 @@ export function buildThemeCss(def: ThemeDef, { darkMode = 'class' }: CreateTheme
     let root = '';
     if (ov.neutral) root += claroYOscuro(eff.light, eff.dark);
     root += claroYOscuro(lightColors, darkColors);
+    // El contorno de los campos lo elige el motor midiendo contra los grises del tema: con neutros propios (tinte o literales) se vuelve a elegir.
+    if (ov.neutral) { const contorno = contornoDeCampo(eff); const caja = contornoDeCaja(eff, effectiveNeutrals(ov.neutral, 'p3')); root += `--ts-color-field-border:${contorno.reposo};--ts-color-field-border-hover:${contorno.hover};--ts-color-field-box-border:${caja.reposo};--ts-color-field-box-border-hover:${caja.hover};`; }
     if (ov.neutral?.fixed) for (const [k, v] of Object.entries(ov.neutral.fixed)) root += `--color-${k}:${v};`;
     if (ov.semantic) for (const [k, v] of Object.entries(ov.semantic)) root += `--ts-color-${k}:${v};`;
     if (ov.radius) for (const [k, v] of Object.entries(ov.radius)) root += `--ts-radius-${k}:${v};`;
     if (ov.cornerShape === 'round') root += '--ts-corner-shape:round;';
+    if (ov.controlShape === 'pill') root += '--ts-control-radius:var(--ts-radius-full);--ts-control-corner-shape:round;';
+    if (ov.controlShape === 'scale') root += '--ts-control-radius:initial;--ts-control-corner-shape:initial;';
     if (ov.spacing?.gaps) for (const [k, v] of Object.entries(ov.spacing.gaps)) root += `--ts-gap-${k}:${v};`;
     if (ov.spacing?.spaces) for (const [k, v] of Object.entries(ov.spacing.spaces)) root += `--ts-space-${k}:${v};`;
     if (ov.shadows) for (const [k, v] of Object.entries(ov.shadows)) root += `--ts-shadow-${k}:${v};`;
@@ -144,7 +163,21 @@ export function buildThemeCss(def: ThemeDef, { darkMode = 'class' }: CreateTheme
         squircle = `@supports (corner-shape:squircle){:root{--ts-corner-shape:squircle;${Object.entries(subidos).map(([k, v]) => `--ts-radius-${k}:${v};`).join('')}}}`;
     }
 
-    return `:root{${root}}${squircle}${rtl}${bloqueCompacto}${materiales}${bloqueP3}${bloqueSinLightDark(root, darkMode)}${bloqueReducido}`;
+    const mas = contrastMode === 'off' ? undefined : masContraste({
+        tema: 'runtime', def, ov, eff, effP3, seeds, primaria: semillaDelPrimario,
+        normal: { srgb, prim, p3: p3Semillas, primP3 },
+        estados: Object.keys(ov.states ?? {}).map((nombre) => ({ nombre, custom: !Object.hasOwn(DEFAULT_STATES, nombre) })),
+        soloTema: true,
+    });
+    let masRaiz = '', bloqueMas = '';
+    if (mas?.root.length) {
+        for (const [k, l, d] of mas.root) masRaiz += `${k}:${luzOscuro(l, d)};`;
+        bloqueMas += `@media ${MEDIA_MAS}{:root{${masRaiz}}}`;
+    }
+    if (mas?.p3.length) bloqueMas += `@media ${MEDIA_MAS} and (color-gamut:p3){:root{${mas.p3.map(([k, l, d]) => `${k}:${luzOscuro(l, d)};`).join('')}}}`;
+
+    const pares = avisosDePares({ tema: 'runtime', def, ov, eff, colores: { light: { ...eff.light, ...lightColors }, dark: { ...eff.dark, ...darkColors } }, semantic: { ...semanticosDeFabrica(eff), ...(ov.semantic ?? {}) } });
+    return { css: `:root{${root}}${squircle}${rtl}${bloqueCompacto}${materiales}${bloqueP3}${bloqueMas}${bloqueSinLightDark(root, darkMode, '', masRaiz)}${bloqueReducido}`, avisos: mas?.avisos ?? [], pares };
 }
 
 function avisarSemillasDelTema(def: ThemeDef): void {
@@ -152,7 +185,7 @@ function avisarSemillasDelTema(def: ThemeDef): void {
     const seeds = { ...def.colors, ...(def.locked ? {} : def.states ?? {}) };
     const semillaDelPrimario = semillaPrimaria(def);
     const escalas = { ...paletasDeSemillas(seeds, eff, 'srgb', { fit: def.seedFit }).escalas, ...paletasDePrimario(semillaDelPrimario, eff, 'srgb', { fit: def.seedFit }).escalas };
-    avisarSemillasEntrePasos(escalas, semillaDelPrimario === undefined ? seeds : { ...seeds, primary: semillaDelPrimario }, SHADES);
+    avisarSemillasEntrePasos(escalas, semillaDelPrimario === undefined ? seeds : { ...seeds, primary: semillaDelPrimario }, SHADES, eff);
 }
 
 /**
@@ -170,7 +203,10 @@ export function createTheme(def: ThemeDef, opciones: CreateThemeOptions = {}): v
         sheet = new CSSStyleSheet();
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     }
-    sheet.replaceSync(buildThemeCss(def, opciones));
+    const { css, avisos, pares } = construirTema(def, opciones);
+    sheet.replaceSync(css);
+    avisarMasContraste(avisos);
+    avisarParesFijados(pares);
     avisarAnchosEnCero(def.locked ? undefined : def.borderWidths);
     avisarSemillasDelTema(def);
     avisarSemillasBlancas({ ...def.colors, ...(def.states ?? {}), ...(def.primary === undefined ? {} : { primary: def.primary }) });

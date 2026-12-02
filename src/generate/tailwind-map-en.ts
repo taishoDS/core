@@ -83,8 +83,12 @@ const REGLAS: Regla[] = [
     ],
     [/^el corte (\w+) no está en las pantallas del Core; se agrega con extend\.screens$/, 'the $1 breakpoint isn’t one of Core’s screens; add it with extend.screens'],
     [
-        /^valores arbitrarios: el vocabulario es cerrado\. La escotilla es un token del config \(taisho\.user\.ts\) o una utilidad propia en `utilities`$/,
-        'arbitrary values—the vocabulary is closed. The way out is a token in your config (taisho.config.ts) or your own utility in `utilities`',
+        /^valores arbitrarios: el vocabulario es cerrado\. La escotilla es un token del config \(`extend`\) o una utilidad propia en `utilities`$/,
+        'arbitrary values—the vocabulary is closed. The way out is a token in your config (`extend`) or your own utility in `utilities`',
+    ],
+    [
+        /^una plantilla de columnas propia no viene de fábrica: se declara en `extend\.gridCols` \(`\{ 'form-row': 'minmax\(0,2fr\) 7rem 7rem' \}`, con `_` pasado a espacios\) y se usa como `grid-cols-form-row`; `subgrid` y `none` se declaran igual \(`\{ subgrid: 'subgrid' \}`\) y la clase queda con el mismo nombre$/,
+        'a custom column template doesn’t ship: declare it in `extend.gridCols` (`{ \'form-row\': \'minmax(0,2fr) 7rem 7rem\' }`, with `_` turned into spaces) and use it as `grid-cols-form-row`; `subgrid` and `none` are declared the same way (`{ subgrid: \'subgrid\' }`) and the class keeps its name',
     ],
     [
         /^variantes fuera de la lista cerrada: las de estado que existen son hover, focus, focus-visible, active, disabled, checked, invalid, group-\*, peer-\*, aria-<estado>, data-<nombre> \(sólo presencia\) y print; para lo demás, una clase propia en tu CSS$/,
@@ -108,16 +112,22 @@ const REGLAS: Regla[] = [
         'the ring goes from 1 to 4 (`ring-1`…`ring-4`): there’s no `ring` without a number, `ring-0`, `ring-8`, or `ring-inset`. The focus ring comes from the reset (`:focus-visible`) and each component',
     ],
     [/^no hay `outline-hidden`: para quitar el contorno, `outline-none`$/, 'there’s no `outline-hidden`: to remove the outline, use `outline-none`'],
-    [/^sólo existe `rotate-180`: no hay otros giros; para otro ángulo, una utilidad propia en `utilities`$/, 'only `rotate-180` exists, there are no other rotations; for another angle, your own utility in `utilities`'],
     [
-        /^el estilo del borde no es una clase aparte: los bordes de TaishoDS son sólidos; para guiones o puntos, una utilidad propia en `utilities`$/,
-        'border style isn’t a separate class—TaishoDS borders are solid; for dashes or dots, your own utility in `utilities`',
+        /^el giro tiene pasos fijos: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45` y `rotate-neg-90`; para otro ángulo, `rotate-var` con `--ts-rotate: 30deg`$/,
+        'rotation has fixed steps: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45`, and `rotate-neg-90`; for another angle, `rotate-var` with `--ts-rotate: 30deg`',
+    ],
+    [
+        /^el estilo del borde es `border-solid`, `border-dashed` o `border-dotted`; para otro, una utilidad propia en `utilities`$/,
+        'the border style is `border-solid`, `border-dashed`, or `border-dotted`; for another one, your own utility in `utilities`',
     ],
     [
         /^no hay filtros de color: sólo `blur-\*` y `backdrop-blur-\*`; para otro filtro, una utilidad propia en `utilities`$/,
         'there are no color filters, only `blur-*` and `backdrop-blur-*`; for another filter, your own utility in `utilities`',
     ],
-    [/^no hay gradientes: el fondo es un color de la escala; para un gradiente, una utilidad propia en `utilities`$/, 'there are no gradients—the background is a color from the scale; for a gradient, your own utility in `utilities`'],
+    [
+        /^los gradientes son lineales hacia arriba, abajo, el inicio o el fin \(`bg-linear-to-t\|b\|s\|e`\) con paradas de color \(`from-\*`, `via-\*`, `to-\*`\): no hay diagonales, ángulos, radiales ni cónicos; para eso, una utilidad propia en `utilities`$/,
+        'gradients are linear toward the top, bottom, start, or end (`bg-linear-to-t|b|s|e`) with color stops (`from-*`, `via-*`, `to-*`): there are no diagonals, angles, radial, or conic gradients; for those, your own utility in `utilities`',
+    ],
     [/^el ancho tiene nombre: `border-1` es 1px \(Tailwind dice `border`\)$/, 'the width has a name—`border-1` is 1px (Tailwind just says `border`)'],
     [
         /^misma intención, otra implementación: es un `box-shadow` que pisa a `shadow-\*` \(Tailwind los suma\)$/,
@@ -139,6 +149,27 @@ const REGLAS: Regla[] = [
     [
         /^quita también el contorno del foco \(`:focus-visible`\): sin otro indicador de foco, el teclado queda sin referencia$/,
         'it also removes the focus outline (`:focus-visible`): without another focus indicator, keyboard users lose their place',
+    ],
+    [/^-180° y 180° dan el mismo giro$/, '-180° and 180° are the same turn'],
+    [
+        /^misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho \(1px\) y toma el color de `divide-<color>`, que no existe en el DS$/,
+        'same intent, different value: it draws 1px in `gray-200` between the children; Tailwind’s `divide-x` sets the width (1px) and takes its color from `divide-<color>`, which doesn’t exist here',
+    ],
+    [
+        /^el estilo del trazo de los divisores: va en el contenedor, junto a `divide-x` o `divide-y`$/,
+        'the stroke style of the dividers: it goes on the container, next to `divide-x` or `divide-y`',
+    ],
+    [
+        /^parada (inicial|intermedia|final) del gradiente: hace falta `bg-linear-to-\*` para que se vea$/,
+        (_, parada) => `${{ inicial: 'first', intermedia: 'middle', final: 'last' }[parada]} stop of the gradient—it needs \`bg-linear-to-*\` to show`,
+    ],
+    [
+        /^va junto a un borde \(`border-N` o `border-t-<familia>-<n>`\): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden$/,
+        'goes with a border (`border-N` or `border-t-<family>-<n>`): it draws the style on the sides that border draws, not on the others; in any order',
+    ],
+    [
+        /^sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos$/,
+        'logical direction—it points to the start or the end of reading and flips in RTL; Tailwind’s `to-r` and `to-l` are physical',
     ],
     [
         /^además del color dibuja el aro: 1px \(`ring-blue-500` de Tailwind sólo pinta el color y necesita `ring-N` para verse\)$/,
@@ -162,6 +193,8 @@ const FAMILIAS: Record<string, string> = {
     opacidad: 'opacity',
     'z-index': 'z-index',
     movimiento: 'motion',
+    transformación: 'transform',
+    gradiente: 'gradient',
     borde: 'border',
     blur: 'blur',
     display: 'display',

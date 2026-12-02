@@ -1,6 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { oklchToLinear, wcagRatio } from '../lib/theme/color-math';
 import { resolveThemeTokens } from './emit-tokens';
+import { comodo } from './valor-token';
 import type { TaishoExtensions } from './extension';
 import { deriveThemeVocabulary, type TaishoConfig } from './vocabulary';
 
@@ -153,7 +154,7 @@ export function resolveThemeColors(config: TaishoConfig, extensions: TaishoExten
 	const { themeEntries, userFonts, defaultStates, userScales } = deriveThemeVocabulary(config, extensions);
 	const salida: Record<string, ThemeColors> = {};
 	for (const entry of themeEntries) {
-		const t = resolveThemeTokens(entry, userFonts, defaultStates, userScales, extensions);
+		const t = resolveThemeTokens(entry, userFonts, defaultStates, userScales, extensions, 'off');
 		const declaradas: Record<Modo, Variables> = { light: {}, dark: {} };
 		const poner = (nombre: string, claro: string, oscuro: string = claro): void => {
 			declaradas.light[nombre] = claro;
@@ -165,18 +166,11 @@ export function resolveThemeColors(config: TaishoConfig, extensions: TaishoExten
 		for (const [k, v] of Object.entries(t.fixed)) poner(`--color-${k}`, v);
 		for (const [k, v] of Object.entries(t.semantic)) poner(`--ts-color-${k}`, v);
 		for (const [nombre, estado] of Object.entries(t.states)) {
-			if (estado.kind === 'status') {
-				poner(`--ts-color-${nombre}`, `var(--color-${nombre}-500)`);
-				poner(`--ts-color-${nombre}-bg`, `var(--color-${nombre}-100)`);
-				poner(`--ts-color-${nombre}-border`, `var(--color-${nombre}-200)`);
-				poner(`--ts-color-${nombre}-contrast`, `var(--color-${nombre}-500-contrast)`);
-				poner(`--ts-color-${nombre}-text`, `var(--color-${nombre}-700)`);
-			} else {
-				poner(`--ts-color-${nombre}`, `oklch(${estado.l} ${estado.c} ${estado.h})`);
-				poner(`--ts-color-${nombre}-bg`, `var(--color-${nombre}-100)`);
-				poner(`--ts-color-${nombre}-border`, `var(--color-${nombre}-200)`);
-				poner(`--ts-color-${nombre}-contrast`, estado.contrastLight, estado.contrastDark);
-			}
+			poner(`--ts-color-${nombre}`, `var(--color-${nombre}-600)`);
+			poner(`--ts-color-${nombre}-bg`, `var(--color-${nombre}-100)`);
+			poner(`--ts-color-${nombre}-border`, `var(--color-${nombre}-200)`);
+			poner(`--ts-color-${nombre}-contrast`, `var(--color-${nombre}-600-contrast)`);
+			if (estado.kind === 'status') poner(`--ts-color-${nombre}-text`, `var(--color-${nombre}-700)`);
 		}
 		poner('--ts-focus-ring-color', t.focusRing ?? 'var(--color-brand-solid)');
 		const { light: matClaro, dark: matOscuro } = t.material;
@@ -185,7 +179,7 @@ export function resolveThemeColors(config: TaishoConfig, extensions: TaishoExten
 			else if (matOscuro?.[clave]) declaradas.dark[`--ts-material-${nombre}`] = matOscuro[clave]!;
 		}
 		for (const { prefix, tokens } of Object.values(t.components)) {
-			for (const [k, v] of Object.entries(tokens)) if (PARECE_COLOR.test(v.trim())) poner(`--ts-${prefix}-${k}`, v);
+			for (const [k, v] of Object.entries(tokens)) if (PARECE_COLOR.test(comodo(v).trim())) poner(`--ts-${prefix}-${k}`, comodo(v));
 		}
 		poner('--ts-spotlight-color', t.spotlight.light, t.spotlight.dark);
 		const tema: ThemeColors = { light: {}, dark: {} };

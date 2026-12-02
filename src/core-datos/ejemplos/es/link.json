@@ -9,6 +9,6 @@
   },
   {
     "titulo": "Enlace de pie o de menú",
-    "html": "<nav class=\"ts flex gap-base type-copy-14\" aria-label=\"Proyectos\">\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">Panel de control</a>\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">API de pagos</a>\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">Sitio marketing</a>\n</nav>"
+    "html": "<nav class=\"ts flex gap-base type-copy-14\" aria-label=\"Proyectos\">\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">Panel de control</a>\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">API de pagos</a>\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">Sitio marketing</a>\n</nav>"
   }
 ]

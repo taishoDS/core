@@ -33,8 +33,12 @@ describe('migrador Tailwind: variantes 1:1', () => {
         ['data-open:underline', 'data-open:underline'],
         ['print:hidden', 'print:hidden'],
         ['md:flex', 'md:flex'],
-        ['@2xl:flex', '@2xl:flex'],
-        ['@7xl:flex', '@7xl:flex'],
+        ['@3xs:flex', '@3xs:flex'],
+        ['@lg:flex', '@xs:flex'],
+        ['@3xl:flex', '@md:flex'],
+        ['@5xl:flex', '@lg:flex'],
+        ['@7xl:flex', '@xl:flex'],
+        ['@sm:flex', '@2xs:flex'],
         ['group-hover:underline', 'group-hover:underline'],
         ['group-hover/menu:underline', 'group-hover/menu:underline'],
         ['peer-checked:underline', 'peer-checked:underline'],
@@ -89,6 +93,11 @@ describe('migrador Tailwind: lo que no se convierte, con motivo', () => {
         ['motion-reduce:flex', 'variant', /motion/],
         ['supports-[display:grid]:flex', 'variant', /arbitrario/],
         ['2xl:flex', 'variant', /extend\.screens/],
+        ['@md:flex', 'variant', /448px.*extend\.containers/],
+        ['@2xl:flex', 'variant', /672px.*extend\.containers/],
+        ['@xl:flex', 'variant', /576px.*extend\.containers/],
+        ['@4xl:flex', 'variant', /896px.*extend\.containers/],
+        ['@6xl:flex', 'variant', /1152px.*extend\.containers/],
         ['max-2xl:flex', 'variant', /extend\.screens/],
         ['md:max-xl:flex', 'chain', /forma canónica/],
         ['data-ts-open:underline', 'variant', /gancho/],
@@ -103,6 +112,9 @@ describe('migrador Tailwind: lo que no se convierte, con motivo', () => {
         ['hover:bg-gray-500/50', 'base', /modificador de opacidad/],
         ['hover:bg-red-950', 'base', /se suma una semilla `red`/],
         ['bg-blue-500', 'base', /se suma una semilla `blue`/],
+        ['from-blue-500', 'base', /se suma una semilla `blue`/],
+        ['via-purple-500', 'base', /se suma una semilla `purple`/],
+        ['to-pink-950', 'base', /se suma una semilla `pink`/],
         ['text-blue-600', 'base', /se suma una semilla `blue`/],
         ['bg-gray-950', 'base', /escalón 950/],
         ['border-0', 'base', /border-none/],
@@ -195,5 +207,41 @@ describe('migrador Tailwind: lo que el CSS sí emite se convierte (border-N, rin
         expect(nota('ring-2')).toMatch(/box-shadow/);
         expect(nota('outline-none')).toMatch(/foco/);
         expect(nota('ml-auto')).toMatch(/lado lógico/);
+    });
+});
+
+describe('migrador Tailwind: gradientes, giro y divisores', () => {
+    it.each([
+        ['bg-gradient-to-r', 'bg-linear-to-e'],
+        ['bg-linear-to-l', 'bg-linear-to-s'],
+        ['bg-gradient-to-t', 'bg-linear-to-t'],
+        ['from-gray-500', 'from-gray-500'],
+        ['via-gray-300', 'via-gray-300'],
+        ['to-gray-100', 'to-gray-100'],
+        ['hover:from-gray-500', 'hover:from-gray-500'],
+        ['from-transparent', 'from-transparent'],
+        ['to-white', 'to-white'],
+        ['-rotate-90', 'rotate-neg-90'],
+        ['-rotate-180', 'rotate-180'],
+        ['rotate-45', 'rotate-45'],
+        ['divide-y', 'divide-y'],
+        ['divide-dashed', 'divide-dashed'],
+    ])('%s se convierte en %s', (origen, scope) => {
+        expect(ok(origen).scope).toBe(scope);
+    });
+
+    it('las paradas con una familia que el tema no tiene dicen cuál semilla sumar, sin nombres internos', () => {
+        const texto = textoMotivo(no('from-blue-500').motivo, 'es');
+        expect(texto).toMatch(/se suma una semilla `blue`/);
+        expect(texto).not.toMatch(/sinEquivalente/);
+    });
+
+    it('divide-x|y se anota como otro valor', () => {
+        expect(ok('divide-x').exacta).toBe(false);
+        expect(nota('divide-x')).toMatch(/gray-200/);
+    });
+
+    it('las diagonales siguen sin equivalente', () => {
+        expect(no('bg-gradient-to-br').tipo).toBe('base');
     });
 });

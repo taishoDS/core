@@ -61,6 +61,11 @@ describe('avisosDeMarkup — (A) clase con forma del DS que no existe', () => {
 		expect(severidades('a.html', '<div class="ts m-17"></div>')).toEqual(['error:m-17']);
 		expect(severidades('a.html', '<div class="ts max-w-screen max-w-modal"></div>')).toEqual(['error:max-w-screen', 'error:max-w-modal']);
 	});
+	it('`palabra-número` con una raíz que el DS no define (`step-2`, `col-6`) es un aviso sin sugerencia; con una raíz del DS (`p-99`) sigue siendo error', () => {
+		expect(severidades('a.html', '<div class="ts step-2 col-6 p-99"></div>')).toEqual(['warning:step-2', 'warning:col-6', 'error:p-99']);
+		expect(avisos('a.html', '<div class="ts step-2"></div>')).toEqual(['a.html:1: "step-2" no existe en el DS y no se emite.']);
+		expect(severidades('a.html', '<div class="ts bg-otra-500 gird-cols-3"></div>')).toEqual(['error:bg-otra-500', 'error:gird-cols-3']);
+	});
 	it('un nombre del DS más un sufijo propio no avisa', () => {
 		expect(avisos('a.html', '<div class="ts min-h-screen-propia col-span-full-mobile min-h-screen-mobile grid-cols-auto-fill"></div>')).toEqual([]);
 	});
@@ -171,11 +176,39 @@ describe('avisosDeMarkup: atributo que no se lee como clases (red de seguridad)'
 describe('avisosDeMarkup: nombres de Tailwind sin equivalente y el importante', () => {
 	const aviso = (content: string) => avisosEstructuradosDeMarkup([{ file: 'a.html', content }], vocabulario);
 
-	it.each(['rotate-45', 'border-dashed', 'outline-hidden', 'grayscale', 'bg-gradient-to-r'])('%s avisa con el motivo de la tabla y no se emite', (clase) => {
+	it.each(['rotate-12', 'border-double', 'outline-hidden', 'grayscale', 'bg-gradient-to-tr'])('%s avisa con el motivo de la tabla y no se emite', (clase) => {
 		const [a] = aviso(`<div class="ts ${clase}"></div>`);
 		expect(a).toMatchObject({ code: 'class-without-equivalent', rule: 'unknown-class', severity: 'warning', params: { class: clase } });
 		expect(warningLine(a, 'es')).toContain(`"${clase}" es un nombre de otro framework sin equivalente en el DS y no se emite: `);
 		expect(warningLine(a, 'en')).toContain(`"${clase}" is a name from another framework with no DS equivalent, so it isn't emitted: `);
+	});
+
+	it.each(['rotate-45', '-rotate-90', 'border-dashed', 'border-dotted', 'bg-gradient-to-r', 'bg-linear-to-b', 'from-gray-500', 'via-brand-400', 'to-transparent'])('%s ya tiene equivalente y no avisa', (clase) => {
+		const as = aviso(`<div class="ts ${clase}"></div>`);
+		expect(as.filter((a) => a.code === 'class-without-equivalent')).toEqual([]);
+	});
+
+	it('-rotate-N propone rotate-neg-N (nunca el giro al revés) y -rotate-180 propone rotate-180', () => {
+		const sug = (clase: string) => aviso(`<div class="ts ${clase}"></div>`).map((a) => ('suggestion' in a ? a.suggestion : undefined));
+		expect(sug('-rotate-90')).toEqual(['rotate-neg-90']);
+		expect(sug('-rotate-45')).toEqual(['rotate-neg-45']);
+		expect(sug('md:-rotate-90')).toEqual(['md:rotate-neg-90']);
+		expect(sug('-rotate-180')).toEqual(['rotate-180']);
+	});
+
+	it('las clases de giro del DS que no existen explican el paso o la forma correcta', () => {
+		expect(avisos('a.html', '<div class="ts rotate-neg-180"></div>')[0]).toContain('"rotate-180"');
+		expect(avisos('a.html', '<div class="ts rotate-30"></div>')[0]).toContain('el giro tiene pasos fijos');
+		expect(avisos('a.html', '<div class="ts -rotate-30"></div>')[0]).toContain('el giro tiene pasos fijos');
+		expect(avisos('a.html', '<div class="ts rotate-neg-30"></div>')[0]).toContain('el giro tiene pasos fijos');
+	});
+
+	it('bg-linear-to-r|l y bg-gradient-to-r|l explican que la dirección es lógica y proponen e|s', () => {
+		const [a] = aviso('<div class="ts bg-linear-to-r from-brand-500"></div>');
+		expect(a).toMatchObject({ code: 'physical-gradient-direction', suggestion: 'bg-linear-to-e' });
+		expect(warningLine(a, 'es')).toContain('lógica');
+		expect(warningLine(a, 'en')).toContain('logical');
+		expect(aviso('<div class="ts md:bg-gradient-to-l"></div>')[0]).toMatchObject({ suggestion: 'md:bg-linear-to-s' });
 	});
 
 	it('el motivo sale en el idioma pedido', () => {
@@ -185,8 +218,8 @@ describe('avisosDeMarkup: nombres de Tailwind sin equivalente y el importante', 
 	});
 
 	it('conserva la variante en el nombre y avisa una vez por clase', () => {
-		const as = aviso('<div class="ts md:rotate-45 grayscale"></div>');
-		expect(as.map((a) => a.params)).toMatchObject([{ class: 'md:rotate-45' }, { class: 'grayscale' }]);
+		const as = aviso('<div class="ts md:rotate-12 grayscale"></div>');
+		expect(as.map((a) => a.params)).toMatchObject([{ class: 'md:rotate-12' }, { class: 'grayscale' }]);
 	});
 
 	it.each([
@@ -207,13 +240,13 @@ describe('avisosDeMarkup: nombres de Tailwind sin equivalente y el importante', 
 	});
 
 	it('las clases propias parecidas a las de Tailwind no avisan, ni sin la llave `ts`', () => {
-		expect(avisos('a.html', '<div class="ts text-muted flex-item grid-item rotate-card"></div>')).toEqual([]);
-		expect(avisos('a.html', '<div class="rotate-45 grayscale !p-4"></div>')).toEqual([]);
+		expect(avisos('a.html', '<div class="ts text-muted flex-item grid-item rotate-hero"></div>')).toEqual([]);
+		expect(avisos('a.html', '<div class="rotate-12 grayscale !p-4"></div>')).toEqual([]);
 	});
 
 	it('una utilidad propia con el nombre de una de Tailwind cuenta como válida', () => {
-		const v = derivarVocabulario({ ...config, utilities: { grayscale: ['flex'], 'border-dashed': ['flex'] } });
-		expect(avisosDeMarkup([{ file: 'a.html', content: '<div class="ts grayscale border-dashed"></div>' }], v)).toEqual([]);
+		const v = derivarVocabulario({ ...config, utilities: { grayscale: ['flex'], 'border-double': ['flex'] } });
+		expect(avisosDeMarkup([{ file: 'a.html', content: '<div class="ts grayscale border-double"></div>' }], v)).toEqual([]);
 	});
 });
 

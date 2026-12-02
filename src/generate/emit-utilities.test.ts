@@ -31,7 +31,7 @@ describe('buildUtilitiesCSS', () => {
         }
         for (const state of ['success', 'warning', 'info', 'danger']) {
             expect(utility(`ts-color-${state}`)).toBe(
-                `color: var(--ts-color-${state}, var(--color-${state}-500));`,
+                `color: var(--ts-color-${state}-text, var(--color-${state}-700));`,
             );
         }
     });

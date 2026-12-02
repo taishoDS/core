@@ -15,7 +15,7 @@
     "dos": [
       "Group items by topic and mark the active one.",
       "Let it collapse. On small screens, the content matters more than the menu.",
-      "In the collapsed rail, the items of an expanded group stay as icons, so give each item its own. A collapsed group is not reachable until the bar is expanded."
+      "Give groups an `icon`. In the collapsed rail, each group opens its items in a flyout instead of getting lost."
     ],
     "donts": [
       "Don’t nest menus three levels deep. It turns into a maze.",
@@ -31,6 +31,18 @@
     {
       "keys": "Tab / Enter",
       "action": "In the collapsed rail, Tab moves through the items shown as icons, and Enter activates the focused one."
+    },
+    {
+      "keys": "Enter / Space / ↓",
+      "action": "On a group with an icon in the collapsed rail, opens its flyout."
+    },
+    {
+      "keys": "↑ ↓ Home End",
+      "action": "Inside the flyout, move through its items."
+    },
+    {
+      "keys": "Esc",
+      "action": "Closes the flyout and returns focus to the group’s icon."
     }
   ],
   "nucleo": "It’s a set of parts (bar, groups, items, trigger) that coordinate with each other. Collapses and expands with persistence, supports nested groups, and marks the active item. Below the breakpoint (`data-ts-breakpoint`, via `@media`), the bar hides, and the HTML includes the Drawer with the same navigation. The trigger (`data-ts-sidebar-trigger`) opens it in a narrow viewport and collapses the bar in a wide one. If you widen the viewport with the Drawer open, it closes and focus returns to the trigger."

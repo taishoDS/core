@@ -1,22 +1,36 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { AVATAR_TONES } from '../lib/core/logica/avatar';
 import { densityTokens, tr, defaultScales, type Scales } from '../config/scales';
-import { tonoDeCampo } from './foco';
+import { ANILLO_SEPARADO, tonoDeCampo } from './foco';
+import { componentesMasContraste } from './emit-mas-contraste';
+import type { ContrastMode } from '../lib/theme/modo-contraste';
 
 const AFFIX_COLOR = 'ts-color-subtle';
 const AFFIX_TEXT_14 = 'ts-text-14 ts-leading-14 ts-tracking-normal ts-weight-normal';
 const AFFIX_TEXT_16 = 'ts-text-16 ts-leading-16 ts-tracking-normal ts-weight-normal';
 
+// `attr()` con tipo (Chrome/Edge 133+, Firefox 155+): el valor de reposo se lee del HTML antes de que corra el JS.
+// Sin soporte el bloque entero se descarta y queda el respaldo de siempre (la variable que escribe el JS, o el valor por defecto).
+const ATTR_TIPADO = '@supports (width: attr(x type(*)))';
+// Relleno del Slider simple: la variable que escribe el JS y, de respaldo, el valor de reposo leído del HTML.
+const SLIDER_RELLENO = 'var(--ts-slider-fill, var(--ts-slider-fill-reposo, 0%))';
 const ANCHOR_SCOPE = '@supports (anchor-scope: all) { anchor-scope: --ts-anchor; }';
 const ANCHOR_NAME = '@supports (anchor-scope: all) { anchor-name: --ts-anchor; }';
 const ANCHOR_ROOT = '@supports (anchor-scope: all) { anchor-scope: --ts-anchor; anchor-name: --ts-anchor; }';
 const SIN_SM_LG = ':not(.size-sm, .size-lg)';
 const SIN_VARIANTE = ':not([class*="variant-"])';
-const OVERLAY_PLACED = '&.is-placed { position: fixed; inset: auto; left: var(--ts-overlay-x); top: var(--ts-overlay-y); margin: 0; transform: none; }';
-const OVERLAY_PLACED_W = '&.is-placed { position: fixed; inset: auto; left: var(--ts-overlay-x); top: var(--ts-overlay-y); margin: 0; transform: none; width: var(--ts-overlay-w); }';
+const OVERLAY_PLACED = '&.is-placed { position: fixed; inset: auto; left: var(--ts-overlay-x); top: var(--ts-overlay-y); margin: 0; transform: none; max-block-size: var(--ts-overlay-h); }';
+const OVERLAY_PLACED_W = '&.is-placed { position: fixed; inset: auto; left: var(--ts-overlay-x); top: var(--ts-overlay-y); margin: 0; transform: none; width: var(--ts-overlay-w); max-block-size: var(--ts-overlay-h); }';
 
 const FORMA_ESQUINA = 'corner-shape: var(--ts-corner-shape);';
-const RADIO_INTERNO = (contenedor: string, relleno: string) => `border-radius: max(var(--ts-radius-sm), calc(var(--ts-radius-${contenedor}) - ${relleno})); ${FORMA_ESQUINA}`;
+/** El radio de un control: el del tema si fija `controlShape: 'pill'` (`--ts-control-radius`), y si no el de la escala para su tamaño. */
+const RADIO_CONTROL = (tam: string) => `border-radius: var(--ts-control-radius, var(--ts-radius-${tam})); corner-shape: var(--ts-control-corner-shape, var(--ts-corner-shape));`;
+/** El radio de un elemento dentro de un contenedor con relleno. Con `control`, el contenedor sigue a `--ts-control-radius`. */
+const RADIO_INTERNO = (contenedor: string, relleno: string, control = false) => {
+    const radio = control ? `var(--ts-control-radius, var(--ts-radius-${contenedor}))` : `var(--ts-radius-${contenedor})`;
+    const forma = control ? 'corner-shape: var(--ts-control-corner-shape, var(--ts-corner-shape));' : FORMA_ESQUINA;
+    return `border-radius: max(var(--ts-radius-sm), calc(${radio} - ${relleno})); ${forma}`;
+};
 const RELLENO_PANEL = 'var(--ts-space-quarter)';
 
 const CLEAR_BUTTON_POS = `    position: absolute; inset-block: 0; margin-block: auto;\n`;
@@ -26,10 +40,21 @@ export function buildComponentsCSS(
     userStates: Record<string, string>,
     scales: Scales = defaultScales,
     densidadDelTema = false,
+    contrastMode: ContrastMode = 'off',
 ): string {
     const { screens } = scales;
     const STATUS = Object.keys(userStates);
-    const fieldTone = tonoDeCampo;
+    // Contorno de los controles sin relleno (Checkbox, Radio, Toggle apagado): el gris que el motor midió contra los contenedores del tema (3:1).
+    const ANILLO_CAMPO = 'box-shadow: 0 0 0 var(--ts-border-width-1) var(--ts-color-field-border, var(--color-gray-600)), var(--ts-shadow-sm);';
+    const ANILLO_CAMPO_HOVER = 'box-shadow: 0 0 0 var(--ts-border-width-1) var(--ts-color-field-border-hover, var(--color-gray-700)), var(--ts-shadow-sm);';
+    // Riel del Toggle apagado: sólo el contorno medido (sin el `--ts-shadow-sm`, que sumaba un segundo anillo).
+    const ANILLO_RIEL = 'box-shadow: 0 0 0 var(--ts-border-width-1) var(--ts-color-field-border, var(--color-gray-600));';
+    const ANILLO_RIEL_HOVER = 'box-shadow: 0 0 0 var(--ts-border-width-1) var(--ts-color-field-border-hover, var(--color-gray-700));';
+    // Ícono y franja de un aviso `warning`: el texto es `warning-700` (se lee marrón), el ícono y la franja de la Note conservan el ámbar del borde del sólido.
+    const ICONO_AVISO = 'var(--color-warning-solid-border)';
+    // Relleno sólido de una familia: el borde (`solid-border`) es el indicador de 3:1 contra la página; en las familias donde el sólido ya llega es del color del relleno.
+    const ANILLO_SOLIDO = (name: string) => `box-shadow: inset 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid-border);`;
+    const fieldTone = (name: string) => tonoDeCampo(name, contrastMode);
     const ELECCION_INVALIDA = ':has(> input[aria-invalid="true"]), [role="radiogroup"][aria-invalid="true"] *';
     const EN_ERROR = `:is(.is-invalid, ${ELECCION_INVALIDA})`;
     const deVariante = (name: string): string => (name === 'danger' ? `:is(.variant-danger, ${ELECCION_INVALIDA})` : `.variant-${name}`);
@@ -55,6 +80,8 @@ export function buildComponentsCSS(
     componentsCSS += `@keyframes ts-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }\n\n`;
     componentsCSS += `@keyframes ts-ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.4); opacity: 0; } }\n\n`;
     componentsCSS += `@keyframes ts-progress-indeterminate { 0% { inset-inline-start: -40%; } 100% { inset-inline-start: 100%; } }\n\n`;
+    // El punto actual del Carousel se llena durante el intervalo de la rotación.
+    componentsCSS += `@keyframes ts-carousel-progreso { from { inline-size: var(--ts-carousel-dot-size, var(--ts-sizing-8)); } to { inline-size: var(--_pill); } }\n\n`;
     componentsCSS += `@keyframes ts-skeleton-wave { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }\n\n`;
     componentsCSS += `@keyframes ts-ambilight-pulse {\n`;
     componentsCSS += `  0%   { transform: scale(1.1); }\n`;
@@ -66,6 +93,7 @@ export function buildComponentsCSS(
     for (const n of Object.values(scales.sizing)) componentsCSS += `  :where(&.icon-${n}) { width: var(--ts-sizing-${n}); height: var(--ts-sizing-${n}); }\n`;
     componentsCSS += `}\n\n`;
 
+    // `aria-disabled` (sin cargar) se ve y se comporta como `disabled`: el botón sigue enfocable (el foco no cae a `body`).
     componentsCSS += `@utility ts-button {\n`;
     componentsCSS += `  @apply ts-inline-flex ts-items-center ts-justify-center ts-gap-quarter ts-select-none ts-cursor-pointer ts-whitespace-nowrap ts-border-none ts-outline-offset-2 ts-no-underline ts-antialiased ts-transition-all ts-relative;\n`;
     componentsCSS += `  /* Icon slots */\n`;
@@ -73,45 +101,53 @@ export function buildComponentsCSS(
     componentsCSS += `  & [data-ts-icon-suffix] { @apply ts-flex ts-flex-shrink-0; }\n\n`;
 
     componentsCSS += `  /* Sizes */\n`;
-    componentsCSS += `  &.size-sm { height: var(--ts-control-h-sm); padding-inline: var(--ts-button-px-sm); @apply ts-type-button-14 ts-radius-md; }\n`;
-    componentsCSS += `  &.size-md, &${SIN_SM_LG} { height: var(--ts-control-h-md); padding-inline: var(--ts-button-px-md); @apply ts-type-button-14 ts-radius-md; }\n`;
-    componentsCSS += `  &.size-lg { height: var(--ts-control-h-lg); padding-inline: var(--ts-button-px-lg); @apply ts-type-button-16 ts-radius-lg; }\n`;
-    componentsCSS += `  &.size-xs { height: var(--ts-control-h-xs); padding-inline: var(--ts-button-px-xs); @apply ts-type-button-12 ts-radius-sm; }\n\n`;
+    componentsCSS += `  &.size-sm { height: var(--ts-control-h-sm); padding-inline: var(--ts-button-px-sm); @apply ts-type-button-14; ${RADIO_CONTROL('md')} }\n`;
+    componentsCSS += `  &.size-md, &${SIN_SM_LG} { height: var(--ts-control-h-md); padding-inline: var(--ts-button-px-md); @apply ts-type-button-14; ${RADIO_CONTROL('md')} }\n`;
+    componentsCSS += `  &.size-lg { height: var(--ts-control-h-lg); padding-inline: var(--ts-button-px-lg); @apply ts-type-button-16; ${RADIO_CONTROL('lg')} }\n`;
+    componentsCSS += `  &.size-xs { height: var(--ts-control-h-xs); padding-inline: var(--ts-button-px-xs); @apply ts-type-button-12; ${RADIO_CONTROL('sm')} }\n\n`;
     componentsCSS += densityOverride(['control-h', 'button-px'], true);
+    // 2.5.8 Target Size: el xs de la densidad compacta mide 20 px; el área de toque se extiende (pseudo-elemento invisible) hasta 24 px sin cambiar lo que se ve.
+    // Entre dos xs seguidos la extensión va hacia afuera, para que las dos áreas no se pisen.
+    // Con un texto muy corto («Sí») el botón queda más angosto que alto: el ancho mínimo más la extensión de los dos lados llega a 24 px.
+    componentsCSS += `  &.size-xs { --ts-hit: min(0px, calc((var(--ts-control-h-xs) - var(--ts-sizing-24)) / 2)); min-inline-size: calc(var(--ts-sizing-24) + 2 * var(--ts-hit)); }\n`;
+    // `inset-inline` también con texto: sin él el pseudo-elemento mide 0 de ancho y no amplía nada.
+    componentsCSS += `  &.size-xs::before { content: ''; @apply ts-absolute; inset-block: var(--ts-hit); inset-inline: var(--ts-hit-s, var(--ts-hit)) var(--ts-hit-e, var(--ts-hit)); }\n`;
+    componentsCSS += `  &.size-xs:has(+ .ts-button.size-xs) { --ts-hit-s: calc(var(--ts-hit) * 2); --ts-hit-e: 0px; }\n`;
+    componentsCSS += `  .ts-button.size-xs + &.size-xs { --ts-hit-s: 0px; --ts-hit-e: calc(var(--ts-hit) * 2); }\n`;
 
 
 
     componentsCSS += `  /* Variants */\n`;
     componentsCSS += `  &.variant-primary, &${SIN_VARIANTE} {\n`;
     componentsCSS += `    @apply ts-bg-primary-solid ts-color-primary-solid-contrast;\n`;
-    componentsCSS += `    &:hover:not(:disabled)  { @apply ts-bg-primary-solid-hover ts-color-primary-solid-hover-contrast; }\n`;
-    componentsCSS += `    &:active:not(:disabled) { @apply ts-bg-primary-solid-active ts-color-primary-solid-active-contrast ts-translate-y-1; }\n`;
+    componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-bg-primary-solid-hover ts-color-primary-solid-hover-contrast; }\n`;
+    componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-bg-primary-solid-active ts-color-primary-solid-active-contrast ts-translate-y-1; }\n`;
     componentsCSS += `    @apply ts-focus-ring-primary;\n    &:focus-visible         { @apply ts-focus-ring; }\n`;
-    componentsCSS += `    &:disabled              { @apply ts-bg-gray-300 ts-color-gray-500 ts-cursor-not-allowed; }\n`;
+    componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-bg-gray-300 ts-color-gray-500 ts-cursor-not-allowed; }\n`;
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  &.variant-secondary {\n`;
     componentsCSS += `    @apply ts-material-small ts-color-gray-1000;\n`;
-    componentsCSS += `    &:hover:not(:disabled)  { @apply ts-bg-gray-100; }\n`;
-    componentsCSS += `    &:active:not(:disabled) { @apply ts-bg-gray-200 ts-translate-y-1; }\n`;
+    componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-bg-gray-100; }\n`;
+    componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-bg-gray-200 ts-translate-y-1; }\n`;
     componentsCSS += `    &:focus-visible         { @apply ts-focus-ring; }\n`;
-    componentsCSS += `    &:disabled              { @apply ts-disabled; }\n`;
+    componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-disabled; }\n`;
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  &.variant-ghost {\n`;
     componentsCSS += `    @apply ts-bg-transparent ts-color-gray-1000;\n`;
-    componentsCSS += `    &:hover:not(:disabled)  { @apply ts-bg-grayAlpha-100; }\n`;
-    componentsCSS += `    &:active:not(:disabled) { @apply ts-bg-grayAlpha-200 ts-translate-y-1; }\n`;
+    componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-bg-grayAlpha-100; }\n`;
+    componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-bg-grayAlpha-200 ts-translate-y-1; }\n`;
     componentsCSS += `    &:focus-visible         { @apply ts-focus-ring; }\n`;
-    componentsCSS += `    &:disabled              { @apply ts-color-gray-400 ts-disabled-flat; }\n`;
+    componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-color-gray-400 ts-disabled-flat; }\n`;
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  &.variant-tertiary {\n`;
     componentsCSS += `    @apply ts-bg-transparent ts-color-gray-700;\n`;
-    componentsCSS += `    &:hover:not(:disabled)  { @apply ts-color-gray-1000; }\n`;
-    componentsCSS += `    &:active:not(:disabled) { @apply ts-color-gray-900 ts-translate-y-1; }\n`;
+    componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-color-gray-1000; }\n`;
+    componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-color-gray-900 ts-translate-y-1; }\n`;
     componentsCSS += `    &:focus-visible         { @apply ts-focus-ring; }\n`;
-    componentsCSS += `    &:disabled              { @apply ts-color-gray-400 ts-disabled-flat; }\n`;
+    componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-color-gray-400 ts-disabled-flat; }\n`;
     componentsCSS += `  }\n\n`;
 
     const buttonVariantKeys = [...Object.keys(userStates), ...Object.keys(userColors)];
@@ -125,24 +161,25 @@ export function buildComponentsCSS(
 
                 componentsCSS += `  &.variant-${name}-${shade} {\n`;
                 componentsCSS += `    @apply ts-bg-${name}-${shade} ts-color-${name}-${shade}-contrast;\n`;
-                componentsCSS += `    &:hover:not(:disabled)  { @apply ts-bg-${name}-${hoverBg} ts-color-${name}-${hoverBg}-contrast; }\n`;
-                componentsCSS += `    &:active:not(:disabled) { @apply ts-bg-${name}-${activeBg} ts-color-${name}-${activeBg}-contrast ts-translate-y-1; }\n`;
+                componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-bg-${name}-${hoverBg} ts-color-${name}-${hoverBg}-contrast; }\n`;
+                componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-bg-${name}-${activeBg} ts-color-${name}-${activeBg}-contrast ts-translate-y-1; }\n`;
                 componentsCSS += `    @apply ts-focus-ring-${name};\n    &:focus-visible         { @apply ts-focus-ring; }\n`;
-                componentsCSS += `    &:disabled              { @apply ts-disabled; }\n`;
+                componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-disabled; }\n`;
                 componentsCSS += `  }\n\n`;
             });
 
             componentsCSS += `  &.variant-${name} {\n`;
             componentsCSS += `    @apply ts-bg-${name}-solid ts-color-${name}-solid-contrast;\n`;
-            componentsCSS += `    &:hover:not(:disabled)  { @apply ts-bg-${name}-solid-hover ts-color-${name}-solid-hover-contrast; }\n`;
-            componentsCSS += `    &:active:not(:disabled) { @apply ts-bg-${name}-solid-active ts-color-${name}-solid-active-contrast ts-translate-y-1; }\n`;
+            componentsCSS += `    ${ANILLO_SOLIDO(name)}\n`;
+            componentsCSS += `    &:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading))  { @apply ts-bg-${name}-solid-hover ts-color-${name}-solid-hover-contrast; }\n`;
+            componentsCSS += `    &:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { @apply ts-bg-${name}-solid-active ts-color-${name}-solid-active-contrast ts-translate-y-1; }\n`;
             componentsCSS += `    @apply ts-focus-ring-${name};\n    &:focus-visible         { @apply ts-focus-ring; }\n`;
-            componentsCSS += `    &:disabled              { @apply ts-disabled; }\n`;
+            componentsCSS += `    &:is(:disabled, [aria-disabled="true"]:not(.is-loading))              { @apply ts-disabled; }\n`;
             componentsCSS += `  }\n\n`;
         });
     }
 
-    componentsCSS += `  &.is-color-inherit, &.is-color-inherit:hover:not(:disabled), &.is-color-inherit:active:not(:disabled) { color: inherit; }\n\n`;
+    componentsCSS += `  &.is-color-inherit, &.is-color-inherit:hover:not(:disabled, [aria-disabled="true"]:not(.is-loading)), &.is-color-inherit:active:not(:disabled, [aria-disabled="true"]:not(.is-loading)) { color: inherit; }\n\n`;
 
     componentsCSS += `  /* Icon only modifier */\n`;
     componentsCSS += `  &.is-icon-only {\n`;
@@ -157,7 +194,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &:is(.shape-square, .shape-circle):not(.variant-ghost, .variant-tertiary, :focus-visible) { @apply ts-shadow-sm; }\n\n`;
 
     componentsCSS += `  /* forced-colors borra fondos y sombras: el botón se reconoce por su contorno de sistema */\n`;
-    componentsCSS += `  @media (forced-colors: active) {\n    &[class] { border: var(--ts-border-width-1) solid ButtonBorder; color: ButtonText; }\n    &[class]:is(.is-active, .is-selected, [aria-pressed="true"], [aria-checked="true"]) { border: var(--ts-border-width-2) solid Highlight; }\n    &[class]:disabled { border-color: GrayText; color: GrayText; }\n  }\n\n`;
+    componentsCSS += `  @media (forced-colors: active) {\n    &[class] { border: var(--ts-border-width-1) solid ButtonBorder; color: ButtonText; }\n    &[class]:is(.is-active, .is-selected, [aria-pressed="true"], [aria-checked="true"]) { border: var(--ts-border-width-2) solid Highlight; }\n    &[class]:is(:disabled, [aria-disabled="true"]:not(.is-loading)) { border-color: GrayText; color: GrayText; }\n  }\n\n`;
 
     componentsCSS += `  /* Content wrapper */\n`;
     componentsCSS += `  & [data-ts-content] {\n`;
@@ -176,8 +213,8 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-button-group {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-radius-md ts-max-w-full;\n`;
-    componentsCSS += `  &.size-lg { @apply ts-radius-lg; }\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-max-w-full ts-isolate; ${RADIO_CONTROL('md')}\n`;
+    componentsCSS += `  &.size-lg { ${RADIO_CONTROL('lg')} }\n`;
     componentsCSS += `  & > .ts-button {\n`;
     componentsCSS += `    @apply ts-radius-none ts-relative ts-flex-shrink-0 ts-shadow-none ts-border-grayAlpha-200;\n`;
     componentsCSS += `  }\n`;
@@ -186,9 +223,9 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n`;
     componentsCSS += `  & > .ts-button:first-child { @apply ts-radius-s-inherit; }\n`;
     componentsCSS += `  & > .ts-button:last-child  { @apply ts-radius-e-inherit; }\n`;
-    componentsCSS += `  & > .ts-button:hover, & > .ts-button:focus-visible, & > .ts-button.is-active {\n`;
-    componentsCSS += `    z-index: var(--ts-z-sticky);\n`;
-    componentsCSS += `  }\n`;
+    // Apila adentro de su propio contexto (`isolate`): el botón activo o con el cursor tapa el borde del vecino sin pasar por encima de lo pegajoso de la página.
+    componentsCSS += `  & > .ts-button:hover, & > .ts-button.is-active { z-index: var(--ts-z-raised); }\n`;
+    componentsCSS += `  & > .ts-button:focus-visible { z-index: var(--ts-z-pinned); }\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-checkbox {\n`;
@@ -210,7 +247,8 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  & .ts-checkbox-box {\n`;
-    componentsCSS += `    @apply ts-bg-background-100 ts-radius-sm ts-flex-shrink-0 ts-transition-all ts-ring-shadow-sm-gray-600;\n`;
+    componentsCSS += `    @apply ts-bg-background-100 ts-radius-sm ts-flex-shrink-0 ts-transition-all;\n`;
+    componentsCSS += `    ${ANILLO_CAMPO}\n`;
     componentsCSS += `    display: grid;\n`;
     componentsCSS += `    place-items: center;\n`;
     componentsCSS += `    &:active:not(:disabled) {\n`;
@@ -219,13 +257,13 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Hover state on box (only when resting — not checked, indeterminate or disabled) */\n`;
     componentsCSS += `  &:hover:not(.is-checked):not(.is-indeterminate):not(.is-disabled) .ts-checkbox-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-gray-700;\n`;
+    componentsCSS += `    ${ANILLO_CAMPO_HOVER}\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  &${EN_ERROR}:not(.is-checked):not(.is-indeterminate):not(.is-disabled) .ts-checkbox-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-danger-500;\n`;
+    componentsCSS += `    @apply ts-ring-shadow-sm-danger-600;\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &${EN_ERROR}:hover:not(.is-checked):not(.is-indeterminate):not(.is-disabled) .ts-checkbox-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-danger-600;\n`;
+    componentsCSS += `    @apply ts-ring-shadow-sm-danger-700;\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  &.is-card, &.has-description {\n`;
     componentsCSS += `    @apply ts-items-start;\n`;
@@ -272,7 +310,7 @@ export function buildComponentsCSS(
     if (checkboxVariantKeys.length > 0) {
         checkboxVariantKeys.forEach(name => {
             componentsCSS += `    &${deVariante(name)} {\n`;
-            componentsCSS += `      & .ts-checkbox-box { @apply ts-bg-${name}-solid ts-shadow-none; }\n`;
+            componentsCSS += `      & .ts-checkbox-box { @apply ts-bg-${name}-solid ts-shadow-none; ${ANILLO_SOLIDO(name)} }\n`;
             componentsCSS += `      & .ts-checkbox-icon { @apply ts-color-${name}-solid-contrast; }\n`;
             componentsCSS += `      &:hover:not(.is-disabled) .ts-checkbox-box { @apply ts-bg-${name}-solid-hover; }\n`;
             componentsCSS += `      &:hover:not(.is-disabled) .ts-checkbox-icon { @apply ts-color-${name}-solid-hover-contrast; }\n`;
@@ -333,20 +371,21 @@ export function buildComponentsCSS(
     componentsCSS += `    pointer-events: none;\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  & .ts-radio-box {\n`;
-    componentsCSS += `    @apply ts-bg-background-100 ts-radius-full ts-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-transition-all ts-ring-shadow-sm-gray-600;\n`;
+    componentsCSS += `    @apply ts-bg-background-100 ts-radius-full ts-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-transition-all;\n`;
+    componentsCSS += `    ${ANILLO_CAMPO}\n`;
     componentsCSS += `    &:active:not(:disabled) {\n`;
     componentsCSS += `      @apply ts-scale-95;\n`;
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Hover state on box (only when container is hovered and not checked/disabled) */\n`;
     componentsCSS += `  &:hover:not(.is-checked):not(.is-disabled) .ts-radio-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-gray-700;\n`;
+    componentsCSS += `    ${ANILLO_CAMPO_HOVER}\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  &${EN_ERROR}:not(.is-checked):not(.is-disabled) .ts-radio-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-danger-500;\n`;
+    componentsCSS += `    @apply ts-ring-shadow-sm-danger-600;\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &${EN_ERROR}:hover:not(.is-checked):not(.is-disabled) .ts-radio-box {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-danger-600;\n`;
+    componentsCSS += `    @apply ts-ring-shadow-sm-danger-700;\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  &.is-card, &.has-description {\n`;
     componentsCSS += `    @apply ts-items-start;\n`;
@@ -410,11 +449,11 @@ export function buildComponentsCSS(
             componentsCSS += `    &${deVariante(name)} {\n`;
             componentsCSS += `      & .ts-radio-box {\n`;
             componentsCSS += `        @apply ts-bg-background-100;\n`;
-            componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid);\n`;
+            componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid-border);\n`;
             componentsCSS += `        & .ts-radio-dot { @apply ts-bg-${name}-solid; }\n`;
             componentsCSS += `      }\n`;
             componentsCSS += `      &:hover:not(.is-disabled) .ts-radio-box {\n`;
-            componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid-hover);\n`;
+            componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid-border);\n`;
             componentsCSS += `        & .ts-radio-dot { @apply ts-bg-${name}-solid-hover; }\n`;
             componentsCSS += `      }\n`;
             componentsCSS += `    }\n\n`;
@@ -431,7 +470,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-input {\n`;
-    componentsCSS += `  @apply ts-flex ts-items-stretch ts-w-full ts-radius-md ts-transition-input;\n`;
+    componentsCSS += `  @apply ts-flex ts-items-stretch ts-w-full ts-transition-input; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
     componentsCSS += `  & > .ts-input-prefix-block, & > .ts-input-field:first-child {\n`;
     componentsCSS += `    @apply ts-radius-s-inherit;\n`;
@@ -445,19 +484,19 @@ export function buildComponentsCSS(
 
     componentsCSS += `  /* Sizes */\n`;
     componentsCSS += `  &.size-sm {\n`;
-    componentsCSS += `    height: var(--ts-control-h-sm); @apply ts-radius-md;\n`;
+    componentsCSS += `    height: var(--ts-control-h-sm); ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `    & .ts-input-field { @apply ts-type-copy-14; padding-inline: var(--ts-field-px-sm); }\n`;
     componentsCSS += `    & .ts-input-prefix-block, & .ts-input-suffix-block { @apply ${AFFIX_TEXT_14}; padding-inline: var(--ts-field-px-sm); }\n`;
     componentsCSS += `    & .ts-input-actions, & .ts-input-kbd-block { padding-inline-end: var(--ts-field-px-sm); }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &.size-md, &${SIN_SM_LG} {\n`;
-    componentsCSS += `    height: var(--ts-control-h-md); @apply ts-radius-md;\n`;
+    componentsCSS += `    height: var(--ts-control-h-md); ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `    & .ts-input-field { @apply ts-type-copy-14; padding-inline: var(--ts-field-px-md); }\n`;
     componentsCSS += `    & .ts-input-prefix-block, & .ts-input-suffix-block { @apply ${AFFIX_TEXT_14}; padding-inline: var(--ts-field-px-md); }\n`;
     componentsCSS += `    & .ts-input-actions, & .ts-input-kbd-block { padding-inline-end: var(--ts-field-px-md); }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &.size-lg {\n`;
-    componentsCSS += `    height: var(--ts-control-h-lg); @apply ts-radius-lg;\n`;
+    componentsCSS += `    height: var(--ts-control-h-lg); ${RADIO_CONTROL('lg')}\n`;
     componentsCSS += `    & .ts-input-field { @apply ts-type-copy-16; padding-inline: var(--ts-field-px-lg); }\n`;
     componentsCSS += `    & .ts-input-prefix-block, & .ts-input-suffix-block { @apply ${AFFIX_TEXT_16}; padding-inline: var(--ts-field-px-lg); }\n`;
     componentsCSS += `    & .ts-input-actions, & .ts-input-kbd-block { padding-inline-end: var(--ts-field-px-lg); }\n`;
@@ -482,7 +521,7 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  &.is-readonly {\n`;
-    componentsCSS += `    background-color: transparent;\n`;
+    componentsCSS += `    @apply ts-bg-gray-100;\n`;
     componentsCSS += `    & .ts-input-field { @apply ts-cursor-default; }\n`;
     componentsCSS += `  }\n\n`;
 
@@ -525,6 +564,7 @@ export function buildComponentsCSS(
     STATUS.forEach(name => {
         componentsCSS += `  &.variant-${name} {\n`;
         componentsCSS += `    color: var(--ts-color-${name}-text);\n`;
+        if (name === 'warning') componentsCSS += `    & .ts-icon { color: ${ICONO_AVISO}; }\n`;
         componentsCSS += `  }\n`;
     });
     componentsCSS += `}\n\n`;
@@ -543,7 +583,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-select {\n`;
-    componentsCSS += `  @apply ts-flex ts-items-stretch ts-w-full ts-radius-md ts-relative ts-transition-input;\n`;
+    componentsCSS += `  @apply ts-flex ts-items-stretch ts-w-full ts-relative ts-transition-input; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${ANCHOR_NAME}\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
     componentsCSS += `  & > :first-child {\n`;
@@ -556,7 +596,7 @@ export function buildComponentsCSS(
 
     componentsCSS += `  /* Sizes */\n`;
     componentsCSS += `  &.size-sm {\n`;
-    componentsCSS += `    height: var(--ts-control-h-sm); @apply ts-radius-md;\n`;
+    componentsCSS += `    height: var(--ts-control-h-sm); ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `    & .ts-select-field { @apply ts-type-copy-14; padding-inline-start: var(--ts-field-px-sm); padding-inline-end: var(--ts-select-pr-sm); }\n`;
     componentsCSS += `    & .ts-select-prefix-block { @apply ${AFFIX_TEXT_14}; padding-inline: var(--ts-field-px-sm); }\n`;
     componentsCSS += `    & .ts-select-chevron { padding-inline: var(--ts-field-px-sm); }\n`;
@@ -568,7 +608,7 @@ export function buildComponentsCSS(
     componentsCSS += `    &:has(.ts-select-clear:not([hidden])):has(.ts-select-spinner:not([hidden])) .ts-select-field { padding-inline-end: calc(var(--ts-select-pr-sm) + var(--ts-sizing-40)); }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &.size-md, &${SIN_SM_LG} {\n`;
-    componentsCSS += `    height: var(--ts-control-h-md); @apply ts-radius-md;\n`;
+    componentsCSS += `    height: var(--ts-control-h-md); ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `    & .ts-select-field { @apply ts-type-copy-14; padding-inline-start: var(--ts-field-px-md); padding-inline-end: var(--ts-select-pr-md); }\n`;
     componentsCSS += `    & .ts-select-prefix-block { @apply ${AFFIX_TEXT_14}; padding-inline: var(--ts-field-px-md); }\n`;
     componentsCSS += `    & .ts-select-chevron { padding-inline: var(--ts-field-px-md); }\n`;
@@ -580,7 +620,7 @@ export function buildComponentsCSS(
     componentsCSS += `    &:has(.ts-select-clear:not([hidden])):has(.ts-select-spinner:not([hidden])) .ts-select-field { padding-inline-end: calc(var(--ts-select-pr-md) + var(--ts-sizing-40)); }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &.size-lg {\n`;
-    componentsCSS += `    height: var(--ts-control-h-lg); @apply ts-radius-lg;\n`;
+    componentsCSS += `    height: var(--ts-control-h-lg); ${RADIO_CONTROL('lg')}\n`;
     componentsCSS += `    & .ts-select-field { @apply ts-type-copy-16; padding-inline-start: var(--ts-field-px-lg); padding-inline-end: var(--ts-select-pr-lg); }\n`;
     componentsCSS += `    & .ts-select-prefix-block { @apply ${AFFIX_TEXT_16}; padding-inline: var(--ts-field-px-lg); }\n`;
     componentsCSS += `    & .ts-select-chevron { padding-inline: var(--ts-field-px-lg); }\n`;
@@ -604,7 +644,7 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  &.is-readonly {\n`;
-    componentsCSS += `    background-color: transparent;\n`;
+    componentsCSS += `    @apply ts-bg-gray-100;\n`;
     componentsCSS += `    & .ts-select-field { @apply ts-cursor-default; }\n`;
     componentsCSS += `    & .ts-select-chevron { display: none; }\n`;
     componentsCSS += `  }\n\n`;
@@ -729,7 +769,7 @@ export function buildComponentsCSS(
     }
     componentsCSS += `}\n\n`;
     componentsCSS += `@utility ts-datepicker-trigger {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-half ts-w-full ts-box-border ts-font-sans ts-color-copy ts-radius-md ts-cursor-pointer ts-transition-input ts-align-start;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-half ts-w-full ts-box-border ts-font-sans ts-color-copy ts-cursor-pointer ts-transition-input ts-align-start; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${FIELD_BG} border: none;\n`;
     componentsCSS += `  height: var(--ts-control-h-md); @apply ts-px-half ts-text-14;\n`;
     componentsCSS += `  &.size-sm { height: var(--ts-control-h-sm); @apply ts-px-quarter ts-text-14; }\n`;
@@ -741,7 +781,7 @@ export function buildComponentsCSS(
         componentsCSS += `  &.variant-${name} { ${fieldTone(name)} }\n`;
     });
     componentsCSS += `  &:disabled { @apply ts-disabled; }\n`;
-    componentsCSS += `  &.is-readonly { background-color: transparent; @apply ts-cursor-default; }\n`;
+    componentsCSS += `  &.is-readonly { @apply ts-bg-gray-100 ts-cursor-default; }\n`;
     componentsCSS += `  &.has-prefix { padding-inline-start: 0; }\n`;
     componentsCSS += densityOverride(['control-h', 'field-px']);
     componentsCSS += `}\n\n`;
@@ -754,7 +794,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-datepicker-field {\n`;
-    componentsCSS += `  @apply ts-flex ts-items-center ts-w-full ts-box-border ts-radius-md ts-transition-input;\n`;
+    componentsCSS += `  @apply ts-flex ts-items-center ts-w-full ts-box-border ts-transition-input; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
     componentsCSS += `  --_h: var(--ts-control-h-md); height: var(--_h);\n`;
     componentsCSS += `  &.size-sm { --_h: var(--ts-control-h-sm); }\n`;
@@ -765,7 +805,7 @@ export function buildComponentsCSS(
         componentsCSS += `  &.variant-${name} { ${fieldTone(name)} }\n`;
     });
     componentsCSS += `  &.is-disabled { @apply ts-disabled; }\n`;
-    componentsCSS += `  &.is-readonly { background-color: transparent; }\n`;
+    componentsCSS += `  &.is-readonly { @apply ts-bg-gray-100; }\n`;
     componentsCSS += `  & > .ts-datepicker-spinner {\n`;
     componentsCSS += `    @apply ts-inline-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-color-gray-500 ts-pe-quarter;\n`;
     componentsCSS += `  }\n`;
@@ -885,7 +925,7 @@ export function buildComponentsCSS(
     componentsCSS += `@utility ts-combobox-control {\n`;
     componentsCSS += `  ${ANCHOR_NAME}\n`;
     componentsCSS += `  &:has(> .ts-combobox-values) { height: auto; min-height: var(--_h); }\n`;
-    componentsCSS += `  @apply ts-relative ts-flex ts-items-center ts-w-full ts-box-border ts-radius-md ts-transition-input;\n`;
+    componentsCSS += `  @apply ts-relative ts-flex ts-items-center ts-w-full ts-box-border ts-transition-input; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
     componentsCSS += `  --_h: var(--ts-control-h-md); height: var(--_h);\n`;
     componentsCSS += `  &.size-sm { --_h: var(--ts-control-h-sm); }\n`;
@@ -895,7 +935,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &.variant-danger { ${fieldTone('danger')} }\n`;
     componentsCSS += `  &.is-disabled { @apply ts-opacity-50; }\n`;
     componentsCSS += densityOverride(['control-h', 'field-px']);
-    componentsCSS += `  &.is-readonly { background-color: transparent; & .ts-combobox-input { @apply ts-cursor-default; } }\n`;
+    componentsCSS += `  &.is-readonly { @apply ts-bg-gray-100; & .ts-combobox-input { @apply ts-cursor-default; } }\n`;
     componentsCSS += `  & > .ts-combobox-prefix-block {\n`;
     componentsCSS += `    @apply ts-flex ts-items-center ts-justify-center ts-self-stretch ts-select-none ts-flex-shrink-0 ts-bg-gray-100 ${AFFIX_COLOR} ${AFFIX_TEXT_14} ts-radius-s-inherit;\n`;
     componentsCSS += `    padding-inline: var(--ts-field-px-md);\n`;
@@ -919,7 +959,7 @@ export function buildComponentsCSS(
     componentsCSS += `  gap: var(--ts-sizing-4); padding-block: var(--ts-sizing-4);\n`;
     componentsCSS += `  & > .ts-tag { max-width: 100%; }\n`;
     componentsCSS += `  & > .ts-tag:first-child { margin-inline-start: var(--ts-sizing-4); }\n`;
-    componentsCSS += `  & > .ts-combobox-input { width: auto; height: auto; flex: 1 1 var(--ts-sizing-64); }\n`;
+    componentsCSS += `  & > .ts-combobox-input { width: auto; height: auto; min-height: var(--ts-sizing-24); flex: 1 1 var(--ts-sizing-64); }\n`;
     componentsCSS += `}\n\n`;
     componentsCSS += `@utility ts-combobox-dropdown {\n`;
     componentsCSS += `  @apply ts-absolute ts-material-menu ts-p-quarter ts-overflow-y-auto ts-box-border; z-index: var(--ts-z-dropdown);\n`;
@@ -1095,6 +1135,31 @@ export function buildComponentsCSS(
     componentsCSS += `      }\n`;
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n`;
+    // Plantilla de columnas con nombre (`extend.gridCols`): quien arma el Grid escribe `data-ts-template[-sm|-md|-lg]="<nombre>"` y el motor, por cada
+    // nombre declarado, la regla que pone `--ts-grid-template[-sm|-md|-lg]` = `var(--ts-grid-cols-<nombre>)`. Cada pantalla toma la suya y, si no la trae,
+    // la de la pantalla de abajo. Con `is-container-query` las pantallas son los anchos del contenedor (`@sm`, `@md`, `@lg`) y no los de la ventana.
+    // El reset corta la herencia: un Grid con plantilla dentro de otro no hereda las variables del de afuera. Los atributos las escriben después, y
+    // salen en el HTML del servidor.
+    componentsCSS += `  &.has-template { grid-template-columns: var(--ts-grid-template); --ts-grid-template: initial; --ts-grid-template-sm: initial; --ts-grid-template-md: initial; --ts-grid-template-lg: initial; }\n`;
+    const sufijos = ['', '-sm', '-md', '-lg'];
+    const nombresDeColumnas = Object.keys(scales.gridCols);
+    for (const nombre of nombresDeColumnas) {
+        for (const sufijo of sufijos) componentsCSS += `  &[data-ts-template${sufijo}="${nombre}"] { --ts-grid-template${sufijo}: var(--ts-grid-cols-${nombre}); }\n`;
+    }
+    // Una cantidad (1 a 12) en el mismo atributo: un `cols` que mezcla números y nombres (`{ base: 1, md: 'form-row' }`) va todo por acá, porque una
+    // clase `grid-cols-N` (capa de utilidades) le ganaría a la plantilla (capa de componentes) aunque la pantalla no corresponda.
+    if (nombresDeColumnas.length) {
+        for (let n = 1; n <= 12; n++) {
+            for (const sufijo of sufijos) componentsCSS += `  &[data-ts-template${sufijo}="${n}"] { --ts-grid-template${sufijo}: repeat(${n}, minmax(0, 1fr)); }\n`;
+        }
+    }
+    const cadena = (hasta: number) => ['--ts-grid-template-lg', '--ts-grid-template-md', '--ts-grid-template-sm', '--ts-grid-template'].slice(3 - hasta).reduceRight((resto, v) => `var(${v}${resto ? `, ${resto}` : ''})`, '');
+    componentsCSS += `  @media (width >= ${screens.sm}) { &.has-template:not(.is-container-query) { grid-template-columns: ${cadena(1)}; } }\n`;
+    componentsCSS += `  @media (width >= ${screens.md}) { &.has-template:not(.is-container-query) { grid-template-columns: ${cadena(2)}; } }\n`;
+    componentsCSS += `  @media (width >= ${screens.lg}) { &.has-template:not(.is-container-query) { grid-template-columns: ${cadena(3)}; } }\n`;
+    componentsCSS += `  @container (width >= ${scales.containers.sm}) { &.has-template.is-container-query { grid-template-columns: ${cadena(1)}; } }\n`;
+    componentsCSS += `  @container (width >= ${scales.containers.md}) { &.has-template.is-container-query { grid-template-columns: ${cadena(2)}; } }\n`;
+    componentsCSS += `  @container (width >= ${scales.containers.lg}) { &.has-template.is-container-query { grid-template-columns: ${cadena(3)}; } }\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-note {\n`;
@@ -1134,8 +1199,8 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n`;
     STATUS.forEach(v => {
         componentsCSS += `  &.variant-${v} {\n`;
-        componentsCSS += `    border-inline-start-color: var(--ts-color-${v});\n`;
-        componentsCSS += `    & .ts-note-icon { color: var(--ts-color-${v}-text); }\n`;
+        componentsCSS += `    border-inline-start-color: ${v === 'warning' ? ICONO_AVISO : `var(--ts-color-${v})`};\n`;
+        componentsCSS += `    & .ts-note-icon { color: ${v === 'warning' ? ICONO_AVISO : `var(--ts-color-${v}-text)`}; }\n`;
         componentsCSS += `  }\n`;
     });
     componentsCSS += `}\n\n`;
@@ -1172,8 +1237,9 @@ export function buildComponentsCSS(
     componentsCSS += `  &.orientation-vertical, &:not(.orientation-horizontal, .orientation-both) { @apply ts-overflow-y-auto ts-overflow-x-hidden; }\n`;
     componentsCSS += `  &.orientation-horizontal { @apply ts-overflow-x-auto ts-overflow-y-hidden; }\n`;
     componentsCSS += `  &.orientation-both { @apply ts-overflow-auto; }\n`;
-    componentsCSS += `  max-height: var(--ts-scroll-area-max-h, none);\n`;
-    componentsCSS += `  max-width: var(--ts-scroll-area-max-w, none);\n`;
+    componentsCSS += `  max-height: var(--ts-scroll-area-max-h, var(--ts-scroll-area-max-h-reposo, none));\n`;
+    componentsCSS += `  max-width: var(--ts-scroll-area-max-w, var(--ts-scroll-area-max-w-reposo, none));\n`;
+    componentsCSS += `  ${ATTR_TIPADO} { --ts-scroll-area-max-h-reposo: attr(data-ts-max-height type(<length-percentage> | none), none); --ts-scroll-area-max-w-reposo: attr(data-ts-max-width type(<length-percentage> | none), none); }\n`;
     componentsCSS += `  scrollbar-width: thin;\n`;
     componentsCSS += `  scrollbar-color: transparent transparent;\n`;
     componentsCSS += `  &:hover, &:focus-within { scrollbar-color: var(--color-grayAlpha-300) transparent; }\n`;
@@ -1186,7 +1252,8 @@ export function buildComponentsCSS(
 
     componentsCSS += `@utility ts-aspect-ratio {\n`;
     componentsCSS += `  @apply ts-block ts-w-full ts-overflow-hidden;\n`;
-    componentsCSS += `  aspect-ratio: var(--ts-aspect-ratio, 1);\n`;
+    componentsCSS += `  aspect-ratio: var(--ts-aspect-ratio, var(--ts-aspect-ratio-reposo, 1));\n`;
+    componentsCSS += `  ${ATTR_TIPADO} { --ts-aspect-ratio-reposo: attr(data-ts-ratio type(<number>), 1); }\n`;
     componentsCSS += `  & > * { @apply ts-w-full ts-h-full; }\n`;
     componentsCSS += `  & > img, & > video { @apply ts-object-cover; }\n`;
     componentsCSS += `}\n\n`;
@@ -1232,15 +1299,15 @@ export function buildComponentsCSS(
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  &.variant-secondary {\n`;
-    componentsCSS += `    @apply ts-inline-flex ts-gap-quarter ts-radius-lg ts-p-quarter ts-bg-highlight ts-max-w-full ts-overflow-x-auto ts-relative;\n`;
+    componentsCSS += `    @apply ts-inline-flex ts-gap-quarter ts-p-quarter ts-bg-highlight ts-max-w-full ts-overflow-x-auto ts-relative; ${RADIO_CONTROL('lg')}\n`;
     componentsCSS += `    & .ts-tabs-tab {\n`;
     componentsCSS += `      @apply ts-inline-flex ts-items-center ts-gap-quarter ts-px-half ts-py-quarter ts-border-none ts-cursor-pointer ts-font-sans ts-text-14 ts-weight-medium ts-outline-none ts-select-none ts-radius-md ts-color-subtle ts-bg-transparent ts-flex-shrink-0 ts-whitespace-nowrap ts-relative;\n`;
-    componentsCSS += `      ${RADIO_INTERNO('lg', RELLENO_PANEL)}\n`;
+    componentsCSS += `      ${RADIO_INTERNO('lg', RELLENO_PANEL, true)}\n`;
     componentsCSS += `      transition: ${tr('background-color', 'base', 'out')}, ${tr('color', 'base', 'out')}, ${tr('box-shadow', 'base', 'out')};\n`;
     componentsCSS += `      & [data-tab-icon] { @apply ts-flex ts-items-center ts-flex-shrink-0; }\n`;
     componentsCSS += `      &.is-active {\n`;
     componentsCSS += `        @apply ts-material-small ts-color-copy;\n`;
-    componentsCSS += `        ${RADIO_INTERNO('lg', RELLENO_PANEL)}\n`;
+    componentsCSS += `        ${RADIO_INTERNO('lg', RELLENO_PANEL, true)}\n`;
     componentsCSS += `      }\n`;
     componentsCSS += `      &:hover:not(:disabled):not(.is-active) {\n`;
     componentsCSS += `        @apply ts-bg-highlight-strong;\n`;
@@ -1254,7 +1321,7 @@ export function buildComponentsCSS(
     componentsCSS += `      & .ts-tabs-tab.is-active { background-color: transparent; box-shadow: none; }\n`;
     componentsCSS += `      &::before {\n`;
     componentsCSS += `        content: ''; @apply ts-absolute ts-pointer-events-none ts-material-small;\n`;
-    componentsCSS += `        ${RADIO_INTERNO('lg', RELLENO_PANEL)}\n`;
+    componentsCSS += `        ${RADIO_INTERNO('lg', RELLENO_PANEL, true)}\n`;
     componentsCSS += `        inset-inline-start: 0; inset-block: var(--ts-space-quarter);\n`;
     componentsCSS += `        inline-size: calc(var(--ts-tabs-w, 0) * 1px);\n`;
     componentsCSS += `        transform: translateX(var(--ts-tabs-x, 0px));\n`;
@@ -1303,7 +1370,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     for (const nombre of ['sm', 'md', 'lg'] as const) {
-        const px = screens[nombre];
+        const px = scales.containers[nombre];
         componentsCSS += `@utility ts-nav-bar-bp-${nombre} {\n`;
         componentsCSS += `  container-type: inline-size;\n`;
         componentsCSS += `  @container (width < ${px}) {\n`;
@@ -1334,7 +1401,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-nav-bar-item {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-quarter ts-px-half ts-py-quarter ts-radius-md ts-font-sans ts-text-14 ts-weight-medium ts-color-subtle ts-no-underline ts-bg-transparent ts-border-none ts-cursor-pointer ts-outline-none ts-transition-colors ts-whitespace-nowrap;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-quarter ts-px-half ts-py-quarter ts-font-sans ts-text-14 ts-weight-medium ts-color-subtle ts-no-underline ts-bg-transparent ts-border-none ts-cursor-pointer ts-outline-none ts-transition-colors ts-whitespace-nowrap; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  &:hover:not([aria-disabled="true"]), &:focus-visible:not([aria-disabled="true"]) { @apply ts-bg-highlight ts-color-copy; }\n`;
     componentsCSS += `  &.is-active { @apply ts-color-heading ts-bg-highlight; }\n`;
     componentsCSS += `  &[aria-disabled="true"] { @apply ts-disabled; }\n`;
@@ -1348,7 +1415,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-nav-bar-search {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-half ts-px-half ts-py-quarter ts-radius-md ts-border-gray-200 ts-bg-highlight ts-color-subtle ts-cursor-pointer ts-outline-none ts-transition-colors ts-text-14 ts-min-w-160;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-half ts-px-half ts-py-quarter ts-border-gray-200 ts-bg-highlight ts-color-subtle ts-cursor-pointer ts-outline-none ts-transition-colors ts-text-14 ts-min-w-160; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  &:hover { @apply ts-border-gray-300 ts-color-copy; }\n`;
     componentsCSS += `  &:focus-visible { @apply ts-focus-ring; }\n`;
     componentsCSS += `  & .ts-nav-bar-search-label { @apply ts-ms-neg-quarter; }\n`;
@@ -1366,10 +1433,60 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-segmented-control {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-gap-quarter ts-radius-lg ts-p-quarter ts-bg-highlight ts-max-w-full ts-valign-middle;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-gap-quarter ts-p-quarter ts-bg-highlight ts-max-w-full ts-valign-middle; ${RADIO_CONTROL('lg')}\n`;
     componentsCSS += `  &.is-full-width { @apply ts-flex ts-w-full; }\n`;
     componentsCSS += `  &.is-disabled { @apply ts-disabled; }\n`;
-    componentsCSS += `  & > .ts-button { @apply ts-flex-1; ${RADIO_INTERNO('lg', RELLENO_PANEL)} }\n`;
+    componentsCSS += `  & > .ts-button { @apply ts-flex-1; ${RADIO_INTERNO('lg', RELLENO_PANEL, true)} }\n`;
+    componentsCSS += `}\n\n`;
+
+    // ToggleGroup: el lenguaje de ButtonGroup (botones pegados) que pasa a otra línea si no entra (WCAG 1.4.10). La opción
+    // presionada toma los tokens del tema (`components['toggle-group']`): relleno, texto y hover (por defecto, la mezcla de los dos,
+    // así sigue al tema; el par texto/hover se mide). Apila adentro con su propio contexto (`isolate`): no compite con lo pegajoso.
+    const TG_RELLENO = 'var(--ts-toggle-group-pressed-fill, var(--color-primary-solid))';
+    const TG_TEXTO = 'var(--ts-toggle-group-pressed-text, var(--color-primary-solid-contrast))';
+    const TG_HOVER = `var(--ts-toggle-group-pressed-fill-hover, color-mix(in oklab, ${TG_RELLENO} 88%, ${TG_TEXTO}))`;
+    const TG_BORDE = 'var(--ts-bw, var(--ts-border-width-1))';
+    componentsCSS += `@utility ts-toggle-group {\n`;
+    // El relleno de inicio del ancho de un borde: cada opción se monta 1 px sobre la anterior (`ms-neg-1`), también la primera de cada
+    // línea, que así queda al ras del grupo en vez de sobresalir.
+    componentsCSS += `  @apply ts-inline-flex ts-flex-wrap ts-items-center ts-max-w-full ts-valign-middle ts-isolate; row-gap: var(--ts-gap-quarter); padding-inline-start: ${TG_BORDE}; ${RADIO_CONTROL('md')}\n`;
+    componentsCSS += `  &.size-lg { ${RADIO_CONTROL('lg')} }\n`;
+    componentsCSS += `  &.is-full-width { @apply ts-flex ts-w-full; & > .ts-button { @apply ts-flex-1; } }\n`;
+    // Deshabilitado también sin JS: la raíz `is-disabled` apaga las opciones aunque el HTML no traiga `disabled` en cada una.
+    componentsCSS += `  &.is-disabled { @apply ts-cursor-not-allowed; & > .ts-button { @apply ts-disabled ts-pointer-events-none; } }\n`;
+    componentsCSS += `  & > .ts-button { @apply ts-radius-none ts-relative ts-flex-shrink-0 ts-shadow-none ts-border-grayAlpha-200 ts-ms-neg-1; }\n`;
+    // Las puntas: `-of-type` (los `<input type="hidden">` del formulario van al final y no cuentan) y, si el grupo pasa a otra línea, la
+    // primera y la última de cada línea (`is-row-start` / `is-row-end`, que pone el JS al medir las líneas).
+    componentsCSS += `  & > .ts-button:is(:first-of-type, .is-row-start) { @apply ts-radius-s-inherit; }\n`;
+    componentsCSS += `  & > .ts-button:is(:last-of-type, .is-row-end) { @apply ts-radius-e-inherit; }\n`;
+    // 2.5.8 en xs: los botones se montan 1 px y la presionada va encima, así que la extensión lateral invisible de Button le robaría área
+    // a la vecina. Adentro del grupo el ancho lo da `min-inline-size` (24 px que responden aunque los dos vecinos tapen 1 px) y la
+    // extensión queda sólo arriba y abajo, agrandada en lo que mide el borde (el `::before` se mide desde la caja de relleno). Entre
+    // líneas, el hueco alcanza para las dos extensiones: no se pisan.
+    componentsCSS += `  &.size-xs { row-gap: max(var(--ts-gap-quarter), calc(var(--ts-sizing-24) - var(--ts-control-h-xs) + 2 * var(--ts-border-width-1))); }\n`;
+    componentsCSS += `  &.size-xs > .ts-button.size-xs { min-inline-size: calc(var(--ts-sizing-24) + 2 * var(--ts-sizing-1)); --ts-hit: min(0px, calc((var(--ts-control-h-xs) - var(--ts-sizing-24)) / 2 - ${TG_BORDE})); --ts-hit-s: 0px; --ts-hit-e: 0px; }\n`;
+    componentsCSS += `  & > .ts-button:hover, & > .ts-button.is-selected { z-index: var(--ts-z-raised); }\n`;
+    componentsCSS += `  & > .ts-button:focus-visible { z-index: var(--ts-z-pinned); }\n`;
+    componentsCSS += `  & > .ts-button.is-selected {\n`;
+    componentsCSS += `    background-color: ${TG_RELLENO}; color: ${TG_TEXTO}; border-color: ${TG_RELLENO};\n`;
+    componentsCSS += `    &:hover:not(:disabled), &:active:not(:disabled) { background-color: ${TG_HOVER}; color: ${TG_TEXTO}; }\n`;
+    componentsCSS += `  }\n`;
+    // Entre dos presionadas, un separador que sale de sus propios tokens (texto sobre relleno), no un gris fijo.
+    componentsCSS += `  & > .ts-button.is-selected + .ts-button.is-selected { border-inline-start-color: color-mix(in oklab, ${TG_TEXTO} 40%, ${TG_RELLENO}); }\n`;
+    // Colores forzados: el relleno y el separador los borra el sistema; la presionada se marca con el borde `Highlight` (como Button y
+    // SegmentedControl), también entre dos presionadas seguidas.
+    componentsCSS += `  @media (forced-colors: active) { & > .ts-button.is-selected, & > .ts-button.is-selected + .ts-button.is-selected { border-color: Highlight; } }\n`;
+    componentsCSS += `  &.orientation-vertical {\n`;
+    componentsCSS += `    @apply ts-flex-col ts-items-stretch; padding-inline-start: 0;\n`;
+    componentsCSS += `    & > .ts-button { margin-inline-start: 0; }\n`;
+    componentsCSS += `    & > .ts-button:not(:first-of-type) { @apply ts-mt-neg-1; }\n`;
+    componentsCSS += `    & > .ts-button:first-of-type { border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0; corner-shape: inherit; }\n`;
+    componentsCSS += `    & > .ts-button:last-of-type { border-radius: inherit; border-start-start-radius: 0; border-start-end-radius: 0; corner-shape: inherit; }\n`;
+    componentsCSS += `    & > .ts-button:only-of-type { border-radius: inherit; corner-shape: inherit; }\n`;
+    componentsCSS += `    & > .ts-button.is-selected + .ts-button.is-selected { border-inline-start-color: ${TG_RELLENO}; border-block-start-color: color-mix(in oklab, ${TG_TEXTO} 40%, ${TG_RELLENO}); }\n`;
+    // Vertical xs: los vecinos de arriba y abajo tapan la extensión, así que la altura misma llega a los 24 px que responden.
+    componentsCSS += `    &.size-xs > .ts-button.size-xs { --ts-hit: 0px; min-block-size: calc(var(--ts-sizing-24) + 2 * var(--ts-sizing-1)); }\n`;
+    componentsCSS += `  }\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-toggle {\n`;
@@ -1434,11 +1551,11 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Focus ring around the track: el aro de foco general, igual que Checkbox y Radio (todas las variantes, encendido y apagado) */\n`;
     componentsCSS += `  &:not(.is-checked) .ts-toggle-track {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-gray-600;\n`;
+    componentsCSS += `    ${ANILLO_RIEL}\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Hover state on track (only when container is hovered and not checked/disabled) */\n`;
     componentsCSS += `  &:hover:not(.is-checked):not(.is-disabled) .ts-toggle-track {\n`;
-    componentsCSS += `    @apply ts-ring-shadow-sm-gray-700;\n`;
+    componentsCSS += `    ${ANILLO_RIEL_HOVER}\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Checked states */\n`;
     componentsCSS += `  &.is-checked {\n`;
@@ -1453,6 +1570,7 @@ export function buildComponentsCSS(
             componentsCSS += `    &${deVariante(name)} {\n`;
             componentsCSS += `      & .ts-toggle-track {\n`;
             componentsCSS += `        @apply ts-bg-${name}-solid;\n`;
+            componentsCSS += `        ${ANILLO_SOLIDO(name)}\n`;
             componentsCSS += `      }\n`;
             componentsCSS += `      & .ts-toggle-thumb { background-color: var(--color-${name}-solid-contrast); }\n`;
             componentsCSS += `      & [data-toggle-icon-on] { color: var(--color-${name}-solid); }\n`;
@@ -1617,6 +1735,9 @@ export function buildComponentsCSS(
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-modal-body {\n`;
     componentsCSS += `  @apply ts-p-base ts-color-copy ts-overflow-y-auto ts-flex-1 ts-min-h-0 ts-type-copy-14;\n`;
+    // Contenedor de consultas: una utilidad @…: de adentro mide el ancho del cuerpo, sin la clase cq. Su ancho viene del panel que lo contiene
+    // (Modal: w-full con max-w-modal-*; Drawer: ancho fijo por tamaño o el de la ventana), nunca del contenido, así que no cambia ningún tamaño.
+    componentsCSS += `  container-type: inline-size;\n`;
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-modal-footer {\n`;
     componentsCSS += `  @apply ts-flex ts-items-center ts-justify-end ts-flex-wrap ts-gap-half ts-p-base ts-border-t-gray-200;\n`;
@@ -1686,6 +1807,11 @@ export function buildComponentsCSS(
     componentsCSS += `  &.side-left.is-collapsed.collapsible-icon .ts-sidebar-group > .ts-menu-root, &:not(.side-right).is-collapsed.collapsible-icon .ts-sidebar-group > .ts-menu-root { margin-inline-end: calc(-1 * var(--ts-space-half)); padding-inline-end: var(--ts-space-half); }\n`;
     componentsCSS += `  &.side-right.is-collapsed.collapsible-icon .ts-sidebar-group > .ts-menu-root { margin-inline-start: calc(-1 * var(--ts-space-half)); padding-inline-start: var(--ts-space-half); }\n`;
     componentsCSS += `  &.is-collapsed.collapsible-icon .ts-sidebar-group { @apply ts-items-stretch; }\n`;
+    componentsCSS += `  & .ts-sidebar-group > .ts-tooltip-root[data-ts-tooltip-root], & [data-ts-sidebar-group-items] > .ts-tooltip-root[data-ts-tooltip-root] { @apply ts-block ts-w-full; }\n`;
+    componentsCSS += `  & .ts-sidebar-group > .ts-tooltip-root:not([data-ts-tooltip-root]), & [data-ts-sidebar-group-items] > .ts-tooltip-root:not([data-ts-tooltip-root]) { @apply ts-contents; }\n`;
+    componentsCSS += `  & [data-ts-sidebar-flyout] { @apply ts-hidden; }\n`;
+    componentsCSS += `  &.is-collapsed.collapsible-icon [data-ts-sidebar-flyout] { @apply ts-flex; }\n`;
+    componentsCSS += `  &.is-collapsed.collapsible-icon [data-ts-sidebar-group-full] { @apply ts-hidden; }\n`;
     componentsCSS += `  &.is-collapsed.collapsible-icon .ts-sidebar-content { scrollbar-width: none; }\n`;
     componentsCSS += `  &.is-collapsed.collapsible-icon .ts-sidebar-content::-webkit-scrollbar { display: none; }\n`;
     componentsCSS += `  &.is-collapsed.collapsible-icon .ts-sidebar-header { @apply ts-justify-center ts-px-quarter; }\n`;
@@ -1732,7 +1858,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-sidebar-rail {\n`;
     componentsCSS += `  @apply ts-absolute ts-inset-y-0 ts-border-none ts-bg-transparent ts-cursor-pointer; z-index: var(--ts-z-sticky);\n`;
-    componentsCSS += `  inset-inline-end: 0; inline-size: var(--ts-sizing-8);\n`;
+    componentsCSS += `  inset-inline-end: 0; inline-size: var(--ts-sizing-24);\n`;
     componentsCSS += `  &::after { content: ''; @apply ts-absolute ts-inset-y-0; inset-inline-end: 0; inline-size: var(--ts-border-width-1); background: transparent; transition: ${tr('background')}; }\n`;
     componentsCSS += `  &:hover::after, &:focus-visible::after { background: var(--color-brand-500); }\n`;
     componentsCSS += `  &:focus-visible { @apply ts-outline-none; }\n`;
@@ -1780,6 +1906,7 @@ export function buildComponentsCSS(
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  ${OVERLAY_PLACED}\n`;
+    componentsCSS += `  &.is-placed { overflow-y: auto; }\n`;
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-menu-item {\n`;
     componentsCSS += `  @apply ts-option-row ts-flex ts-items-center ts-gap-half ts-font-sans ts-text-14 ts-weight-normal ts-color-copy ts-align-start ts-no-underline ts-box-border ts-transition-colors;\n`;
@@ -1861,7 +1988,8 @@ export function buildComponentsCSS(
         componentsCSS += `  &.variant-${v}, & :where([data-progress-fill]).variant-${v} { --ts-progress-color: var(--color-${v}-solid); }\n`;
     });
     componentsCSS += `  &.variant-brand, & :where([data-progress-fill]).variant-brand { --ts-progress-color: var(--color-brand-solid); }\n`;
-    componentsCSS += `  &:not(.is-indeterminate) [data-progress-fill] { width: var(--ts-progress-value, 0%); }\n`;
+    componentsCSS += `  &:not(.is-indeterminate) [data-progress-fill] { width: clamp(0%, var(--ts-progress-value, var(--ts-progress-reposo, 0%)), 100%); }\n`;
+    componentsCSS += `  ${ATTR_TIPADO} { &:not(.is-indeterminate) [data-progress-fill] { --ts-progress-reposo: calc(attr(data-ts-value type(<number>), 0) * 1%); } }\n`;
     componentsCSS += `  &.is-indeterminate [data-progress-fill] {\n`;
     componentsCSS += `    @apply ts-absolute;\n`;
     componentsCSS += `    width: 40%;\n`;
@@ -1930,6 +2058,194 @@ export function buildComponentsCSS(
     componentsCSS += `  @apply ts-flex ts-items-center;\n`;
     componentsCSS += `}\n\n`;
 
+    // Carousel: barra de controles arriba (fuera del área de las diapositivas), riel con scroll-snap y puntos abajo. Sin JS, los
+    // controles y los puntos vienen con `hidden` y el riel es una fila desplazable; la barra de scroll se oculta sólo cuando el JS
+    // muestra los controles. Los íconos del botón de pausa los alterna la clase `is-paused` de la raíz, no el JS. Con `is-rotating`
+    // (la rotación corre de verdad: no pausada por el puntero, la pestaña o la vista) el punto actual se llena en el intervalo
+    // (`--ts-carousel-autoplay`, lo pone el JS). Con movimiento reducido el JS no pone `is-rotating`: no hay barra.
+    const PUNTO = 'var(--ts-carousel-dot-size, var(--ts-sizing-8))';
+    const ACTIVO = 'var(--ts-carousel-dot-color-active, var(--color-gray-1000))';
+    const REPOSO = 'var(--ts-carousel-dot-color, var(--ts-color-field-border))';
+    componentsCSS += `@utility ts-carousel {\n`;
+    componentsCSS += `  @apply ts-flex ts-flex-col ts-gap-quarter ts-w-full ts-min-w-0;\n`;
+    componentsCSS += `  container-type: inline-size;\n`;
+    componentsCSS += `  &:has(> .ts-carousel-controls:not([hidden])) > .ts-carousel-track { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }\n`;
+    componentsCSS += `  [dir="rtl"] & :is([data-ts-carousel-prev], [data-ts-carousel-next]) svg { transform: scaleX(-1); }\n`;
+    componentsCSS += `  &.is-paused [data-ts-carousel-pause-icon], &:not(.is-paused) [data-ts-carousel-play-icon] { display: none; }\n`;
+    // Sin JS (los controles ocultos) y con más de una diapositiva, asoma la siguiente: dice que la fila sigue.
+    componentsCSS += `  &:has(> .ts-carousel-controls[hidden]):has(> .ts-carousel-track > .ts-carousel-slide + .ts-carousel-slide) > .ts-carousel-track { --_asomo: var(--ts-sizing-32); }\n`;
+    componentsCSS += `  &.is-rotating .ts-carousel-dot[aria-selected="true"] {\n`;
+    componentsCSS += `    &::before { background-color: ${REPOSO}; }\n`;
+    componentsCSS += `    &::after { content: ''; @apply ts-absolute ts-radius-full; inset-inline-start: calc(50% - var(--_pill) / 2); inline-size: var(--_pill); block-size: ${PUNTO}; background-color: ${ACTIVO}; animation: ts-carousel-progreso var(--ts-carousel-autoplay) var(--ts-ease-linear) both; }\n`;
+    componentsCSS += `    @media (forced-colors: active) { &::before { background-color: ButtonText; } &::after { background-color: Highlight; } }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `}\n`;
+    // Alineados con el borde del contenido: el relleno del riel (asomo + lugar del anillo) más el medio espacio de la diapositiva.
+    componentsCSS += `@utility ts-carousel-controls {\n`;
+    componentsCSS += `  @apply ts-flex ts-items-center ts-justify-end ts-gap-quarter ts-box-border;\n`;
+    componentsCSS += `  padding-inline: calc(var(--ts-carousel-peek, 0px) + var(--ts-sizing-4) + var(--ts-carousel-gap, var(--ts-space-half)) / 2);\n`;
+    componentsCSS += `}\n`;
+    // El relleno en bloque deja lugar al anillo de foco de lo que va adentro (el `overflow` lo recortaría); el espacio entre
+    // diapositivas es relleno de cada una, así el anillo tampoco se corta a los costados. `--ts-carousel-peek` deja ver un trozo
+    // de la vecina a cada lado; `scroll-padding-inline` lo respeta y suma el ancho del anillo, así lo enfocado queda entero (2.4.11).
+    componentsCSS += `@utility ts-carousel-track {\n`;
+    componentsCSS += `  @apply ts-flex ts-w-full ts-box-border;\n`;
+    // Concéntrico con el medio de las diapositivas: su radio más el relleno de 4 px. El mismo margen va como relleno y como
+    // `scroll-padding-inline`, así la diapositiva queda en el mismo lugar al cargar que después de navegar.
+    componentsCSS += `  border-radius: calc(var(--ts-carousel-radius, var(--ts-radius-xl)) + var(--ts-sizing-4)); ${FORMA_ESQUINA}\n`;
+    componentsCSS += `  --_margen: calc(max(var(--ts-carousel-peek, 0px), var(--_asomo, 0px)) + var(--ts-sizing-4));\n`;
+    componentsCSS += `  padding-block: var(--ts-sizing-4);\n`;
+    componentsCSS += `  padding-inline: var(--_margen);\n`;
+    componentsCSS += `  scroll-padding-inline: var(--_margen);\n`;
+    componentsCSS += `  overscroll-behavior-x: contain;\n`;
+    componentsCSS += `  &:focus-visible { @apply ts-focus-ring-inset; }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-carousel-slide {\n`;
+    componentsCSS += `  @apply ts-w-full ts-flex-shrink-0 ts-box-border;\n`;
+    componentsCSS += `  padding-inline: calc(var(--ts-carousel-gap, var(--ts-space-half)) / 2);\n`;
+    // El medio (imagen, video, AspectRatio) toma el radio de la ventana.
+    componentsCSS += `  & :is(img, picture, video, .ts-aspect-ratio) { border-radius: var(--ts-carousel-radius, var(--ts-radius-xl)); ${FORMA_ESQUINA} }\n`;
+    componentsCSS += `}\n`;
+    // `dot-surface` no se pinta: es la superficie sobre la que quedan los puntos (por defecto, el fondo de la página), contra la
+    // que el tema mide el 3:1 de los dos colores. Si el carrusel va sobre otra superficie, el tema la declara.
+    componentsCSS += `@utility ts-carousel-dots {\n`;
+    componentsCSS += `  @apply ts-flex ts-items-center ts-justify-center;\n`;
+    componentsCSS += `  --_superficie: var(--ts-carousel-dot-surface, var(--color-background-100));\n`;
+    componentsCSS += `}\n`;
+    // El punto es un área de 24×24 como mínimo (2.5.8); lo que se ve es el `::before`. El actual cambia de forma (2,5 veces más
+    // ancho, siguiendo a `dot-size`), no sólo de color.
+    componentsCSS += `@utility ts-carousel-dot {\n`;
+    componentsCSS += `  @apply ts-relative ts-inline-flex ts-items-center ts-justify-center ts-h-24 ts-p-0 ts-border-none ts-bg-transparent ts-cursor-pointer ts-radius-full ts-flex-shrink-0 ts-outline-none;\n`;
+    componentsCSS += `  --_pill: ${PUNTO};\n`;
+    componentsCSS += `  inline-size: max(var(--ts-sizing-24), calc(var(--_pill) + var(--ts-sizing-4)));\n`;
+    componentsCSS += `  &::before { content: ''; @apply ts-block ts-radius-full; inline-size: var(--_pill); block-size: ${PUNTO}; background-color: ${REPOSO}; transition: ${tr('inline-size', 'slow')}, ${tr('background-color', 'base')}; }\n`;
+    componentsCSS += `  &:hover:not([aria-selected="true"])::before { background-color: var(--ts-color-field-border-hover); }\n`;
+    componentsCSS += `  &[aria-selected="true"] { --_pill: calc(${PUNTO} * 2.5); &::before { background-color: ${ACTIVO}; } }\n`;
+    componentsCSS += `  &:focus-visible { @apply ts-focus-ring; }\n`;
+    componentsCSS += `  @media (forced-colors: active) { forced-color-adjust: none; &::before { background-color: ButtonText; } &[aria-selected="true"]::before { background-color: Highlight; } }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-carousel-counter {\n`;
+    componentsCSS += `  @apply ts-type-label-14 ts-color-subtle ts-tabular-nums ts-text-center;\n`;
+    componentsCSS += `}\n\n`;
+
+    // Stepper: lista ordenada de pasos. Cada paso es una grilla [marca][texto][conector]; el disparador (navegable) toma las dos
+    // primeras columnas con `subgrid`, así la descripción (fuera del disparador, para `aria-describedby`) queda alineada con el rótulo.
+    // Comprimido (`is-compressed`): la fila no entra; quedan las marcas y los conectores en una línea, todos los rótulos pasan a
+    // `sr-only` y el resumen es el único texto visible. Mínimo (`is-minimal`): ni así entra; quedan el resumen y la barra por pasos.
+    // Lo deciden las dos puertas midiendo (con `is-measured`); sin JS, el respaldo es una consulta de contenedor de 384 px.
+    const STEPPER_MARCA = (clave: string, px: number) => `var(--ts-stepper-${clave}, var(--ts-sizing-${px}))`;
+    const STEPPER_RELLENO = 'background-color: var(--ts-stepper-fill, var(--color-primary-solid)); color: var(--ts-stepper-fill-text, var(--color-primary-solid-contrast));';
+    const STEPPER_ANILLO = ANILLO_SEPARADO('var(--ts-stepper-ring, var(--ts-stepper-fill, var(--color-primary-solid)))');
+    const STEPPER_LLENOS = ':is(.is-active, .is-complete, .is-loading):not(.is-invalid)';
+    const STEPPER_CORTE = parseFloat(scales.containers['2xs']);
+    const STEPPER_COMPRIMIDO = (sangria: string) =>
+        `${sangria}& .ts-stepper-step :is(.ts-stepper-label, .ts-stepper-description) { @apply ts-sr-only; }\n` +
+        `${sangria}& .ts-stepper-step > [data-stepper-line] { min-inline-size: var(--ts-sizing-8); }\n` +
+        `${sangria}& [data-stepper-summary] > [aria-hidden] { @apply ts-flex; }\n`;
+    componentsCSS += `@utility ts-stepper {\n`;
+    componentsCSS += `  @apply ts-flex ts-flex-wrap ts-w-full ts-list-none ts-m-none ts-p-none ts-box-border;\n`;
+    componentsCSS += `  container-type: inline-size;\n`;
+    componentsCSS += `  &.is-sticky { @apply ts-sticky ts-bg-background-100; top: var(--ts-sticky-top, 0px); z-index: var(--ts-z-sticky); }\n`;
+    // Vertical: sin contención de ancho (no hay consulta que la necesite) para que en una columna `auto` aporte su ancho.
+    componentsCSS += `  &.orientation-vertical { @apply ts-flex-col ts-flex-nowrap; container-type: normal; }\n`;
+    componentsCSS += `  & .ts-stepper-indicator { inline-size: ${STEPPER_MARCA('mark-size', 24)}; block-size: ${STEPPER_MARCA('mark-size', 24)}; }\n`;
+    componentsCSS += `  &.size-sm .ts-stepper-indicator { inline-size: ${STEPPER_MARCA('mark-size-sm', 20)}; block-size: ${STEPPER_MARCA('mark-size-sm', 20)}; }\n`;
+    // El talle cambia sólo el tamaño de la letra: el color sigue siendo el del estado.
+    componentsCSS += `  &.size-lg .ts-stepper-indicator { inline-size: ${STEPPER_MARCA('mark-size-lg', 28)}; block-size: ${STEPPER_MARCA('mark-size-lg', 28)}; @apply ts-text-14 ts-leading-14; }\n`;
+    componentsCSS += `  &.size-lg .ts-stepper-label { @apply ts-text-16 ts-leading-16; }\n`;
+    componentsCSS += `  & > [data-stepper-summary] { flex-basis: 100%; }\n`;
+    componentsCSS += `  & [data-stepper-summary] > [aria-hidden] { @apply ts-hidden ts-items-center ts-gap-half ts-type-label-14 ts-color-subtle ts-pt-half; }\n`;
+    componentsCSS += `  & [data-stepper-summary] .ts-progress { @apply ts-hidden; }\n`;
+    componentsCSS += `  &.is-compressed {\n${STEPPER_COMPRIMIDO('    ')}  }\n`;
+    componentsCSS += `  &.is-minimal {\n`;
+    componentsCSS += `    & > .ts-stepper-step:not(:focus-within) { @apply ts-sr-only; }\n`;
+    componentsCSS += `    & [data-stepper-summary] > [aria-hidden] { @apply ts-flex-col ts-items-stretch; }\n`;
+    componentsCSS += `    & [data-stepper-summary] .ts-progress { @apply ts-flex; }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `  &:not(.orientation-vertical, .is-measured) {\n`;
+    componentsCSS += `    @container (width < ${STEPPER_CORTE}px) {\n${STEPPER_COMPRIMIDO('      ')}    }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `  @media (forced-colors: active) {\n`;
+    componentsCSS += `    & .ts-stepper-indicator { border: var(--ts-border-width-1) solid ButtonText; }\n`;
+    componentsCSS += `    & .ts-stepper-step${STEPPER_LLENOS} .ts-stepper-indicator { forced-color-adjust: none; background-color: Highlight; color: HighlightText; border-color: Highlight; }\n`;
+    componentsCSS += `    & .ts-stepper-step.is-invalid .ts-stepper-indicator { border: var(--ts-border-width-2) solid CanvasText; }\n`;
+    componentsCSS += `    & .ts-stepper-step.is-active .ts-stepper-indicator { outline: var(--ts-border-width-2) solid Highlight; outline-offset: var(--ts-border-width-2); }\n`;
+    componentsCSS += `    & [data-stepper-line] { forced-color-adjust: none; background-color: GrayText; }\n`;
+    componentsCSS += `    & .ts-stepper-step.is-complete > [data-stepper-line] { background-color: Highlight; }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-step {\n`;
+    componentsCSS += `  @apply ts-grid ts-items-center ts-relative;\n`;
+    componentsCSS += `  align-content: start;\n`;
+    componentsCSS += `  grid-template-columns: [mark] auto [text] auto [line] 1fr;\n`;
+    componentsCSS += `  grid-template-rows: minmax(var(--ts-control-h-sm), auto) auto;\n`;
+    componentsCSS += `  flex: 1 1 0; min-inline-size: min-content;\n`;
+    componentsCSS += `  &:not(:has(> [data-stepper-line])) { flex: 0 0 auto; }\n`;
+    componentsCSS += `  & .ts-stepper-indicator { grid-column: mark; grid-row: 1; }\n`;
+    componentsCSS += `  & .ts-stepper-label { grid-column: text; grid-row: 1; @apply ts-ps-half; }\n`;
+    componentsCSS += `  & > .ts-stepper-description { grid-column: text / -1; grid-row: 2; @apply ts-ps-half ts-self-start; }\n`;
+    componentsCSS += `  & > [data-stepper-line] {\n`;
+    componentsCSS += `    grid-column: line; grid-row: 1;\n`;
+    componentsCSS += `    @apply ts-min-w-24 ts-mx-quarter ts-radius-full;\n`;
+    componentsCSS += `    block-size: var(--ts-stepper-connector-width, var(--ts-sizing-2));\n`;
+    componentsCSS += `    background-color: var(--ts-stepper-connector-color, var(--color-gray-200));\n`;
+    componentsCSS += `    transition: ${tr('background-color', 'slow', 'out')};\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `  &.is-complete > [data-stepper-line] { background-color: var(--ts-stepper-connector-color-complete, var(--color-gray-1000)); }\n`;
+    componentsCSS += `  .ts-stepper.orientation-vertical > & {\n`;
+    componentsCSS += `    grid-template-columns: [mark] auto [text] minmax(0, 1fr) [line];\n`;
+    // La segunda fila tiene un mínimo: sin descripción, el conector no se achica a casi nada.
+    componentsCSS += `    grid-template-rows: minmax(var(--ts-control-h-sm), auto) minmax(var(--ts-space-half), 1fr);\n`;
+    componentsCSS += `    flex: none;\n`;
+    componentsCSS += `    &:has(> [data-stepper-line]) { @apply ts-pb-base; }\n`;
+    componentsCSS += `    & > [data-stepper-line] {\n`;
+    componentsCSS += `      grid-column: mark; grid-row: 2 / span 1; @apply ts-self-stretch ts-justify-self-center ts-min-w-0 ts-mx-none;\n`;
+    componentsCSS += `      inline-size: var(--ts-stepper-connector-width, var(--ts-sizing-2)); block-size: auto;\n`;
+    componentsCSS += `      margin-block: var(--ts-space-quarter) calc(var(--ts-space-quarter) - var(--ts-space-base));\n`;
+    componentsCSS += `    }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `  &.is-disabled { @apply ts-disabled; }\n`;
+    // La marca trae las cuatro (número o ícono propio, tilde, cruz y Spinner) y se ve la del estado: el JS sólo cambia la clase.
+    componentsCSS += `  & [data-stepper-mark] { display: none; }\n`;
+    componentsCSS += `  &:not(.is-loading, .is-invalid, .is-complete) [data-stepper-mark="pending"] { @apply ts-inline-flex ts-items-center ts-justify-center; }\n`;
+    componentsCSS += `  &.is-complete:not(.is-loading, .is-invalid) [data-stepper-mark="complete"] { @apply ts-block; }\n`;
+    componentsCSS += `  &.is-invalid:not(.is-loading) [data-stepper-mark="invalid"] { @apply ts-block; }\n`;
+    componentsCSS += `  &.is-loading [data-stepper-mark="loading"] { @apply ts-inline-block; }\n`;
+    componentsCSS += `  &${STEPPER_LLENOS} .ts-stepper-indicator { ${STEPPER_RELLENO} }\n`;
+    // El actual lleva el aro con separación (el del foco con más contraste), sea hecho o no: se distingue entre muchos hechos.
+    componentsCSS += `  &:is(.is-complete, .is-loading, .is-invalid) .ts-stepper-indicator { box-shadow: none; }\n`;
+    componentsCSS += `  &.is-active .ts-stepper-indicator { box-shadow: ${STEPPER_ANILLO}; }\n`;
+    componentsCSS += `  &:is(.is-active, .is-complete, .is-loading) .ts-stepper-label { @apply ts-color-copy; }\n`;
+    componentsCSS += `  &.is-invalid .ts-stepper-indicator { @apply ts-bg-danger-solid ts-color-danger-solid-contrast; }\n`;
+    componentsCSS += `  &.is-invalid :is(.ts-stepper-label, .ts-stepper-description) { @apply ts-color-danger-700; }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-indicator {\n`;
+    componentsCSS += `  @apply ts-material-small ts-inline-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-radius-full ts-box-border ts-type-label-12 ts-color-subtle;\n`;
+    componentsCSS += `  transition: ${tr('background-color', 'base', 'out')}, ${tr('color', 'base', 'out')}, ${tr('box-shadow', 'base', 'out')};\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-label {\n`;
+    componentsCSS += `  @apply ts-type-label-14 ts-weight-medium ts-color-subtle;\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-optional {\n`;
+    componentsCSS += `  @apply ts-block ts-type-copy-12 ts-color-subtle;\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-description {\n`;
+    componentsCSS += `  @apply ts-type-copy-12 ts-color-subtle;\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-stepper-trigger {\n`;
+    componentsCSS += `  @apply ts-grid ts-items-center ts-cursor-pointer ts-no-underline ts-radius-md ts-px-quarter ts-py-none ts-bg-transparent ts-align-start;\n`;
+    componentsCSS += `  grid-column: mark / line; grid-row: 1; grid-template-columns: subgrid;\n`;
+    componentsCSS += `  appearance: none; border: 0; font: inherit; color: inherit; min-block-size: var(--ts-control-h-sm);\n`;
+    componentsCSS += `  /* El relleno es del fondo, no de la grilla: el margen negativo lo compensa y la marca queda alineada con los pasos sin disparador. */\n`;
+    componentsCSS += `  margin-inline: calc(var(--ts-space-quarter) * -1);\n`;
+    componentsCSS += `  transition: ${tr('background-color')};\n`;
+    componentsCSS += `  &:hover:not([aria-disabled="true"]) { @apply ts-bg-grayAlpha-100; }\n`;
+    componentsCSS += `  &:active:not([aria-disabled="true"]) { @apply ts-bg-grayAlpha-200; }\n`;
+    // El del paso actual queda (el foco no se pierde) pero no se ve como interactivo.
+    componentsCSS += `  &[aria-disabled="true"] { @apply ts-cursor-default; }\n`;
+    componentsCSS += `  &:focus-visible { @apply ts-focus-ring; }\n`;
+    componentsCSS += `  @media (forced-colors: active) { &:hover:not([aria-disabled="true"]) { outline: var(--ts-border-width-1) solid Highlight; } }\n`;
+    componentsCSS += `}\n\n`;
     componentsCSS += `@utility ts-textarea {\n`;
     componentsCSS += `  @apply ts-flex ts-w-full ts-radius-md ts-transition-input;\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
@@ -1945,7 +2261,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &:has(.ts-textarea-field:user-invalid) { ${fieldTone('danger')} }\n`;
     componentsCSS += `  &.is-disabled { @apply ts-disabled ts-bg-gray-100; & .ts-textarea-field { @apply ts-cursor-not-allowed; } }\n`;
     componentsCSS += `  &.auto-resize .ts-textarea-field { resize: none; field-sizing: content; height: var(--ts-textarea-h, auto); }\n`;
-    componentsCSS += `  &.is-readonly { background-color: transparent; & .ts-textarea-field { @apply ts-cursor-default; } }\n`;
+    componentsCSS += `  &.is-readonly { @apply ts-bg-gray-100; & .ts-textarea-field { @apply ts-cursor-default; } }\n`;
     componentsCSS += `  --ts-textarea-action: var(--ts-sizing-24);\n`;
     componentsCSS += `  --ts-textarea-edge: var(--ts-gap-quarter);\n`;
     componentsCSS += `  &.has-clear, &.is-loading, &:has(.ts-textarea-clear:not([hidden])) { position: relative; padding-inline-end: calc(var(--ts-textarea-action) + 2 * var(--ts-textarea-edge)); }\n`;
@@ -1971,7 +2287,7 @@ export function buildComponentsCSS(
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-tag {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-quarter ts-select-none ts-whitespace-nowrap ts-font-sans ts-radius-md ts-transition-colors ts-box-border ts-flex-shrink-0;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-gap-quarter ts-select-none ts-whitespace-nowrap ts-font-sans ts-transition-colors ts-box-border ts-flex-shrink-0; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  border: var(--ts-border-width-1) solid var(--color-gray-200);\n`;
     componentsCSS += `  background-color: var(--color-gray-100);\n`;
     componentsCSS += `  color: var(--color-gray-700);\n`;
@@ -2001,6 +2317,7 @@ export function buildComponentsCSS(
     });
     componentsCSS += `  &.is-sticky { @apply ts-sticky ts-top-0; z-index: var(--ts-z-banner); }\n`;
     componentsCSS += `  & [data-banner-icon]    { @apply ts-flex ts-flex-shrink-0 ts-items-center; }\n`;
+    componentsCSS += `  &.variant-warning [data-banner-icon] { color: ${ICONO_AVISO}; }\n`;
     componentsCSS += `  & [data-banner-content] { @apply ts-flex ts-flex-1 ts-items-center ts-gap-half; }\n`;
     componentsCSS += `  & [data-banner-actions] { @apply ts-flex ts-items-center ts-gap-half ts-ms-auto; }\n`;
     componentsCSS += `}\n\n`;
@@ -2023,31 +2340,33 @@ export function buildComponentsCSS(
     componentsCSS += `    &.is-anchored {\n`;
     componentsCSS += `      position-anchor: --ts-anchor;\n`;
     componentsCSS += `      position: fixed; inset: auto; transform: none; margin: var(--ts-space-quarter) 0; position-try-fallbacks: flip-block;\n`;
-    componentsCSS += `      &.placement-bottom-start { position-area: block-end span-inline-end; }\n`;
-    componentsCSS += `      &.placement-bottom-end   { position-area: block-end span-inline-start; }\n`;
-    componentsCSS += `      &.placement-bottom       { position-area: block-end; }\n`;
-    componentsCSS += `      &.placement-top-start    { position-area: block-start span-inline-end; }\n`;
-    componentsCSS += `      &.placement-top-end      { position-area: block-start span-inline-start; }\n`;
-    componentsCSS += `      &.placement-top          { position-area: block-start; }\n`;
+    // El panel ancho no pega al borde del viewport: el margen del lado donde se estira es el mismo de `floating.ts` (8 px) y
+    // el panel no pasa de lo que queda de la zona de anclaje menos ese margen (los navegadores resuelven distinto el desborde).
+    componentsCSS += `      &.placement-bottom-start { position-area: block-end span-inline-end; margin-inline-end: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8)); }\n`;
+    componentsCSS += `      &.placement-bottom-end   { position-area: block-end span-inline-start; margin-inline-start: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8)); }\n`;
+    componentsCSS += `      &.placement-bottom       { position-area: block-end; margin-inline: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8) * 2); }\n`;
+    componentsCSS += `      &.placement-top-start    { position-area: block-start span-inline-end; margin-inline-end: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8)); }\n`;
+    componentsCSS += `      &.placement-top-end      { position-area: block-start span-inline-start; margin-inline-start: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8)); }\n`;
+    componentsCSS += `      &.placement-top          { position-area: block-start; margin-inline: var(--ts-sizing-8); max-inline-size: calc(100% - var(--ts-sizing-8) * 2); }\n`;
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  ${OVERLAY_PLACED}\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-number-input {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-stretch ts-radius-md ts-transition-input ts-overflow-hidden;\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-stretch ts-transition-input ts-overflow-hidden; ${RADIO_CONTROL('md')}\n`;
     componentsCSS += `  ${FIELD_BG}\n`;
     componentsCSS += `  @apply ts-field-box;\n`;
-    componentsCSS += `  &.size-sm { height: var(--ts-control-h-sm); @apply ts-radius-md; & .ts-number-input-field { @apply ts-text-14; } }\n`;
-    componentsCSS += `  &.size-md, &${SIN_SM_LG} { height: var(--ts-control-h-md); @apply ts-radius-md; & .ts-number-input-field { @apply ts-text-14; } }\n`;
-    componentsCSS += `  &.size-lg { height: var(--ts-control-h-lg); @apply ts-radius-lg; & .ts-number-input-field { @apply ts-text-16; } }\n`;
+    componentsCSS += `  &.size-sm { height: var(--ts-control-h-sm); ${RADIO_CONTROL('md')} & .ts-number-input-field { @apply ts-text-14; } }\n`;
+    componentsCSS += `  &.size-md, &${SIN_SM_LG} { height: var(--ts-control-h-md); ${RADIO_CONTROL('md')} & .ts-number-input-field { @apply ts-text-14; } }\n`;
+    componentsCSS += `  &.size-lg { height: var(--ts-control-h-lg); ${RADIO_CONTROL('lg')} & .ts-number-input-field { @apply ts-text-16; } }\n`;
     componentsCSS += densityOverride(['control-h']);
     STATUS.forEach(name => {
         componentsCSS += `  &.variant-${name} { ${fieldTone(name)} }\n`;
     });
     componentsCSS += `  &.is-disabled { @apply ts-disabled; & * { @apply ts-cursor-not-allowed; } }\n`;
     componentsCSS += `  &.is-readonly {\n`;
-    componentsCSS += `    background-color: transparent;\n`;
+    componentsCSS += `    @apply ts-bg-gray-100;\n`;
     componentsCSS += `    & .ts-number-input-field { @apply ts-cursor-default; }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  & .ts-number-input-prefix, & .ts-number-input-suffix {\n`;
@@ -2147,6 +2466,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &.variant-info    { border-inline-start-color: var(--ts-color-info);    }\n`;
     componentsCSS += `  &.variant-danger  { border-inline-start-color: var(--ts-color-danger);  }\n`;
     componentsCSS += `  & [data-toast-icon]  { @apply ts-flex ts-flex-shrink-0 ts-items-center; min-block-size: var(--ts-control-h-sm); }\n`;
+    componentsCSS += `  &.variant-warning [data-toast-icon] { color: ${ICONO_AVISO}; }\n`;
     componentsCSS += `  & [data-toast-body]  { @apply ts-flex ts-flex-1 ts-flex-col; min-block-size: var(--ts-control-h-sm); }\n`;
     componentsCSS += `  & [data-toast-title] { @apply ts-type-label-14-strong; padding-block-start: calc((var(--ts-control-h-sm) - 1lh) / 2); }\n`;
     componentsCSS += `  & [data-toast-desc]  { @apply ts-type-copy-12 ts-color-subtle ts-mt-2; }\n`;
@@ -2176,7 +2496,7 @@ export function buildComponentsCSS(
     componentsCSS += `  @apply ts-transition-colors ts-cursor-pointer;\n`;
     componentsCSS += `  &:hover { text-decoration-color: var(--color-gray-1000); }\n`;
     componentsCSS += `  &:focus-visible { @apply ts-focus-ring ts-radius-sm; }\n`;
-    componentsCSS += `  &.variant-subtle { @apply ts-color-subtle; text-decoration-color: transparent; }\n`;
+    componentsCSS += `  &.variant-subtle { @apply ts-color-subtle; text-decoration-color: var(--color-gray-400); text-decoration-thickness: var(--ts-sizing-1); }\n`;
     componentsCSS += `  &.variant-subtle:hover { text-decoration-color: currentColor; @apply ts-color-copy; }\n`;
     componentsCSS += `  &.variant-subtle:focus-visible { @apply ts-color-copy; }\n`;
     componentsCSS += `  &.variant-none { text-decoration: none; &:hover { text-decoration: underline; text-decoration-color: var(--color-gray-400); } }\n`;
@@ -2224,19 +2544,19 @@ export function buildComponentsCSS(
     componentsCSS += `    & .ts-slider-header { grid-column: 1 / -1; }\n`;
     componentsCSS += `    & .ts-slider-track, & .ts-slider-range { grid-row: 2; grid-column: 1; justify-self: center; height: 100%; min-height: 0; }\n`;
     componentsCSS += `    & .ts-slider-track { writing-mode: vertical-lr; direction: rtl; width: var(--ts-slider-hit); margin-block: 0; }\n`;
-    componentsCSS += `    & .ts-slider-track::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--color-gray-1000) var(--ts-slider-fill, 0%), var(--color-gray-200) var(--ts-slider-fill, 0%)); }\n`;
+    componentsCSS += `    & .ts-slider-track::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--color-gray-1000) ${SLIDER_RELLENO}, var(--color-gray-200) ${SLIDER_RELLENO}); }\n`;
     componentsCSS += `    & .ts-slider-range { width: auto; min-block-size: 0; min-inline-size: var(--ts-slider-hit); }\n`;
     componentsCSS += `    & .ts-slider-range > .ts-slider-track { grid-row: 1; }\n`;
     componentsCSS += `    & .ts-slider-range > .ts-slider-track::-webkit-slider-runnable-track { background: transparent; }\n`;
-    componentsCSS += `    & .ts-slider-range::before { inline-size: var(--ts-slider-rail); block-size: 100%; align-self: stretch; justify-self: center; background: linear-gradient(to top, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 100%), var(--color-gray-200) var(--ts-slider-to, 100%)); }\n`;
+    componentsCSS += `    & .ts-slider-range::before { inline-size: var(--ts-slider-rail); block-size: 100%; align-self: stretch; justify-self: center; background: linear-gradient(to top, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 0%), var(--color-gray-200) var(--ts-slider-to, 0%)); }\n`;
     componentsCSS += `    & .ts-slider-marks { grid-row: 2; grid-column: 2; flex-direction: column-reverse; align-items: flex-start; }\n`;
     componentsCSS += `    & .ts-slider-ticks { flex-direction: column-reverse; justify-self: center; align-self: stretch; inline-size: var(--ts-slider-rail); block-size: auto; margin: 0; padding-inline: 0; padding-block: calc((var(--ts-slider-thumb) - var(--ts-slider-tick)) / 2); }\n`;
     componentsCSS += `    & .ts-slider-ticks span { inline-size: calc(var(--ts-slider-rail) * 3); block-size: var(--ts-slider-tick); }\n`;
     componentsCSS += `    & > .ts-slider-ticks { grid-row: 2; grid-column: 1; }\n`;
     componentsCSS += `    @media (forced-colors: active) {\n`;
-    componentsCSS += `      & .ts-slider-track::-webkit-slider-runnable-track { background: linear-gradient(to top, Highlight var(--ts-slider-fill, 0%), GrayText var(--ts-slider-fill, 0%)); }\n`;
+    componentsCSS += `      & .ts-slider-track::-webkit-slider-runnable-track { background: linear-gradient(to top, Highlight ${SLIDER_RELLENO}, GrayText ${SLIDER_RELLENO}); }\n`;
     componentsCSS += `      & .ts-slider-range > .ts-slider-track::-webkit-slider-runnable-track { background: transparent; }\n`;
-    componentsCSS += `      & .ts-slider-range::before { background: linear-gradient(to top, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 100%), GrayText var(--ts-slider-to, 100%)); }\n`;
+    componentsCSS += `      & .ts-slider-range::before { background: linear-gradient(to top, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 0%), GrayText var(--ts-slider-to, 0%)); }\n`;
     componentsCSS += `    }\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `}\n`;
@@ -2250,9 +2570,10 @@ export function buildComponentsCSS(
     componentsCSS += `  -webkit-appearance: none; appearance: none;\n`;
     componentsCSS += `  @apply ts-w-full ts-block ts-bg-transparent ts-cursor-pointer;\n`;
     componentsCSS += `  block-size: var(--ts-slider-hit); margin-block: calc((var(--ts-slider-rail) - var(--ts-slider-hit)) / 2);\n`;
+    componentsCSS += `  ${ATTR_TIPADO} { @media (scripting: enabled) { --ts-slider-fill-reposo: clamp(0%, calc((attr(value type(<number>), calc((attr(min type(<number>), 0) + attr(max type(<number>), 100)) / 2)) - attr(min type(<number>), 0)) / max(attr(max type(<number>), 100) - attr(min type(<number>), 0), 0.000001) * 100%), 100%);  }}\n`;
     componentsCSS += `  /* WebKit track */\n`;
-    componentsCSS += `  &::-webkit-slider-runnable-track { @apply ts-radius-full; block-size: var(--ts-slider-rail); background: linear-gradient(to right, var(--color-gray-1000) var(--ts-slider-fill, 0%), var(--color-gray-200) var(--ts-slider-fill, 0%)); }\n`;
-    componentsCSS += `  [dir="rtl"] &::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--color-gray-1000) var(--ts-slider-fill, 0%), var(--color-gray-200) var(--ts-slider-fill, 0%)); }\n`;
+    componentsCSS += `  &::-webkit-slider-runnable-track { @apply ts-radius-full; block-size: var(--ts-slider-rail); background: linear-gradient(to right, var(--color-gray-1000) ${SLIDER_RELLENO}, var(--color-gray-200) ${SLIDER_RELLENO}); }\n`;
+    componentsCSS += `  [dir="rtl"] &::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--color-gray-1000) ${SLIDER_RELLENO}, var(--color-gray-200) ${SLIDER_RELLENO}); }\n`;
     componentsCSS += `  /* Firefox track */\n`;
     componentsCSS += `  &::-moz-range-track { @apply ts-radius-full; block-size: var(--ts-slider-rail); background: var(--color-gray-200); }\n`;
     componentsCSS += `  &::-moz-range-progress { @apply ts-radius-full; block-size: var(--ts-slider-rail); background: var(--color-gray-1000); }\n`;
@@ -2279,8 +2600,8 @@ export function buildComponentsCSS(
     componentsCSS += `  &:focus-visible::-webkit-slider-thumb { @apply ts-focus-ring-thumb; }\n`;
     componentsCSS += `  &:focus-visible::-moz-range-thumb   { @apply ts-focus-ring-thumb; }\n`;
     componentsCSS += `  @media (forced-colors: active) {\n`;
-    componentsCSS += `    &::-webkit-slider-runnable-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight var(--ts-slider-fill, 0%), GrayText var(--ts-slider-fill, 0%)); }\n`;
-    componentsCSS += `    [dir="rtl"] &::-webkit-slider-runnable-track { background: linear-gradient(to left, Highlight var(--ts-slider-fill, 0%), GrayText var(--ts-slider-fill, 0%)); }\n`;
+    componentsCSS += `    &::-webkit-slider-runnable-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight ${SLIDER_RELLENO}, GrayText ${SLIDER_RELLENO}); }\n`;
+    componentsCSS += `    [dir="rtl"] &::-webkit-slider-runnable-track { background: linear-gradient(to left, Highlight ${SLIDER_RELLENO}, GrayText ${SLIDER_RELLENO}); }\n`;
     componentsCSS += `    &::-webkit-slider-thumb { background: Canvas; border-color: CanvasText; }\n`;
     componentsCSS += `    &::-moz-range-thumb { background: Canvas; border-color: CanvasText; }\n`;
     componentsCSS += `    &::-moz-range-track { forced-color-adjust: none; background: GrayText; }\n`;
@@ -2292,9 +2613,9 @@ export function buildComponentsCSS(
     componentsCSS += `  @apply ts-relative ts-grid ts-w-full ts-isolate ts-cursor-pointer; min-block-size: var(--ts-slider-thumb); touch-action: none;\n`;
     componentsCSS += `  &::before {\n`;
     componentsCSS += `    content: ''; grid-area: 1 / 1; align-self: center; @apply ts-radius-full; block-size: var(--ts-slider-rail);\n`;
-    componentsCSS += `    background: linear-gradient(to right, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 100%), var(--color-gray-200) var(--ts-slider-to, 100%));\n`;
+    componentsCSS += `    background: linear-gradient(to right, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 0%), var(--color-gray-200) var(--ts-slider-to, 0%));\n`;
     componentsCSS += `  }\n`;
-    componentsCSS += `  [dir="rtl"] &::before { background: linear-gradient(to left, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 100%), var(--color-gray-200) var(--ts-slider-to, 100%)); }\n`;
+    componentsCSS += `  [dir="rtl"] &::before { background: linear-gradient(to left, var(--color-gray-200) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-from, 0%), var(--color-gray-1000) var(--ts-slider-to, 0%), var(--color-gray-200) var(--ts-slider-to, 0%)); }\n`;
     componentsCSS += `  & > .ts-slider-track { grid-area: 1 / 1; align-self: center; pointer-events: none; }\n`;
     componentsCSS += `  & > .ts-slider-track::-webkit-slider-runnable-track, [dir="rtl"] & > .ts-slider-track::-webkit-slider-runnable-track { background: transparent; }\n`;
     componentsCSS += `  & > .ts-slider-track::-webkit-slider-thumb { pointer-events: auto; }\n`;
@@ -2303,8 +2624,8 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-top-start > .ts-slider-track.is-start { order: 1; }\n`;
     componentsCSS += `  & > .ts-slider-track:focus-visible { order: 2; }\n`;
     componentsCSS += `  @media (forced-colors: active) {\n`;
-    componentsCSS += `    &::before { forced-color-adjust: none; background: linear-gradient(to right, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 100%), GrayText var(--ts-slider-to, 100%)); }\n`;
-    componentsCSS += `    [dir="rtl"] &::before { background: linear-gradient(to left, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 100%), GrayText var(--ts-slider-to, 100%)); }\n`;
+    componentsCSS += `    &::before { forced-color-adjust: none; background: linear-gradient(to right, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 0%), GrayText var(--ts-slider-to, 0%)); }\n`;
+    componentsCSS += `    [dir="rtl"] &::before { background: linear-gradient(to left, GrayText var(--ts-slider-from, 0%), Highlight var(--ts-slider-from, 0%), Highlight var(--ts-slider-to, 0%), GrayText var(--ts-slider-to, 0%)); }\n`;
     componentsCSS += `    & > .ts-slider-track::-webkit-slider-runnable-track, [dir="rtl"] & > .ts-slider-track::-webkit-slider-runnable-track { background: transparent; }\n`;
     componentsCSS += `    & > .ts-slider-track::-moz-range-track, & > .ts-slider-track::-moz-range-progress { background: transparent; }\n`;
     componentsCSS += `  }\n`;
@@ -2334,7 +2655,7 @@ export function buildComponentsCSS(
     componentsCSS += `  @apply ts-flex ts-flex-col ts-items-center ts-justify-center ts-align-center ts-radius-lg ts-cursor-pointer ts-transition-colors;\n`;
     componentsCSS += `  padding: var(--ts-sizing-48) var(--ts-sizing-24);\n`;
     componentsCSS += `  gap: var(--ts-sizing-8);\n`;
-    componentsCSS += `  border: var(--ts-border-width-1) dashed var(--color-gray-400);\n`;
+    componentsCSS += `  @apply ts-border-1 ts-border-gray-400 ts-border-dashed;\n`;
     componentsCSS += `  background-color: var(--color-background-200);\n`;
     componentsCSS += `  &:hover, &.is-dragging { border-color: var(--color-gray-1000); background-color: var(--color-gray-100); }\n`;
     componentsCSS += `  &.has-error { border-color: var(--color-danger-500); }\n`;
@@ -2370,7 +2691,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-striped .ts-table-row:nth-child(even) { background-color: var(--color-background-200); }\n`;
     componentsCSS += `  &.is-sticky thead { @apply ts-sticky ts-top-0; background-color: var(--color-background-100); z-index: var(--ts-z-sticky); }\n`;
     componentsCSS += `  &.is-responsive { container-type: inline-size;\n`;
-    componentsCSS += `    @container (width < ${screens.sm}) {\n`;
+    componentsCSS += `    @container (width < ${scales.containers.sm}) {\n`;
     componentsCSS += `      & .ts-table, & thead, & tbody, & tr, & td { display: block; width: 100%; }\n`;
     componentsCSS += `      & thead { @apply ts-sr-only; }\n`;
     componentsCSS += `      & .ts-table-row { padding: var(--ts-sizing-12) var(--ts-sizing-16); border-bottom: var(--ts-border-width-1) solid var(--color-gray-200); }\n`;
@@ -2564,7 +2885,10 @@ export function buildComponentsCSS(
     componentsCSS += `  &.aspect-16\\/9  { aspect-ratio: 16 / 9; }\n`;
     componentsCSS += `  &.aspect-4\\/3   { aspect-ratio: 4 / 3; }\n`;
     componentsCSS += `  &.aspect-1\\/1   { aspect-ratio: 1 / 1; }\n`;
-    componentsCSS += `  &.aspect-16\\/10 { aspect-ratio: 16 / 10; }\n\n`;
+    componentsCSS += `  &.aspect-16\\/10 { aspect-ratio: 16 / 10; }\n`;
+    componentsCSS += `  /* Ratio numérico: llega por --ts-aspect-ratio (desde data-ts-ratio o por CSSOM) */\n`;
+    componentsCSS += `  &[data-ts-ratio] { aspect-ratio: var(--ts-aspect-ratio, var(--ts-aspect-ratio-reposo, 16 / 9)); }\n`;
+    componentsCSS += `  ${ATTR_TIPADO} { &[data-ts-ratio] { --ts-aspect-ratio-reposo: attr(data-ts-ratio type(<number>), 16 / 9); } }\n\n`;
     componentsCSS += `  /* Imagen principal — máscara propia para clip sin overflow en el contenedor */\n`;
     componentsCSS += `  & [data-card-image] {\n`;
     componentsCSS += `    @apply ts-absolute ts-inset-0 ts-w-full ts-h-full ts-object-cover;\n`;
@@ -2594,5 +2918,5 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n`;
     componentsCSS += `}\n\n`;
 
-    return componentsCSS;
+    return contrastMode === 'off' ? componentsCSS : componentesMasContraste(componentsCSS);
 }

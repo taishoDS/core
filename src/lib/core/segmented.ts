@@ -1,6 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { P, avisar, contenedor, partes } from './dom';
-import { nextIndex } from './roving';
+import { P, avisar, contenedor, esRtl, moverFoco, partes } from './dom';
 
 function habilitados(raiz: HTMLElement): HTMLElement[] {
     return partes(raiz, 'segmented', 'option').filter((o) => !o.hasAttribute('disabled'));
@@ -34,17 +33,13 @@ export function alPresionarTecla(destino: Element, tecla: string): boolean {
     const raiz = contenedor(op, 'segmented');
     if (!raiz) return false;
 
-    const opciones = habilitados(raiz);
-    const idx = opciones.indexOf(op);
-    const rtl = getComputedStyle(raiz).direction === 'rtl';
-    const destinoIdx = nextIndex(tecla, idx, opciones.length, { rtl });
-    if (destinoIdx === null || idx < 0) return false;
-
-    const siguiente = opciones[destinoIdx];
-    siguiente.focus();
-    const valor = siguiente.getAttribute(`${P}value`);
-    if (valor !== null) seleccionar(raiz, valor);
-    return true;
+    return moverFoco(habilitados(raiz), op, tecla, {
+        rtl: esRtl(raiz),
+        alLlegar: (siguiente) => {
+            const valor = siguiente.getAttribute(`${P}value`);
+            if (valor !== null) seleccionar(raiz, valor);
+        },
+    });
 }
 
 export const ficha = {

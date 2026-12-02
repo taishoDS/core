@@ -57,7 +57,7 @@ export function avisarSinLlave(doc: Document = document, loc: Location = locatio
 
 const sinNombre = new WeakSet<Element>();
 
-/** Avisa, una sola vez por diálogo, de los que no tienen nombre accesible. Sólo en `localhost`, `127.0.0.1` y `[::1]`. */
+/** Avisa, una sola vez por elemento, de los diálogos y de las insignias de sólo un punto que no tienen nombre accesible. Sólo en `localhost`, `127.0.0.1` y `[::1]`. */
 export function revisarNombres(raiz: Document | HTMLElement): void {
     const doc = raiz.ownerDocument ?? (raiz as Document);
     if (!['localhost', '127.0.0.1', '[::1]'].includes(doc.location?.hostname ?? '')) return;
@@ -70,6 +70,17 @@ export function revisarNombres(raiz: Document | HTMLElement): void {
                 ? 'TaishoDS Core: a dialog has no accessible name. It needs aria-labelledby (pointing to its title) or aria-label.'
                 : 'TaishoDS Core: un diálogo no tiene nombre accesible. Falta aria-labelledby (que apunte a su título) o aria-label.',
             dialogo,
+        );
+    }
+    for (const punto of raiz.querySelectorAll<HTMLElement>('.ts.badge.is-dot-only')) {
+        if (sinNombre.has(punto) || punto.hasAttribute('aria-label') || punto.hasAttribute('aria-labelledby')) continue;
+        sinNombre.add(punto);
+        const en = doc.documentElement.lang.toLowerCase().startsWith('en');
+        console.warn(
+            en
+                ? 'TaishoDS Core: a badge that is only a dot has no accessible name. It needs aria-label (it also goes in title for the tooltip).'
+                : 'TaishoDS Core: una insignia que es sólo un punto no tiene nombre accesible. Falta aria-label (va también en title para el tooltip).',
+            punto,
         );
     }
 }

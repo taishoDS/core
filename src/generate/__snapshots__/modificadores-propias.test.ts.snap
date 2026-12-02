@@ -16,7 +16,7 @@ exports[`modificadores de propias: snapshot > los niveles: base, contexto, estad
   background: transparent;
   color: var(--color-danger-700);
 }
-@media (width >= 48rem) {
+@media (width >= 768px) {
   .md\\:mi-button {
   padding: var(--ts-space-half);
   background-color: var(--color-brand-700);
@@ -70,7 +70,7 @@ exports[`modificadores de propias: snapshot > los niveles: base, contexto, estad
   background-color: var(--color-danger-100);
   }
 }
-@media (width >= 48rem) and (hover: hover) {
+@media (width >= 768px) and (hover: hover) {
   .md\\:mi-button:hover {
   background-color: var(--color-brand-800);
   }

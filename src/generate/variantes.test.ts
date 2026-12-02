@@ -6,6 +6,7 @@ import { tablaPrefijos, validarCadena } from './variantes';
 import { buildClassTypes } from './emit-classes';
 import { MARCADORES, validarComponente } from './naming-table';
 import { buildRepoConfig } from '../config/pipeline';
+import { containers } from '../config/scales';
 import { leerEmitidos } from './naming-emitidos';
 import { warningLine } from '../generate-cli/mensajes-avisos';
 import type { EngineWarning } from './avisos-tipos';
@@ -15,7 +16,7 @@ const es = (ws: EngineWarning[]) => ws.map((w) => warningLine(w, 'es'));
 const config = buildRepoConfig();
 const f = (content: string, file = 'a.html'): ContentFile => ({ file, content });
 const demanda = (content: string) => compile(config, [f(content)], { onDemand: true });
-const tabla = tablaPrefijos({ sm: '640px', md: '768px', lg: '1024px', xl: '1280px' });
+const tabla = tablaPrefijos({ sm: '640px', md: '768px', lg: '1024px', xl: '1280px' }, containers);
 const prefijos = (...p: string[]) => validarCadena(p, tabla);
 
 const plano = (css: string) => css.replace(/\s+/g, ' ');
@@ -28,7 +29,7 @@ describe('variantes · tabla de prefijos y cadenas', () => {
             'aria-readonly:', 'aria-required:', 'aria-selected:', 'aria-invalid:',
             'data-open:', 'group-hover:', 'peer-checked:', 'group-hover/menu:', 'peer-invalid/campo:', 'group-data-open:',
             'max-sm:', 'max-md:', 'max-lg:', 'max-xl:',
-            '@sm:', '@md:', '@lg:', '@xl:', '@2xl:', '@3xl:', '@4xl:', '@5xl:', '@6xl:', '@7xl:', 'md:',
+            '@3xs:', '@2xs:', '@xs:', '@sm:', '@md:', '@lg:', '@xl:', 'md:',
         ]) expect(prefijos(p).ok, p).toBe(true);
     });
 
@@ -64,6 +65,7 @@ describe('variantes · tabla de prefijos y cadenas', () => {
         expect(p('foo.md:flex')).toEqual([{ variantes: ['md:'], base: 'flex' }]);
         expect(p('flex')).toEqual([]);
         expect(extraerVariantes('md:hover:ts-x hover:ts-y')).toEqual(['md:hover:ts-x', 'hover:ts-y']);
+        expect(extraerVariantes('class="ts md:w-1/2 @md:w-1/3"')).toEqual(['md:w-1/2', '@md:w-1/3']);
     });
 });
 
@@ -135,8 +137,8 @@ describe('variantes · una regla por familia, contra el CSS escrito a mano', () 
         ['aria-invalid', 'aria-invalid:p-double', `:where(.ts).aria-invalid\\:p-double[aria-invalid="true"] { ${D} }`],
         ['data', 'data-open:p-double', `:where(.ts).data-open\\:p-double[data-open] { ${D} }`],
         ['print', 'print:p-double', `@media print { :where(.ts).print\\:p-double { ${D} } }`],
-        ['@container', '@2xl:p-double', `@container (width >= 42rem) { :where(.ts).\\@2xl\\:p-double { ${D} } }`],
-        ['@7xl', '@7xl:p-double', `@container (width >= 80rem) { :where(.ts).\\@7xl\\:p-double { ${D} } }`],
+        ['@container', '@xs:p-double', `@container (width >= 512px) { :where(.ts).\\@xs\\:p-double { ${D} } }`],
+        ['@xl', '@xl:p-double', `@container (width >= 1280px) { :where(.ts).\\@xl\\:p-double { ${D} } }`],
         ['group', 'group-focus:p-double', `:where(.ts).group-focus\\:p-double:is(:where(.ts.group):focus *) { ${D} }`],
         ['group hover', 'group-hover:p-double', `@media (hover: hover) { :where(.ts).group-hover\\:p-double:is(:where(.ts.group):hover *) { ${D} } }`],
         ['group con nombre', 'group-hover/menu:p-double', `@media (hover: hover) { :where(.ts).group-hover\\/menu\\:p-double:is(:where(.ts.group\\/menu):hover *) { ${D} } }`],
@@ -144,13 +146,13 @@ describe('variantes · una regla por familia, contra el CSS escrito a mano', () 
         ['peer con nombre', 'peer-invalid/campo:p-double', `:where(.ts).peer-invalid\\/campo\\:p-double:is(:where(.ts.peer\\/campo):invalid ~ *) { ${D} }`],
         ['group + data', 'group-data-open:p-double', `:where(.ts).group-data-open\\:p-double:is(:where(.ts.group)[data-open] *) { ${D} }`],
         ['screen × estado', 'md:focus:p-double', `:where(.ts).md\\:focus\\:p-double:focus { ${D} }`],
-        ['screen × hover', 'md:hover:p-double', `@media (width >= 48rem) and (hover: hover) { :where(.ts).md\\:hover\\:p-double:hover { ${D} } }`],
-        ['container × estado', '@md:focus:p-double', `@container (width >= 28rem) { :where(.ts).\\@md\\:focus\\:p-double:focus { ${D} } }`],
-        ['container × hover', '@md:hover:p-double', `@container (width >= 28rem) { @media (hover: hover) { :where(.ts).\\@md\\:hover\\:p-double:hover { ${D} } } }`],
-        ['screen × group × estado', 'md:group-hover:focus:p-double', `@media (width >= 48rem) and (hover: hover) { :where(.ts).md\\:group-hover\\:focus\\:p-double:is(:where(.ts.group):hover *):focus { ${D} } }`],
-        ['max', 'max-md:p-double', `@media (width < 48rem) { :where(.ts).max-md\\:p-double { ${D} } }`],
-        ['max × hover', 'max-md:hover:p-double', `@media (width < 48rem) and (hover: hover) { :where(.ts).max-md\\:hover\\:p-double:hover { ${D} } }`],
-        ['print × screen', 'md:print:p-double', `@media print and (width >= 48rem) { :where(.ts).md\\:print\\:p-double { ${D} } }`],
+        ['screen × hover', 'md:hover:p-double', `@media (width >= 768px) and (hover: hover) { :where(.ts).md\\:hover\\:p-double:hover { ${D} } }`],
+        ['container × estado', '@md:focus:p-double', `@container (width >= 768px) { :where(.ts).\\@md\\:focus\\:p-double:focus { ${D} } }`],
+        ['container × hover', '@md:hover:p-double', `@container (width >= 768px) { @media (hover: hover) { :where(.ts).\\@md\\:hover\\:p-double:hover { ${D} } } }`],
+        ['screen × group × estado', 'md:group-hover:focus:p-double', `@media (width >= 768px) and (hover: hover) { :where(.ts).md\\:group-hover\\:focus\\:p-double:is(:where(.ts.group):hover *):focus { ${D} } }`],
+        ['max', 'max-md:p-double', `@media (width < 768px) { :where(.ts).max-md\\:p-double { ${D} } }`],
+        ['max × hover', 'max-md:hover:p-double', `@media (width < 768px) and (hover: hover) { :where(.ts).max-md\\:hover\\:p-double:hover { ${D} } }`],
+        ['print × screen', 'md:print:p-double', `@media print and (width >= 768px) { :where(.ts).md\\:print\\:p-double { ${D} } }`],
     ];
     for (const [familia, clase, esperado] of casos) {
         it(familia, () => {
@@ -187,7 +189,7 @@ describe('max-<screen>: topes por pantalla', () => {
         const cfg = { ...config, extend: { ...config.extend, screens: { '2xl': '1536px' } } };
         const r = compile(cfg, [f('max-2xl:p-double')], { onDemand: true });
         expect(r.warnings).toEqual([]);
-        expect(plano(r.css)).toContain(plano(`@media (width < 96rem) { :where(.ts).max-2xl\\:p-double { ${D} } }`));
+        expect(plano(r.css)).toContain(plano(`@media (width < 1536px) { :where(.ts).max-2xl\\:p-double { ${D} } }`));
     });
 
     it('un rango (md:max-xl:) no se emite y avisa', () => {

@@ -1,0 +1,54 @@
+{
+  "nombre": "ToggleGroup",
+  "guia": {
+    "what": "Un grupo de botones que se presionan y se sueltan (`aria-pressed`): uno a la vez o varios, con `data-ts-multiple`. A diferencia de SegmentedControl, el grupo puede quedar sin ninguna opción presionada.",
+    "whenUse": [
+      "Filtros que se combinan a la vista: mostrar sólo los despliegues «Listo» y «Falló».",
+      "Opciones de formato o de vista que se prenden y apagan (negrita, cursiva, código).",
+      "Un filtro de una sola opción que también puede quedar apagado («todos»)."
+    ],
+    "whenAvoid": [
+      "Siempre tiene que haber una opción elegida → `segmented-control`.",
+      "Las opciones necesitan descripción o son muchas para elegir varias → `checkbox`.",
+      "La lista es larga o no entra en una o dos líneas → `select`.",
+      "Cada botón ejecuta una acción y no queda prendido → `button`."
+    ],
+    "dos": [
+      "El grupo lleva `aria-label` con la pregunta («Estado del despliegue»); cada opción de sólo ícono, su propio `aria-label`.",
+      "Textos cortos: si no entran, el grupo pasa a otra línea, y en una sola línea se lee mejor."
+    ],
+    "donts": [
+      "No se cambia el texto de una opción según esté presionada o no: el estado lo dice `aria-pressed`.",
+      "No se mezclan acciones («Exportar») con opciones que quedan presionadas."
+    ],
+    "related": [
+      "segmented-control",
+      "checkbox",
+      "select",
+      "button"
+    ]
+  },
+  "teclado": [
+    {
+      "keys": "→ ←",
+      "action": "Siguiente y anterior opción, con vuelta al otro extremo. Sólo mueven el foco: no presionan ni sueltan. En una página RTL se invierten: ← avanza y → retrocede."
+    },
+    {
+      "keys": "↓ ↑",
+      "action": "Con `orientation-vertical`, siguiente y anterior opción (en vez de → ←). Sólo mueven el foco."
+    },
+    {
+      "keys": "Inicio / Fin",
+      "action": "Primera y última opción habilitada. Sólo mueven el foco."
+    },
+    {
+      "keys": "Enter / Espacio",
+      "action": "Presiona o suelta la opción con el foco. En modo único, presionar una suelta a las demás y volver a presionarla deja el grupo vacío."
+    },
+    {
+      "keys": "Tab",
+      "action": "Entra al grupo por una sola parada: la primera opción presionada o, si no hay, la primera habilitada. Desde cualquier opción, Tab sale del grupo."
+    }
+  ],
+  "nucleo": "Alternar `aria-pressed`, soltar las demás opciones en modo único y mover el foco con las flechas lo lleva el Core. Alterna `aria-pressed` y `is-selected` (sin `data-ts-multiple`, presionar una suelta a las demás y re-presionarla deja el grupo vacío) y emite `ts:change` cancelable con `{ component: 'toggle-group', value, selection }` antes del cambio. Teclado y parada de Tab: ver Accesibilidad. Sigue `aria-pressed` y `disabled` puestos por código sin emitir; `is-disabled` copia `disabled` a cada opción y `aria-disabled` a la raíz; marca las puntas de cada línea (`is-row-start`, `is-row-end`); con `data-ts-name`, un `<input type=\"hidden\">` por valor, y `form.reset()` vuelve al inicio."
+}

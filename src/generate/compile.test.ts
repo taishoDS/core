@@ -170,8 +170,8 @@ describe('compile a demanda', () => {
 
     it('H1: `@md:` produce @container y no @media; `md:` sigue siendo @media', () => {
         const r = compile(config, [f('<div class="ts @md:grid-cols-2 md:p-double">')], { onDemand: true });
-        expect(r.css).toContain('@container (width >= 28rem) {\n  :where(.ts).\\@md\\:grid-cols-2 {');
-        expect(r.css).toContain('@media (width >= 48rem) {\n  :where(.ts).md\\:p-double {');
+        expect(r.css).toContain('@container (width >= 768px) {\n  :where(.ts).\\@md\\:grid-cols-2 {');
+        expect(r.css).toContain('@media (width >= 768px) {\n  :where(.ts).md\\:p-double {');
         expect(r.css).not.toContain(':where(.ts).md\\:grid-cols-2 {');
         expect(r.variants).toEqual(['@md:grid-cols-2', 'md:p-double']);
         const completo = compile(config, [f('@md:p-double')]);

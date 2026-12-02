@@ -29,5 +29,5 @@
       "skeleton"
     ]
   },
-  "nucleo": "El ancho del relleno es un valor continuo: lo lee la hoja de estilos desde `--ts-progress-value` (por defecto 0 %) y esa variable la escribe el Core. Hasta que el Core corre, la barra se ve vacía en vez de mostrar su valor. Se escribe `data-ts-value=\"40\"` (porcentaje) en cada `[data-progress-fill]`, también en los tramos apilados. El Core lo lleva a `--ts-progress-value` al iniciar y cuando el atributo cambia. La barra indeterminada no lleva el atributo. No hay interacción: es sólo el valor de reposo."
+  "nucleo": "El ancho del relleno es un valor continuo: lo lee la hoja de estilos desde `--ts-progress-value`, que escribe el Core, y, si esa variable no está, desde el propio atributo. Se escribe `data-ts-value=\"40\"` (porcentaje) en cada `[data-progress-fill]`, también en los tramos apilados. Con el Core, la variable gana sobre el atributo y el relleno sigue el atributo cuando cambia. Un valor fuera de 0–100 se acota a ese rango y uno que no es número se ve en 0 %. La barra indeterminada no lleva el atributo. No hay interacción: es sólo el valor de reposo."
 }

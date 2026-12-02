@@ -5,8 +5,11 @@ import {
     densityTokens, densitySpacingCompact, defaultScales, type Scales,
     loopDurations, reducedMotionDuration, iterations, reducedMotionIterations, zIndex, contrastThreshold,
 } from '../config/scales';
-import { diferenciasP3, esSemillaBlanca, mismaSemilla, getContrastColor, parseSeed, paletasDePrimario, paletasDeSemillas, semillaPrimaria, SHADES } from '../lib/theme/palette';
+import { diferenciasP3, esSemillaBlanca, mismaSemilla, parseSeed, paletasDePrimario, paletasDeSemillas, semillaPrimaria, SHADES, UMBRAL_AA } from '../lib/theme/palette';
 import type { EscalasDeSemillas } from '../lib/theme/palette';
+import { contenedores, contrasteDelPaso, UMBRAL_INDICADOR } from '../lib/theme/palette-contrato';
+import { avisosDePares } from '../lib/theme/pares-fijados';
+import { semanticosDeFabrica } from '../lib/theme/semanticos';
 import { effectiveNeutrals, fixedColors } from '../lib/theme/neutrals';
 import { luzOscuro, spotlightDeTema } from '../lib/theme/opciones';
 import { interlineadoRtl, reglaRtl, trackingRtl } from '../lib/theme/typography-scale';
@@ -15,9 +18,13 @@ import { radiosSquircle } from '../lib/theme/radius-scale';
 import type { ThemeEntry, ThemeDef } from '../config/taisho.types';
 import type { WarningData } from './avisos-tipos';
 import { tokensDeExtensiones } from './registro';
+import { comodo } from './valor-token';
+import type { ValorToken } from '../lib/theme/theme-def';
 import type { TaishoExtensions } from './extension';
 import { MEDIA_OSCURO, RAIZ_POR_SISTEMA, type DarkMode } from '../lib/theme/modo-oscuro';
 import { bloqueSinLightDark } from '../lib/theme/sin-light-dark';
+import { masContraste, type MasResuelto } from '../lib/theme/mas-contraste';
+import { MEDIA_MAS, type ContrastMode } from '../lib/theme/modo-contraste';
 import { haloSinLightDark } from './foco';
 import { DEFAULT_STATES } from './vocabulary';
 
@@ -29,12 +36,8 @@ export interface MaterialVars { bg?: string; border?: string; shadowRgb?: string
 export interface ResolvedColor { light: string; dark?: string; p3?: { light: string; dark: string }; }
 /** Estado de status (success/warning/…): alias a la paleta `--color-{name}-*`. */
 export interface ResolvedStateStatus { kind: 'status'; }
-/** Estado custom: color plano OKLCH + contraste por modo. */
-export interface ResolvedStateCustom {
-    kind: 'custom';
-    l: number; c: number; h: number;
-    contrastLight: string; contrastDark: string;
-}
+/** Estado propio: alias de su escala, como los de fábrica (sin los tokens `-text`). */
+export interface ResolvedStateCustom { kind: 'custom'; }
 export type ResolvedState = ResolvedStateStatus | ResolvedStateCustom;
 
 export interface ResolvedThemeTokens {
@@ -58,13 +61,19 @@ export interface ResolvedThemeTokens {
     radius: Record<string, string>;
     /** Forma de las esquinas del tema: con `squircle` se emite el bloque `@supports (corner-shape: squircle)` con la escala de radios subida un paso. */
     cornerShape: 'round' | 'squircle';
+    /** Forma de los controles: con `pill` se emiten `--ts-control-radius` y `--ts-control-corner-shape`; con `scale` no se emite nada. */
+    controlShape: 'scale' | 'pill';
     borderWidths: Record<string, string>;
     blurs: Record<string, string>;
+    gridCols: Record<string, string>;
     zIndex: Record<string, string>;
     opacities: Record<string, string>;
     screens: Record<string, string>;
-    /** Tokens de los componentes de las extensiones, por slug: `--ts-<prefix>-<clave>`. Vacío sin extensiones. */
-    components: Record<string, { prefix: string; tokens: Record<string, string> }>;
+    /**
+     * Tokens de los componentes del Core y de las extensiones, por slug: `--ts-<prefix>-<clave>`. Vacío sin ninguno.
+     * `emitidos`: las claves que se emiten (las del Core, sólo las que el tema cambia o que distinguen densidad); sin él, todas.
+     */
+    components: Record<string, { prefix: string; tokens: Record<string, ValorToken>; emitidos?: string[] }>;
     contrastThreshold: string;
     /** Color del aro de foco del tema; `undefined` = no se emite y cada aro usa su color por defecto. */
     focusRing?: string;
@@ -83,6 +92,8 @@ export interface ResolvedThemeTokens {
     spotlight: { light: string; dark: string };
     /** Colores entre dos pasos de la escala que el motor adaptó o dejó exactos sin que el tema lo pidiera: avisos `seed-low-contrast` y `seed-exact`. */
     warnings: WarningData[];
+    /** Lo que cambia en el modo de más contraste (`prefers-contrast: more`); `undefined` con `contrastMode: 'off'`. */
+    mas?: Pick<MasResuelto, 'root' | 'p3'>;
 }
 
 function tipografiaRtlDeTema(ov: Partial<ThemeDef>, letterSpacingEfectivo: Record<string, string>, sizing: Record<string, number>): string[] | undefined {
@@ -107,7 +118,7 @@ function densidadDeTema(density: ThemeDef['density']): ResolvedThemeTokens['dens
     return Object.keys(out.comfortable).length || Object.keys(out.compact).length ? out : undefined;
 }
 
-function avisosDeSemillas(tema: string, escalas: EscalasDeSemillas, semillas: Record<string, string>): WarningData[] {
+function avisosDeSemillas(tema: string, escalas: EscalasDeSemillas, semillas: Record<string, string>, eff: Parameters<typeof contenedores>[1]): WarningData[] {
     const avisos: WarningData[] = [];
     for (const [familia, { light, dark }] of Object.entries(escalas)) {
         // Un estado con el valor de fábrica no es una semilla del usuario (`taisho init` lo escribe en su config): no avisa.
@@ -115,6 +126,15 @@ function avisosDeSemillas(tema: string, escalas: EscalasDeSemillas, semillas: Re
         if (esSemillaBlanca(semillas[familia])) avisos.push({ code: 'seed-white', params: { theme: tema, color: familia, seed: semillas[familia] } });
         for (const [modo, escala] of [['light', light], ['dark', dark]] as const) {
             const fit = escala.fit;
+            // `seedFit: 'keep'` pedido por el tema: el color exacto queda fuera de la garantía si no llega al par 1 (4,5:1 con su texto) o, de 600 en
+            // adelante (indicador), a 3:1 contra cada contenedor.
+            if (fit?.chosen && fit.resolved === 'keep') {
+                const bg = contrasteDelPaso(escala.steps[escala.seedStep], contenedores(modo, eff));
+                if (fit.text < UMBRAL_AA || (escala.seedStep >= SHADES.indexOf('600') && bg < UMBRAL_INDICADOR)) {
+                    avisos.push({ code: 'seed-keep-low-contrast', params: { theme: tema, color: familia, seed: semillas[familia], mode: modo, text: fit.text, bg } });
+                }
+                continue;
+            }
             if (!fit || fit.chosen) continue;
             const base = { theme: tema, color: familia, seed: semillas[familia], mode: modo, step: SHADES[fit.step], text: fit.text, bg: fit.bg, textShifted: fit.textShifted, bgShifted: fit.bgShifted };
             avisos.push(fit.resolved === 'shift'
@@ -160,9 +180,11 @@ export function resolveThemeTokens(
     defaultStates: Record<string, string>,
     scales: Scales = defaultScales,
     extensiones: TaishoExtensions = {},
+    contrastMode: ContrastMode = 'media',
 ): ResolvedThemeTokens {
     const ov: Partial<ThemeDef> = entry.def.locked ? {} : entry.def;
 
+    const componentes = tokensDeExtensiones(extensiones);
     const STATUS = Object.keys(defaultStates);
     const effectiveStates = { ...defaultStates, ...(ov.states ?? {}) };
 
@@ -195,18 +217,17 @@ export function resolveThemeTokens(
     }
 
     const states: Record<string, ResolvedState> = {};
-    for (const [name, hex] of Object.entries(effectiveStates)) {
-        if (STATUS.includes(name)) {
-            states[name] = { kind: 'status' };
-        } else {
-            const { l, c, h } = parseSeed(hex);
-            states[name] = {
-                kind: 'custom', l, c, h,
-                contrastLight: getContrastColor(l, c, h, false),
-                contrastDark: getContrastColor(l, c, h, true),
-            };
-        }
+    for (const name of Object.keys(effectiveStates)) {
+        states[name] = STATUS.includes(name) ? { kind: 'status' } : { kind: 'custom' };
     }
+
+    const mas = contrastMode === 'off' ? undefined : masContraste({
+        tema: entry.name, def: entry.def, ov, eff, effP3,
+        seeds: seeds, primaria: semillaDelPrimario,
+        normal: { srgb, prim, p3, primP3 },
+        estados: Object.keys(effectiveStates).map((nombre) => ({ nombre, custom: !STATUS.includes(nombre) })),
+        soloTema: false,
+    });
 
     return {
         sizing: scales.sizing,
@@ -218,32 +239,26 @@ export function resolveThemeTokens(
         fonts: { ...userFonts, ...(ov.fonts ?? {}) },
         colors,
         fixed: { ...fixedColors, ...(ov.neutral?.fixed ?? {}) },
-        semantic: {
-            heading: 'var(--color-gray-1000)',
-            copy:    'var(--color-gray-1000)',
-            subtle:  'var(--color-gray-700)',
-            label:   'var(--color-gray-1000)',
-            btn:     'var(--color-gray-1000)',
-            highlight: luzOscuro('var(--color-gray-100)', 'var(--color-gray-200)'),
-            'highlight-strong': luzOscuro('var(--color-gray-200)', 'var(--color-gray-300)'),
-            'toggle-thumb': luzOscuro('var(--color-background-100)', 'var(--color-gray-1000)'),
-            'toggle-icon': luzOscuro('var(--color-gray-1000)', 'var(--color-gray-100)'),
-            ...(ov.semantic ?? {}),
-        },
+        semantic: { ...semanticosDeFabrica(eff, effP3), ...(ov.semantic ?? {}) },
         states,
         gaps:    { ...scales.gaps, ...(ov.spacing?.gaps ?? {}) },
         spaces:  { ...scales.spaces, ...(ov.spacing?.spaces ?? {}) },
         radius:  { ...scales.radius, ...(ov.radius ?? {}) },
         cornerShape: ov.cornerShape ?? 'round',
+        controlShape: ov.controlShape ?? 'scale',
         borderWidths: { ...scales.borderWidths, ...(ov.borderWidths ?? {}) },
         blurs: { ...scales.blurs, ...(ov.blurs ?? {}) },
+        gridCols: { ...scales.gridCols, ...(ov.gridCols ?? {}) },
         zIndex: { ...zIndex, ...(ov.zIndex ?? {}) },
         opacities: { ...scales.opacities, ...(ov.opacities ?? {}) },
         screens: { ...scales.screens, ...(ov.screens ?? {}) },
-        components: Object.fromEntries(tokensDeExtensiones(extensiones).map(({ slug, prefijo, tokens }) => [
-            slug,
-            { prefix: prefijo, tokens: Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, ov.components?.[slug]?.[k] ?? v])) },
-        ])),
+        components: Object.fromEntries(componentes.map(({ slug, prefijo, tokens, delCore }) => {
+            const cambios = ov.components?.[slug] ?? {};
+            // Un texto sobre un token que distingue densidad vale para las dos.
+            const efectivos = Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, cambios[k] === undefined ? v : typeof v !== 'string' && typeof cambios[k] === 'string' ? { comfortable: cambios[k] as string, compact: cambios[k] as string } : cambios[k]]));
+            const emitidos = delCore ? Object.keys(efectivos).filter((k) => k in cambios || typeof efectivos[k] !== 'string') : undefined;
+            return [slug, { prefix: prefijo, tokens: efectivos, ...(emitidos && { emitidos }) }];
+        })),
         contrastThreshold: ov.contrastThreshold ?? contrastThreshold,
         focusRing: entry.def.focusRing,
         shadows: { ...scales.shadows, ...(ov.shadows ?? {}) },
@@ -265,9 +280,20 @@ export function resolveThemeTokens(
         material: { light: ov.material?.light, dark: ov.material?.dark },
         spotlight: spotlightDeTema(ov.spotlight),
         warnings: [
-            ...avisosDeSemillas(entry.name, { ...srgb.escalas, ...prim.escalas }, semillaDelPrimario === undefined ? seeds : { ...seeds, primary: semillaDelPrimario }),
+            ...avisosDeSemillas(entry.name, { ...srgb.escalas, ...prim.escalas }, semillaDelPrimario === undefined ? seeds : { ...seeds, primary: semillaDelPrimario }, eff),
+            ...avisosDePares({
+                tema: entry.name, def: entry.def, ov, eff, colores: { light: lightColors, dark: darkColors }, semantic: { ...semanticosDeFabrica(eff, effP3), ...(ov.semantic ?? {}) },
+                componentes: componentes.filter((c) => c.pares.length).map((c) => ({
+                    slug: c.slug, raiz: c.prefijo, pares: c.pares,
+                    tokens: Object.fromEntries(Object.entries(c.tokens).map(([k, v]) => [k, comodo(ov.components?.[c.slug]?.[k] ?? v)])),
+                    cambiados: Object.keys(ov.components?.[c.slug] ?? {}),
+                })),
+            })
+                .map((params): WarningData => ({ code: 'contrast-pair-override', params })),
             ...anchosDeFocoEnCero(ov.borderWidths).map(([name, value]): WarningData => ({ code: 'border-width-zero', params: { theme: entry.name, name, value } })),
+            ...(mas?.avisos ?? []),
         ],
+        ...(mas ? { mas: { root: mas.root, p3: mas.p3 } } : {}),
     };
 }
 
@@ -304,31 +330,25 @@ export function buildTokensCSS(model: ResolvedThemeTokens, darkMode: DarkMode = 
     for (const [k, v] of Object.entries(t.fixed)) css += `  --color-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.semantic)) css += `  --ts-color-${k}: ${v};\n`;
     for (const [name, state] of Object.entries(t.states)) {
-        if (state.kind === 'status') {
-            css += `  --ts-color-${name}: var(--color-${name}-500);\n`;
-            css += `  --ts-color-${name}-bg: var(--color-${name}-100);\n`;
-            css += `  --ts-color-${name}-border: var(--color-${name}-200);\n`;
-            css += `  --ts-color-${name}-contrast: var(--color-${name}-500-contrast);\n`;
-            css += `  --ts-color-${name}-text: var(--color-${name}-700);\n`;
-        } else {
-            const { l, c, h } = state;
-            css += `  --ts-color-${name}: oklch(${l} ${c} ${h});\n`;
-            css += `  --ts-color-${name}-bg: var(--color-${name}-100);\n`;
-            css += `  --ts-color-${name}-border: var(--color-${name}-200);\n`;
-            css += `  --ts-color-${name}-contrast: ${ld(state.contrastLight, state.contrastDark)};\n`;
-        }
+        css += `  --ts-color-${name}: var(--color-${name}-600);\n`;
+        css += `  --ts-color-${name}-bg: var(--color-${name}-100);\n`;
+        css += `  --ts-color-${name}-border: var(--color-${name}-200);\n`;
+        css += `  --ts-color-${name}-contrast: var(--color-${name}-600-contrast);\n`;
+        if (state.kind === 'status') css += `  --ts-color-${name}-text: var(--color-${name}-700);\n`;
     }
     for (const [k, v] of Object.entries(t.gaps)) css += `  --ts-gap-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.spaces)) css += `  --ts-space-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.radius)) css += `  --ts-radius-${k}: ${v};\n`;
     css += `  --ts-corner-shape: round;\n`;
+    if (t.controlShape === 'pill') css += `  --ts-control-radius: var(--ts-radius-full);\n  --ts-control-corner-shape: round;\n`;
     for (const [k, v] of Object.entries(t.borderWidths)) css += `  --ts-border-width-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.blurs)) css += `  --ts-blur-${k}: ${v};\n`;
+    for (const [k, v] of Object.entries(t.gridCols)) css += `  --ts-grid-cols-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.zIndex)) css += `  --ts-z-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.opacities)) css += `  --ts-opacity-${k}: ${v};\n`;
     for (const [k, v] of Object.entries(t.screens)) css += `  --ts-screen-${k}: ${v};\n`;
-    for (const { prefix, tokens } of Object.values(t.components)) {
-        for (const [k, v] of Object.entries(tokens)) css += `  --ts-${prefix}-${k}: ${v};\n`;
+    for (const { prefix, tokens, emitidos } of Object.values(t.components)) {
+        for (const [k, v] of Object.entries(tokens)) if (!emitidos || emitidos.includes(k)) css += `  --ts-${prefix}-${k}: ${comodo(v)};\n`;
     }
     css += `  --ts-contrast-threshold: ${t.contrastThreshold};\n`;
     css += `  --ts-focus-ring-color: ${t.focusRing ?? 'var(--color-brand-solid)'};\n`;
@@ -359,6 +379,9 @@ export function buildTokensCSS(model: ResolvedThemeTokens, darkMode: DarkMode = 
         css += `  --ts-gap-${k}: ${v};\n`;
         css += `  --ts-space-${k}: ${t.densitySpacesCompact[k]};\n`;
     }
+    for (const { prefix, tokens, emitidos } of Object.values(t.components)) {
+        for (const [k, v] of Object.entries(tokens)) if (typeof v !== 'string' && (!emitidos || emitidos.includes(k))) css += `  --ts-${prefix}-${k}: ${v.compact};\n`;
+    }
     css += '}\n';
     if (t.cornerShape === 'squircle') {
         css += '\n@supports (corner-shape: squircle) {\n  :root {\n    --ts-corner-shape: squircle;\n';
@@ -375,7 +398,17 @@ export function buildTokensCSS(model: ResolvedThemeTokens, darkMode: DarkMode = 
         for (const [shade, { p3: v }] of Object.entries(p)) if (v) p3 += `    --color-${pName}-${shade}: ${ld(v.light, v.dark)};\n`;
     }
     if (p3) css += `\n@media (color-gamut: p3) {\n  :root {\n${p3}  }\n}\n`;
-    css += bloqueSinLightDark(cuerpoRaiz, darkMode, haloSinLightDark(darkMode));
+    let cuerpoMas = '';
+    if (t.mas?.root.length) {
+        for (const [k, l, d] of t.mas.root) cuerpoMas += `    ${k}: ${ld(l, d)};\n`;
+        css += `\n@media ${MEDIA_MAS} {\n  :root {\n${cuerpoMas}  }\n}\n`;
+    }
+    if (t.mas?.p3.length) {
+        css += `\n@media ${MEDIA_MAS} and (color-gamut: p3) {\n  :root {\n`;
+        for (const [k, l, d] of t.mas.p3) css += `    ${k}: ${ld(l, d)};\n`;
+        css += '  }\n}\n';
+    }
+    css += bloqueSinLightDark(cuerpoRaiz, darkMode, haloSinLightDark(darkMode), cuerpoMas);
     return css;
 }
 

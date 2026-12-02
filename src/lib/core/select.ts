@@ -5,6 +5,7 @@ import { resolveCommit, groupsWithMatches, panelIndicators, comboboxKeyAction, i
 import { focusTargetAfterDismiss } from './logica/tag';
 import { P, avisar } from './dom';
 import { textoDe } from './textos';
+import { reposicionar } from './anclado';
 
 const TEXTOS = {
     es: { selectedCount: 'seleccionados' },
@@ -170,6 +171,7 @@ function alternar(raiz: HTMLElement, valor: string, texto: string): boolean {
         anunciar(raiz, 'added', texto);
     }
     sincronizarMultiple(raiz);
+    reposicionar(lb.panelDe(raiz));
     return true;
 }
 
@@ -294,8 +296,14 @@ export function alPresionarOpcion(destino: Element, tipo: string): boolean {
         !!raiz &&
         (esCombobox(raiz) || esPaleta(raiz)) &&
         keepsInputFocus(tipo) &&
-        !!destino.closest(`[role="option"], [${P}clear], [${P}listbox-toggle], [${P}listbox-tags] [${P}dismissible]`)
+        (!!destino.closest(`[role="option"], [${P}clear], [${P}listbox-toggle], [${P}listbox-tags] [${P}dismissible]`) ||
+            enMargenDeEtiquetas(destino))
     );
+}
+
+/** El margen del campo múltiple (alrededor de las etiquetas y del input) es parte del campo: un clic ahí enfoca el input. */
+function enMargenDeEtiquetas(destino: Element): boolean {
+    return !!destino.closest(`[${P}listbox-tags]`) && !destino.closest('input, button, a');
 }
 
 export function sincronizarLimpiar(raiz: HTMLElement): void {
@@ -385,6 +393,13 @@ export function alRestablecer(e: Event): void {
 export function alHacerClick(destino: Element): boolean {
     const raiz = raizDe(destino);
     if (!raiz) return false;
+
+    if (esCombobox(raiz) && enMargenDeEtiquetas(destino)) {
+        const input = inputDe(raiz);
+        if (!input || input.disabled || document.activeElement === input) return false;
+        input.focus();
+        return true;
+    }
 
     const opcion = destino.closest<HTMLElement>('[role="option"]');
     if (opcion && opcion.getAttribute('aria-disabled') !== 'true') {

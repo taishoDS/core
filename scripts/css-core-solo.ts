@@ -7,7 +7,7 @@
  * variantes de `VARIANTES_CDN_EXTRA` más lo que `compile` ya trae de serie cuando no hay `content` (`variantesCuradas` y
  * `FAMILIAS_*` en `src/generate/emit-flat.ts`). Si el marcado del sitio cambia, este archivo no cambia.
  */
-import { compile, deriveThemeVocabulary, resolveThemeTokens, buildTokensCSS, type ContentFile } from '../src/generate';
+import { compile, deriveThemeVocabulary, resolveThemeTokens, buildTokensCSS, type ContentFile, type TaishoConfig } from '../src/generate';
 import { buildRepoConfig } from '../src/config/pipeline';
 
 /**
@@ -34,11 +34,12 @@ export interface CssDelCore {
 }
 
 export function cssDelCoreSolo(): CssDelCore {
-	const config = buildRepoConfig();
+	// El CDN y el paquete precompilado llevan el bloque de más contraste, fijo y con la estrategia por defecto ('aliases'), como el modo oscuro.
+	const config: TaishoConfig = { ...buildRepoConfig(), contrastMode: 'media' };
 	const tema = deriveThemeVocabulary(config);
 	const temas: Record<string, string> = {};
 	for (const entry of tema.themeEntries) {
-		const modelo = resolveThemeTokens(entry, tema.userFonts, tema.defaultStates, tema.userScales);
+		const modelo = resolveThemeTokens(entry, tema.userFonts, tema.defaultStates, tema.userScales, undefined, 'media');
 		temas[entry.group === 'root' ? `${entry.name}.css` : `${entry.group}/${entry.name}.css`] = buildTokensCSS(modelo);
 	}
 	const contenido: ContentFile = { file: 'variantes-del-cdn', content: variantesDelCdn(Object.keys(tema.userScales.screens), Object.keys(tema.userScales.spaces)).join(' ') };

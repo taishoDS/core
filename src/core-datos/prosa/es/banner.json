@@ -15,7 +15,8 @@
     "dos": [
       "Un banner por vez: si hay dos compitiendo, ninguno se lee.",
       "La salida va en el propio banner: qué pasó y qué hacer al respecto.",
-      "Si es `is-sticky`, debe poder descartarse — un banner fijo que no se va estorba."
+      "Si es `is-sticky`, debe poder descartarse — un banner fijo que no se va estorba.",
+      "Si es `is-sticky`, se agrega `scroll-pt-sticky` en `<html>`: el banner publica su alto en `--ts-sticky-offset` y el foco no queda tapado."
     ],
     "donts": [
       "No se usa de cartel publicitario permanente: se vuelve ciego y tapa contenido.",

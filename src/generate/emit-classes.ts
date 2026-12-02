@@ -9,7 +9,7 @@ const union = (nombres: readonly string[]) => nombres.map((n) => `  | "${n}"`).j
 export function buildClassTypes(
     nombres: readonly string[],
     tabla: readonly Renombre[],
-    prefijos: ReadonlyMap<string, Envoltura> = tablaPrefijos(defaultScales.screens),
+    prefijos: ReadonlyMap<string, Envoltura> = tablaPrefijos(defaultScales.screens, defaultScales.containers),
 ): string {
     const emitidos = new Set(nombres.map((n) => n.replaceAll('\\', '')));
     const viejos = new Set(tabla.map((t) => t.viejo));

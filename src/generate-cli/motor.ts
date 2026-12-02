@@ -125,7 +125,7 @@ export function crearMotor(inicial: TaishoConfig, opciones: WriteConsumerOutputO
 		const tema = deriveThemeVocabulary(config, ext);
 		const vocab = derivarVocabulario(config, tema, ext);
 		const temas = tema.themeEntries.map((entry) => {
-			const model = resolveThemeTokens(entry, tema.userFonts, tema.defaultStates, tema.userScales, ext);
+			const model = resolveThemeTokens(entry, tema.userFonts, tema.defaultStates, tema.userScales, ext, config.contrastMode);
 			const key = entry.group === 'root' ? entry.name : `${entry.group}-${entry.name}`;
 			return { key, avisos: [...model.warnings, ...avisosMarcaVsEstado(entry, tema.defaultStates)], completo: buildTokensCSS(model, config.darkMode), secciones: materialDeSecciones(model) };
 		});

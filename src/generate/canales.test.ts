@@ -168,8 +168,8 @@ describe('canales: también dentro de las variantes de pantalla y de contenedor'
 
     it('md:bg-* y @md:bg-* declaran los canales dentro de su @media y de su @container', () => {
         const c = css('md:bg-danger-700 @md:bg-success-500');
-        expect(c).toMatch(/@media \(width >= [\d.]+rem\) \{[^@]*md\\:bg-danger-700 \{[^}]*--ts-bg-h: var\(--color-danger-800\);/);
-        expect(c).toMatch(/@container \(width >= [\d.]+rem\) \{[^@]*@md\\:bg-success-500 \{[^}]*--ts-bg-a: var\(--color-success-700\);/);
+        expect(c).toMatch(/@media \(width >= [\d.]+px\) \{[^@]*md\\:bg-danger-700 \{[^}]*--ts-bg-h: var\(--color-danger-800\);/);
+        expect(c).toMatch(/@container \(width >= [\d.]+px\) \{[^@]*@md\\:bg-success-500 \{[^}]*--ts-bg-a: var\(--color-success-700\);/);
         expect(c).toContain("@property --ts-bg-h { syntax: '*'; inherits: false; }");
     });
 
@@ -182,8 +182,8 @@ describe('canales: también dentro de las variantes de pantalla y de contenedor'
     it('color-* y md:color-* / @md:color-* declaran --ts-fg; sin esas clases no hay @property --ts-fg', () => {
         const c = css('color-gray-100 md:color-warning-300 @md:color-danger-500');
         expect(c).toMatch(/\.color-gray-100 \{[^}]*--ts-fg: var\(--color-gray-100\);/);
-        expect(c).toMatch(/@media \(width >= [\d.]+rem\) \{[^@]*md\\:color-warning-300 \{[^}]*--ts-fg: var\(--color-warning-300\);/);
-        expect(c).toMatch(/@container \(width >= [\d.]+rem\) \{[^@]*@md\\:color-danger-500 \{[^}]*--ts-fg: var\(--color-danger-500\);/);
+        expect(c).toMatch(/@media \(width >= [\d.]+px\) \{[^@]*md\\:color-warning-300 \{[^}]*--ts-fg: var\(--color-warning-300\);/);
+        expect(c).toMatch(/@container \(width >= [\d.]+px\) \{[^@]*@md\\:color-danger-500 \{[^}]*--ts-fg: var\(--color-danger-500\);/);
         expect(c).toContain("@property --ts-fg { syntax: '*'; inherits: false; }");
         expect(css('flex')).not.toContain('--ts-fg');
     });

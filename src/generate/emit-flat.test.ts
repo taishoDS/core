@@ -71,7 +71,7 @@ describe('orden de las variantes: no depende del recorrido', () => {
         expect(i, clase).toBeGreaterThan(-1);
         return i;
     };
-    const mediaMd = (texto: string) => texto.slice(texto.indexOf('@media (width >= 48rem) {'));
+    const mediaMd = (texto: string) => texto.slice(texto.indexOf('@media (width >= 768px) {'));
     const propias = { 'mi-tarjeta': ['p-base'], 'mi-boton': ['md:px-base', 'hover:bg-brand-800'] };
     const clases = [
         'md:p-double', 'md:px-base', 'md:inline-flex', 'md:hidden', 'md:flex', 'md:material-medium', 'md:radius-none', 'md:mi-tarjeta', 'md:mi-boton',

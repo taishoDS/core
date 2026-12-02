@@ -4,6 +4,7 @@ import type * as AlertDialog from './alert-dialog';
 import type * as Avatar from './avatar';
 import type * as Button from './button';
 import type * as Campo from './campo';
+import type * as Carousel from './carousel';
 import type * as Clear from './clear';
 import type * as Clipboard from './clipboard';
 import type * as CommandPalette from './command-palette';
@@ -25,10 +26,13 @@ import type * as Select from './select';
 import type * as Sidebar from './sidebar';
 import type * as Slider from './slider';
 import type * as Spotlight from './spotlight';
+import type * as Stepper from './stepper';
+import type * as Sticky from './sticky';
 import type * as Table from './table';
 import type * as Tabs from './tabs';
 import type * as Toast from './toast';
 import type * as Toggle from './toggle';
+import type * as ToggleGroup from './toggle-group';
 
 export interface Modulos {
     accordion: typeof Accordion.ficha;
@@ -36,6 +40,7 @@ export interface Modulos {
     avatar: typeof Avatar.ficha;
     button: typeof Button.ficha;
     campo: typeof Campo.ficha;
+    carousel: typeof Carousel.ficha;
     clear: typeof Clear.ficha;
     clipboard: typeof Clipboard.ficha;
     commandPalette: typeof CommandPalette.ficha;
@@ -57,10 +62,13 @@ export interface Modulos {
     sidebar: typeof Sidebar.ficha;
     slider: typeof Slider.ficha;
     spotlight: typeof Spotlight.ficha;
+    stepper: typeof Stepper.ficha;
+    sticky: typeof Sticky.ficha;
     table: typeof Table.ficha;
     tabs: typeof Tabs.ficha;
     toast: typeof Toast.ficha;
     toggle: typeof Toggle.ficha;
+    toggleGroup: typeof ToggleGroup.ficha;
 }
 
 export const cargador: { diferirClick?: (destino: Element) => boolean } = {};

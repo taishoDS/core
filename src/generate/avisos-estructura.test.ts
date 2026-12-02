@@ -164,6 +164,16 @@ describe('missing-part-attribute (la pieza con clase)', () => {
 	it('fuera de la raíz no se mira', () => {
 		expect(reglas('a.html', `<button class="number-input-step"></button><div data-ts-number>${campo}</div>`)).toEqual([]);
 	});
+	it('sólo en la etiqueta de la pieza: un <a> con la clase del disparador del Stepper no avisa, un <button> sí', () => {
+		const stepper: EstructuraDeclarada = { component: 'stepper', raiz: 'data-ts-stepper', clase: 'stepper', piezas: [{ atributo: 'data-ts-stepper-trigger', clase: 'stepper-trigger', en: 'button' }] };
+		const paso = (disparador: string) => `<ol class="ts stepper" data-ts-stepper><li data-ts-stepper-step>${disparador}</li></ol>`;
+		expect(avisar('a.html', paso('<a class="ts stepper-trigger" href="#plan">Plan</a>'), [stepper])).toEqual([]);
+		const [falta] = avisar('a.html', paso('<button type="button" class="ts stepper-trigger">Plan</button>'), [stepper]);
+		expect([falta.code, falta.severity]).toEqual(['missing-part-attribute', 'error']);
+		expect(warningLine(falta, 'es')).toContain('Agregar `data-ts-stepper-trigger`, o usar `<a href>` si el paso navega.');
+		expect(warningLine(falta, 'en')).toContain('Add `data-ts-stepper-trigger`, or use `<a href>` if the step navigates.');
+		expect(avisar('a.html', paso('<button type="button" class="ts stepper-trigger" data-ts-stepper-trigger>Plan</button>'), [stepper])).toEqual([]);
+	});
 	it('mismo alcance por tipo de archivo: se calla donde no se sabe qué hay adentro', () => {
 		const mal = `<div data-ts-number><button class="number-input-step"></button>${campo}</div>`;
 		for (const ext of ['html', 'svelte', 'vue', 'jsx', 'tsx', 'astro']) expect(reglas(`a.${ext}`, mal)).toEqual(['missing-part']);
@@ -261,5 +271,25 @@ describe('raíces compartidas, piezas alternativas y condicionales (con el contr
 		expect(delCore('<div class="ts slider" data-ts-slider=""><input type="range"></div>')).toEqual([]);
 		expect(delCore('<div class="ts slider" data-ts-slider="" data-ts-slider-range=""><input type="range"><input type="range"></div>')).toEqual(['slider data-ts-slider-rail']);
 		expect(delCore('<div class="ts slider" data-ts-slider="" data-ts-slider-range=""><div data-ts-slider-rail=""><input type="range"><input type="range"></div></div>')).toEqual([]);
+	});
+});
+
+describe('missing-part: Carousel con rotación y sin botón de pausa', () => {
+	const carrusel: EstructuraDeclarada = {
+		component: 'carousel',
+		raiz: 'data-ts-carousel',
+		piezas: [{ atributo: 'data-ts-carousel-track' }, { atributo: 'data-ts-carousel-play', si: 'data-ts-carousel-autoplay' }],
+	};
+	const html = (extra: string, play = '') => `<section aria-label="Novedades" data-ts-carousel ${extra}>${play}<div data-ts-carousel-track></div></section>`;
+
+	it('con autoplay y sin el botón, dice que la rotación no se puede detener (2.2.2), en los dos idiomas', () => {
+		const [a] = avisar('a.html', html('data-ts-carousel-autoplay="6000"'), [carrusel]);
+		expect(warningLine(a, 'es')).toContain('tiene `data-ts-carousel-autoplay` y ningún `<button data-ts-carousel-play>`: la rotación no se puede detener (WCAG 2.2.2). Agregar el botón como primer control o quitar `data-ts-carousel-autoplay`.');
+		expect(warningLine(a, 'en')).toContain("rotation can't be stopped (WCAG 2.2.2)");
+	});
+
+	it('sin autoplay no hace falta el botón; con el botón no avisa', () => {
+		expect(avisar('a.html', html(''), [carrusel])).toEqual([]);
+		expect(avisar('a.html', html('data-ts-carousel-autoplay="6000"', '<button data-ts-carousel-play></button>'), [carrusel])).toEqual([]);
 	});
 });

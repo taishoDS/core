@@ -15,7 +15,7 @@
     "dos": [
       "Los ítems se agrupan por tema y se marca el activo.",
       "Conviene dejarla colapsar: en pantallas chicas el contenido vale más que el menú.",
-      "En el rail colapsado, los ítems de un grupo desplegado quedan como íconos: conviene que cada ítem lleve el suyo. Un grupo plegado no se alcanza hasta expandir la barra."
+      "Conviene darles `icon` a los grupos: en el rail colapsado, en vez de perderse, cada grupo abre sus ítems en un flyout."
     ],
     "donts": [
       "No se anidan tres niveles de menús: se vuelve un laberinto.",
@@ -31,6 +31,18 @@
     {
       "keys": "Tab / Enter",
       "action": "En el rail colapsado, Tab recorre los ítems en forma de ícono y Enter activa el enfocado."
+    },
+    {
+      "keys": "Enter / Espacio / ↓",
+      "action": "Sobre un grupo con ícono en el rail colapsado: abre su flyout."
+    },
+    {
+      "keys": "↑ ↓ Inicio Fin",
+      "action": "Dentro del flyout, recorre sus ítems."
+    },
+    {
+      "keys": "Escape",
+      "action": "Cierra el flyout y devuelve el foco al ícono del grupo."
     }
   ],
   "nucleo": "Es un conjunto de piezas (barra, grupos, ítems, disparador) que se coordinan entre sí. Colapsa y expande con persistencia, soporta grupos anidados y marca el ítem activo. Bajo el breakpoint (`data-ts-breakpoint`, por `@media`) la barra se esconde y el HTML trae el Drawer con la misma navegación: el disparador (`data-ts-sidebar-trigger`) lo abre en ventana angosta y colapsa la barra en ventana ancha. Si se agranda la ventana con el Drawer abierto, se cierra y el foco vuelve al disparador."

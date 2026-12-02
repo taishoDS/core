@@ -1,6 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { focusTargetAfterDismiss } from './logica/tag';
 import { P, avisar, contenedor } from './dom';
+import { m } from './registro';
 
 const TECLAS_DESCARTE = new Set(['Backspace', 'Delete']);
 // Un tag `is-clickable` es un `<span role="button">`: no lleva botón nativo porque puede contener el de quitar.
@@ -11,7 +12,8 @@ function descartar(raiz: HTMLElement): void {
     if (!avisar(raiz, { component: 'dismiss', dismissed: true })) return;
     const conFoco = raiz.contains(document.activeElement);
     raiz.hidden = true;
-    if (conFoco) focusTargetAfterDismiss(raiz)?.focus();
+    // Un aviso del Toast devuelve el foco a lo que lo tenía antes (o a su vecino); el resto de los descartables, a su hermano.
+    if (conFoco) (m.toast?.focoTrasDescartar(raiz) ?? focusTargetAfterDismiss(raiz))?.focus();
 }
 
 export function alHacerClick(destino: Element): boolean {

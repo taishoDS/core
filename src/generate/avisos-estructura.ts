@@ -219,6 +219,7 @@ export function avisosDeEstructura(archivos: Iterable<ContentFile>, estructuras:
 				for (const pieza of e.piezas) {
 					for (const h of pieza.clase ? propios : []) {
 						if (!(h.atributos.get('class') ?? '').split(/\s+/).includes(pieza.clase!) || h.atributos.has(pieza.atributo)) continue;
+						if (pieza.en && h.nombre !== pieza.en) continue; // la pieza va en esa etiqueta: un `<a class="stepper-trigger">` navega solo
 						avisos.push({ file: f.file, ...posicion(h.desde), rule: 'missing-part', severity: 'error', code: 'missing-part-attribute', params: { component: e.component, root: raiz, attribute: pieza.atributo, class: pieza.clase!, element: h.nombre } });
 					}
 					if (pieza.clase || (pieza.si && !el.atributos.has(pieza.si))) continue;
@@ -227,6 +228,178 @@ export function avisosDeEstructura(archivos: Iterable<ContentFile>, estructuras:
 				}
 			}
 		});
+	}
+	return avisos;
+}
+
+/**
+ * `dot-only-without-label`: una insignia de sólo un punto (`ts badge is-dot-only`) sin `aria-label` ni `aria-labelledby`. El punto va
+ * `aria-hidden`: sin nombre, el lector de pantalla no lee el estado. Se calla con una expansión de atributos (`{...x}`), que puede traerlo.
+ */
+export function avisosDePuntoSolo(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!texto.includes('is-dot-only')) continue;
+		const posicion = posicionesDe(texto);
+		for (const el of elementosDe(texto, ext === 'jsx' || ext === 'tsx')) {
+			const clases = (el.atributos.get('class') ?? el.atributos.get('className') ?? '').split(/\s+/);
+			if (!clases.includes('badge') || !clases.includes('is-dot-only')) continue;
+			if (el.atributos.has('aria-label') || el.atributos.has('aria-labelledby') || el.atributos.has('{...')) continue;
+			avisos.push({ file: f.file, ...posicion(el.desde), rule: 'dot-only-without-label', severity: 'warning', code: 'dot-only-without-label', params: { element: el.nombre } });
+		}
+	}
+	return avisos;
+}
+
+const COLOR_PARADA = /^(?:transparent|white|black|[A-Za-z]+-\d+)$/;
+const ES_BORDE = /^border(?:-[tbse])?-(?:\d+|transparent|separator|[A-Za-z]+-\d+)(?:-[A-Za-z]+-\d+)?$/;
+
+/**
+ * `class-without-effect`: clases que, solas, no dibujan nada. Las paradas `from-*`, `via-*` y `to-*` sin `bg-linear-to-*`; `border-solid|dashed|dotted`
+ * sin un borde en el mismo elemento; `divide-dashed|dotted` sin `divide-x|y`; y `border-dashed` sobre un `divide-*`, que no lo lee. Sólo mira
+ * clases escritas a mano (con la llave `ts`); el `hr` ya trae su borde del reset, así que `border-dashed` sobre él no avisa; si el valor trae una expresión (`{…}`, `${…}`) o el elemento una expansión de atributos, calla.
+ */
+export function avisosDeClasesSinEfecto(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!/(?:^|[\s"'`:])(?:from|via|to|border|divide)-/.test(texto)) continue;
+		const posicion = posicionesDe(texto);
+		for (const el of elementosDe(texto, ext === 'jsx' || ext === 'tsx')) {
+			const valor = el.atributos.get('class') ?? el.atributos.get('className') ?? '';
+			if (/[{$]/.test(valor) || el.atributos.has('{...')) continue;
+			const clases = valor.split(/\s+/).filter(Boolean);
+			if (!clases.includes('ts')) continue;
+			const bases = clases.map((c) => c.slice(c.lastIndexOf(':') + 1));
+			const hay = (re: RegExp) => bases.some((b) => re.test(b));
+			const avisar = (clase: string, reason: 'gradient' | 'border' | 'divide' | 'divide-style') =>
+				avisos.push({ file: f.file, ...posicion(el.desde), rule: 'class-without-effect', severity: 'warning', code: 'class-without-effect', params: { class: clase, reason, element: el.nombre } });
+			// una dirección mal escrita (`bg-linear-to-r`, `bg-gradient-to-r`) ya la avisa `unknown-class`: no se repite acá
+			if (!hay(/^bg-(?:linear|gradient)-to-[a-z]+$/)) {
+				const parada = clases.find((c) => /^(?:from|via|to)-/.test(c.slice(c.lastIndexOf(':') + 1)) && COLOR_PARADA.test(c.slice(c.lastIndexOf(':') + 1).replace(/^(?:from|via|to)-/, '')));
+				if (parada) avisar(parada, 'gradient');
+			}
+			const estilo = clases.find((c) => /^border-(?:solid|dashed|dotted)$/.test(c.slice(c.lastIndexOf(':') + 1)));
+			if (estilo) {
+				if (hay(/^divide-[xy]$/)) avisar(estilo, 'divide-style');
+				else if (!hay(ES_BORDE) && el.nombre !== 'hr') avisar(estilo, 'border');
+			}
+			const divisor = clases.find((c) => /^divide-(?:dashed|dotted)$/.test(c.slice(c.lastIndexOf(':') + 1)));
+			if (divisor && !hay(/^divide-[xy]$/)) avisar(divisor, 'divide');
+		}
+	}
+	return avisos;
+}
+
+/**
+ * `scroll-area-without-name`: un `ts scroll-area` sin `aria-label` ni `aria-labelledby`. Lleva `role="region"` y `tabindex="0"` (para llegar al
+ * scroll con el teclado) y una región sin nombre no se anuncia. Se calla con una expansión de atributos (`{...x}`), que puede traerlo.
+ */
+export function avisosDeScrollAreaSinNombre(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!texto.includes('scroll-area')) continue;
+		const posicion = posicionesDe(texto);
+		for (const el of elementosDe(texto, ext === 'jsx' || ext === 'tsx')) {
+			const clases = (el.atributos.get('class') ?? el.atributos.get('className') ?? '').split(/\s+/);
+			if (!clases.includes('ts') || !clases.includes('scroll-area')) continue;
+			if (el.atributos.has('aria-label') || el.atributos.has('aria-labelledby') || el.atributos.has('{...')) continue;
+			avisos.push({ file: f.file, ...posicion(el.desde), rule: 'scroll-area-without-name', severity: 'warning', code: 'scroll-area-without-name', params: { element: el.nombre } });
+		}
+	}
+	return avisos;
+}
+
+/**
+ * Dos avisos de nombre accesible (⚠, no cuentan como error). Se callan con una expansión de atributos (`{...x}`), que puede traerlo.
+ * - `icon-only-without-label`: un botón de sólo ícono (`ts button` con `is-icon-only`, también una opción de ToggleGroup) sin
+ *   `aria-label` ni `aria-labelledby`. El ícono no da nombre: el botón queda mudo. Si sólo trae `title`, el aviso lo dice (`title: true`).
+ * - `group-without-label`: la raíz de un ToggleGroup (`data-ts-toggle-group`) sin `aria-label` ni `aria-labelledby`: el lector de
+ *   pantalla anuncia un grupo sin decir de qué es.
+ * - `carousel-without-label`: la raíz de un Carousel (`data-ts-carousel`) sin nombre; `carousel-label-redundant`: un nombre que dice
+ *   «carrusel» o «carousel», que el rol (`aria-roledescription`) ya anuncia.
+ */
+export function avisosDeSoloIcono(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!texto.includes('is-icon-only') && !texto.includes('data-ts-toggle-group') && !texto.includes('data-ts-carousel')) continue;
+		const posicion = posicionesDe(texto);
+		for (const el of elementosDe(texto, ext === 'jsx' || ext === 'tsx')) {
+			const nombre = el.atributos.get('aria-label');
+			if (el.atributos.has('data-ts-carousel') && nombre && /carrusel|carousel/i.test(nombre)) {
+				avisos.push({ file: f.file, ...posicion(el.desde), rule: 'carousel-label-redundant', severity: 'warning', code: 'carousel-label-redundant', params: { element: el.nombre, label: nombre } });
+			}
+			if (el.atributos.has('aria-label') || el.atributos.has('aria-labelledby') || el.atributos.has('{...')) continue;
+			const clases = (el.atributos.get('class') ?? el.atributos.get('className') ?? '').split(/\s+/);
+			const regla = clases.includes('button') && clases.includes('is-icon-only') ? 'icon-only-without-label' : el.atributos.has('data-ts-toggle-group') ? 'group-without-label' : el.atributos.has('data-ts-carousel') ? 'carousel-without-label' : null;
+			if (regla) avisos.push({ file: f.file, ...posicion(el.desde), rule: regla, severity: 'warning', code: regla, params: { element: el.nombre, ...(regla === 'icon-only-without-label' && el.atributos.has('title') && { title: true }) } } as Aviso);
+		}
+	}
+	return avisos;
+}
+
+const CONTROLES_DE_CAMPO = new Set(['input', 'textarea', 'select']);
+/** El gancho del disparador de Select, Combobox y DatePicker (lo declara `core-datos/contrato.ts`; una prueba lo fija): también es un campo. */
+const DISPARADOR_DE_CAMPO = 'data-ts-listbox-trigger';
+const ES_GRUPO = (el: Elemento): boolean => el.nombre === 'fieldset' || ['group', 'radiogroup'].includes(el.atributos.get('role') ?? '');
+
+/**
+ * `invalid-without-message`: un campo marcado como inválido (`aria-invalid="true"`, o un `input`/`textarea`/`select` o un disparador del Core con `variant-danger`)
+ * sin un mensaje asociado: ni él ni el grupo que lo contiene (`fieldset`, `role="group"` o `"radiogroup"`) tienen un `aria-describedby` o un
+ * `aria-errormessage` que apunte a un elemento con texto y sin `hidden`. Un `aria-describedby` vacío no cuenta, ni el de cualquier otro ancestro (un `<form>`).
+ * Sin el mensaje, el error se distingue sólo por el color (WCAG 1.4.1). Se calla con una expansión de atributos (`{...x}`), con un valor dinámico o que apunta a
+ * un `id` que no está en el archivo, y con un mensaje que trae una expresión (`{error}`).
+ */
+export function avisosDeInvalidoSinMensaje(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!texto.includes('aria-invalid') && !texto.includes('variant-danger')) continue;
+		const posicion = posicionesDe(texto);
+		const elementos = elementosDe(texto, ext === 'jsx' || ext === 'tsx');
+		const porId = new Map<string, Elemento>();
+		for (const el of elementos) {
+			const id = el.atributos.get('id');
+			if (id) porId.set(id, el);
+		}
+		const conTexto = (el: Elemento) => {
+			const dentro = texto.slice(el.finApertura, el.finContenido);
+			return /\S/.test(dentro.replace(/<[^>]*>/g, '')) || /[{$]/.test(dentro);
+		};
+		// true: apunta a un mensaje con texto (o no se puede saber); false: no apunta a ninguno
+		const mensaje = (el: Elemento): boolean =>
+			['aria-describedby', 'aria-errormessage'].some((atributo) => {
+				const v = el.atributos.get(atributo);
+				if (!v) return false;
+				if (/[{$]/.test(v)) return true;
+				return v.split(/\s+/).some((id) => { const m = id ? porId.get(id) : undefined; return id !== '' && (!m || (!m.atributos.has('hidden') && conTexto(m))); });
+			});
+		const asociado = (el: Elemento): boolean => {
+			if (mensaje(el)) return true;
+			for (let k = el.padre; k >= 0; k = elementos[k].padre) if (ES_GRUPO(elementos[k]) && mensaje(elementos[k])) return true;
+			return false;
+		};
+		for (const el of elementos) {
+			if (el.atributos.has('{...')) continue;
+			const clases = (el.atributos.get('class') ?? el.atributos.get('className') ?? '').split(/\s+/);
+			const esCampo = CONTROLES_DE_CAMPO.has(el.nombre) || el.atributos.has(DISPARADOR_DE_CAMPO);
+			const atributo = el.atributos.get('aria-invalid') === 'true' ? 'aria-invalid' : esCampo && clases.includes('ts') && clases.includes('variant-danger') ? 'variant-danger' : null;
+			if (!atributo || asociado(el)) continue;
+			avisos.push({ file: f.file, ...posicion(el.desde), rule: 'invalid-without-message', severity: 'warning', code: 'invalid-without-message', params: { element: el.nombre, attribute: atributo } });
+		}
 	}
 	return avisos;
 }

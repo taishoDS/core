@@ -71,7 +71,7 @@ export function orchestrate(config: TaishoConfig, options: OrchestrationOptions 
     if (!fs.existsSync(tokensDir)) fs.mkdirSync(tokensDir, { recursive: true });
     if (!fs.existsSync(dtcgDir)) fs.mkdirSync(dtcgDir, { recursive: true });
     for (const entry of themeEntries) {
-        const model = resolveThemeTokens(entry, userFonts, defaultStates, userScales, options.extensions);
+        const model = resolveThemeTokens(entry, userFonts, defaultStates, userScales, options.extensions, config.contrastMode);
         for (const aviso of model.warnings) console[esAvisoInformativo(aviso) ? 'info' : 'warn'](`${marcaDeAviso(aviso)} ${warningText(aviso, 'es')}`);
 
         const outDir = entry.group === 'root' ? tokensDir : path.join(tokensDir, entry.group);
@@ -158,7 +158,7 @@ export function orchestrate(config: TaishoConfig, options: OrchestrationOptions 
     const deExtension = [extra.components, extra.utilities].flatMap((css) => parseUtilities(css).map((b) => b.name));
     const sonDeExtension = new Set(deExtension);
     const nombresEmitidos = [atomicCSS, utilitiesCSS, componentsCSS].flatMap((css) => parseUtilities(css).map((b) => b.name)).filter((n) => !sonDeExtension.has(n));
-    writeTs(path.join(typesDir, 'classes.d.ts'), buildClassTypes(nombresEmitidos, tablaRenombres(nombresEmitidos.map((n) => n.replaceAll('\\', ''))), tablaPrefijos(userScales.screens)));
+    writeTs(path.join(typesDir, 'classes.d.ts'), buildClassTypes(nombresEmitidos, tablaRenombres(nombresEmitidos.map((n) => n.replaceAll('\\', ''))), tablaPrefijos(userScales.screens, userScales.containers)));
     if (deExtension.length) writeTs(path.join(typesDir, 'extension-classes.d.ts'), buildClassTypesExtension(deExtension));
     console.log('✅ Types re-generated in src/lib/types/');
 

@@ -2791,6 +2791,43 @@ describe('Toast: acción, pausa y actualización por id', () => {
         });
     });
 
+    describe('Escape (WCAG 2.2, 2.4.11)', () => {
+        const escape = (destino: Element = document.body) => {
+            const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+            destino.dispatchEvent(e);
+            return e;
+        };
+
+        it('descarta el aviso más reciente, de a uno, y consume la tecla', () => {
+            toast('Cambios guardados.', { duration: 0 });
+            toast('Despliegue completado.', { duration: 0 });
+            expect(escape().defaultPrevented).toBe(true);
+            expect(toasts().map((t) => t.querySelector('[data-toast-title]')!.textContent)).toEqual(['Cambios guardados.']);
+            escape();
+            expect(toasts()).toHaveLength(0);
+        });
+
+        it('sin avisos no consume la tecla', () => {
+            expect(escape().defaultPrevented).toBe(false);
+        });
+
+        it('no descarta un aviso sin botón de cerrar', () => {
+            const el = toast('Construyendo…', { duration: 0 });
+            el.querySelector('[data-ts-dismiss]')!.remove();
+            expect(escape().defaultPrevented).toBe(false);
+            expect(toasts()).toHaveLength(1);
+        });
+
+        it('cede la tecla a un control desplegado', () => {
+            toast('Cambios guardados.', { duration: 0 });
+            const desplegado = document.createElement('button');
+            desplegado.setAttribute('aria-expanded', 'true');
+            document.body.appendChild(desplegado);
+            expect(escape(desplegado).defaultPrevented).toBe(false);
+            expect(toasts()).toHaveLength(1);
+        });
+    });
+
     describe('actualizar por id', () => {
         it('reemplaza mensaje y variante del mismo aviso', () => {
             const el = toast('Construyendo…', { duration: 0 });

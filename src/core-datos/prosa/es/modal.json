@@ -13,6 +13,7 @@
       "Es un aviso que no exige respuesta inmediata → `banner` o `note` en la propia página."
     ],
     "dos": [
+      "El cuerpo es contenedor de consultas de fábrica: una utilidad `@xs:` (o `@2xs:`, `@3xs:`) de adentro mide el ancho del cuerpo sin el relleno, no el de la ventana, sin la clase `cq`. Con `size-sm` el cuerpo mide 336 px y alcanza `@3xs`; con `size-md`, 464 px y alcanza `@2xs`; con `size-lg`, 592 px y alcanza `@xs` (`@sm` y más no llegan nunca). En una ventana angosta mide menos. Ejemplo: `<div class=\"ts grid grid-cols-1 @xs:grid-cols-2 gap-base\">` pasa a dos columnas con `size-lg`.",
       "Conviene darle un título visible: es el nombre accesible del diálogo y el ancla a la que llega quien lo abre. Con un `header` propio, el nombre lo da `aria-labelledby` (hacia su título) o `aria-label`.",
       "Una sola tarea por modal. Si aparece un segundo paso, conviene replantear el flujo antes que anidar.",
       "Si hay un campo que el usuario va a completar primero, conviene darle `autofocus`: `showModal()` lo enfoca al abrir, en cada apertura.",

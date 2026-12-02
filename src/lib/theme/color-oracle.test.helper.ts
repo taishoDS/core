@@ -1,5 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { neutrals } from './neutrals';
+import { fixedColors, neutrals } from './neutrals';
 
 export type V3 = [number, number, number];
 export type Gamut = 'srgb' | 'p3';
@@ -45,20 +45,6 @@ export const wcag = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const enc = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
-
-export function apcaY(c: Oklch): number {
-    const [r, g, b] = oklchToLinSrgb(c).map(x => clamp01(enc(clamp01(x))) ** 2.4);
-    return 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
-}
-
-export function apca(textY: number, bgY: number): number {
-    const soft = (y: number) => (y < 0.022 ? y + (0.022 - y) ** 1.414 : y);
-    const t = soft(textY), b = soft(bgY);
-    if (Math.abs(b - t) < 0.0005) return 0;
-    if (b > t) { const s = (b ** 0.56 - t ** 0.57) * 1.14; return s < 0.1 ? 0 : (s - 0.027) * 100; }
-    const s = (b ** 0.65 - t ** 0.62) * 1.14;
-    return s > -0.1 ? 0 : (s + 0.027) * 100;
-}
 
 const CVD_MATRIX = {
     protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
@@ -135,13 +121,17 @@ function decls(body: string): Vars {
 export interface ParsedCss {
     srgb: Record<Mode, Vars>;
     p3: Record<Mode, Vars> | null;
+    /** El modo de más contraste (`@media (prefers-contrast: more)`): las variables de sRGB y de P3 con lo que ese bloque pisa. `null` sin el bloque. */
+    mas: { srgb: Record<Mode, Vars>; p3: Record<Mode, Vars> | null } | null;
 }
 
 export function parseThemeCss(rawCss: string, extra?: Record<Mode, Vars>): ParsedCss {
     const css = rawCss.replace(/\/\*[\s\S]*?\*\//g, '');
     const base: Record<Mode, Vars> = { light: new Map(), dark: new Map() };
     const p3: Record<Mode, Vars> = { light: new Map(), dark: new Map() };
-    let hasP3 = false;
+    const masBase: Record<Mode, Vars> = { light: new Map(), dark: new Map() };
+    const masP3: Record<Mode, Vars> = { light: new Map(), dark: new Map() };
+    let hasP3 = false, hasMas = false, hasMasP3 = false;
     const take = (target: Record<Mode, Vars>, src: string) => {
         for (const { sel, body } of blocks(src)) {
             if (sel === ':root') for (const [k, v] of decls(body)) target.light.set(k, v);
@@ -150,10 +140,12 @@ export function parseThemeCss(rawCss: string, extra?: Record<Mode, Vars>): Parse
     };
     for (const { sel, body } of blocks(css)) {
         if (/^@media\s*\(\s*color-gamut\s*:\s*p3\s*\)$/.test(sel)) { hasP3 = true; take(p3, body); }
+        else if (/^@media\s*\(\s*prefers-contrast\s*:\s*more\s*\)$/.test(sel)) { hasMas = true; take(masBase, body); }
+        else if (/^@media\s*\(\s*prefers-contrast\s*:\s*more\s*\)\s*and\s*\(\s*color-gamut\s*:\s*p3\s*\)$/.test(sel)) { hasMasP3 = true; take(masP3, body); }
         else take(base, `${sel}{${body}}`);
     }
     const layer = (m: Mode, over: Vars): Vars => {
-        const out: Vars = new Map();
+        const out: Vars = new Map([['--color-white', fixedColors.white], ['--color-black', fixedColors.black]]);
         for (const [grp, shades] of Object.entries(neutrals[m]))
             for (const [shade, val] of Object.entries(shades)) out.set(`--color-${grp}-${shade}`, val);
         for (const [k, v] of extra?.[m] ?? []) out.set(k, v);
@@ -165,13 +157,20 @@ export function parseThemeCss(rawCss: string, extra?: Record<Mode, Vars>): Parse
         dark: layer('dark', new Map([...src.light, ...src.dark])),
     });
     const srgb = merged(base);
+    const p3Final = hasP3
+        ? {
+            light: new Map([...srgb.light, ...p3.light]),
+            dark: new Map([...srgb.dark, ...p3.light, ...p3.dark]),
+        }
+        : null;
+    // Más contraste: el bloque pisa `:root` (claro y oscuro por `light-dark()`); en P3, después viene su propio bloque.
+    const masSrgb = { light: new Map([...srgb.light, ...masBase.light]), dark: new Map([...srgb.dark, ...masBase.light]) };
+    const masP3Final = p3Final && { light: new Map([...p3Final.light, ...masBase.light, ...masP3.light]), dark: new Map([...p3Final.dark, ...masBase.light, ...masP3.light]) };
     return {
         srgb,
-        p3: hasP3
-            ? {
-                light: new Map([...srgb.light, ...p3.light]),
-                dark: new Map([...srgb.dark, ...p3.light, ...p3.dark]),
-            }
+        p3: p3Final,
+        mas: hasMas || hasMasP3
+            ? { srgb: masSrgb, p3: masP3Final ?? (hasMasP3 ? { light: new Map([...masSrgb.light, ...masP3.light]), dark: new Map([...masSrgb.dark, ...masP3.light]) } : null) }
             : null,
     };
 }
@@ -185,6 +184,18 @@ export function resolveColor(name: string, vars: Vars, mode: Mode, seen = new Se
     if (ld) v = splitTop(ld[1])[mode === 'light' ? 0 : 1];
     const ref = v.match(/^var\((--[\w-]+)\)$/);
     if (ref) return resolveColor(ref[1], vars, mode, seen);
+    // `color-mix(in oklab, <a> p%, <b>)`: la interpolación de oklab que hace el navegador (a, b = croma × cos/sin del matiz).
+    const mix = v.match(/^color-mix\(\s*in oklab\s*,(.+)\)$/);
+    if (mix) {
+        const [ca, cb] = splitTop(mix[1]);
+        const pa = ca.trim().match(/^(var\(--[\w-]+\))\s+([\d.]+)%$/), pb = cb?.trim().match(/^var\(--[\w-]+\)$/);
+        const x = pa && resolveColor(pa[1].slice(4, -1), vars, mode, new Set(seen)), y = pb && resolveColor(cb.trim().slice(4, -1), vars, mode, new Set(seen));
+        if (!pa || !pb || !x || !y) return null;
+        const k = +pa[2] / 100, rad = (d: number) => (d * Math.PI) / 180;
+        const [A, B] = [x, y].map((o) => ({ L: o.l, a: o.c * Math.cos(rad(o.h)), b: o.c * Math.sin(rad(o.h)) }));
+        const a = A.a * k + B.a * (1 - k), b = A.b * k + B.b * (1 - k);
+        return { l: A.L * k + B.L * (1 - k), c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+    }
     const ok = v.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
     return ok ? { l: +ok[1], c: +ok[2], h: +ok[3] } : null;
 }

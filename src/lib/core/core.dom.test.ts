@@ -1,7 +1,11 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { init } from './index';
-import { nextIndex } from './roving';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { nextIndex, type RovingOpciones } from './roving';
+import { destinoDe, esRtl, moverFoco } from './dom';
+import { prefersReducedMotion } from './movimiento';
 
 function montar(html: string): HTMLElement {
     document.body.innerHTML = html;
@@ -325,6 +329,92 @@ describe('roving (lógica pura)', () => {
         expect(nextIndex('ArrowUp', 0, 3)).toBe(2);
         expect(nextIndex('ArrowRight', 0, 3, { rtl: true })).toBe(2);
         expect(nextIndex('ArrowDown', 0, 3, { rtl: true })).toBe(1);
+    });
+});
+
+// Tabla de casos de las flechas (src/core-datos/roving-casos.json): fija el resultado de nextIndex.
+const CASOS: Array<{ nombre: string; total: number; actual: number; tecla: string; opciones: RovingOpciones; esperado: number | null }> = JSON.parse(
+    readFileSync(path.resolve(__dirname, '../../core-datos/roving-casos.json'), 'utf8'),
+);
+
+describe('roving (tabla de casos)', () => {
+    it.each(CASOS)('$nombre', ({ total, actual, tecla, opciones, esperado }) => {
+        expect(nextIndex(tecla, actual, total, opciones)).toBe(esperado);
+    });
+});
+
+describe('destinoDe / moverFoco / esRtl', () => {
+    function botones(n: number): HTMLElement[] {
+        document.body.innerHTML = Array.from({ length: n }, (_, i) => `<button id="b${i}">${i}</button>`).join('');
+        return [...document.querySelectorAll<HTMLElement>('button')];
+    }
+
+    it('destinoDe devuelve el elemento sin enfocarlo ni llamar a nadie', () => {
+        const lista = botones(3);
+        expect(destinoDe(lista, lista[0], 'ArrowRight')).toBe(lista[1]);
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it('destinoDe: actual fuera de la lista o tecla ajena dan null', () => {
+        const lista = botones(3);
+        const otro = document.createElement('button');
+        expect(destinoDe(lista, otro, 'ArrowRight')).toBeNull();
+        expect(destinoDe(lista, lista[0], 'a')).toBeNull();
+    });
+
+    it('moverFoco con actual fuera de la lista devuelve false y no mueve el foco', () => {
+        const lista = botones(3);
+        const otro = document.createElement('button');
+        const alLlegar = vi.fn();
+        expect(moverFoco(lista, otro, 'ArrowRight', { alLlegar })).toBe(false);
+        expect(document.activeElement).toBe(document.body);
+        expect(alLlegar).not.toHaveBeenCalled();
+    });
+
+    it('sin alLlegar sólo enfoca', () => {
+        const lista = botones(3);
+        expect(moverFoco(lista, lista[0], 'ArrowRight')).toBe(true);
+        expect(document.activeElement).toBe(lista[1]);
+    });
+
+    it('alLlegar recibe el destino ya enfocado', () => {
+        const lista = botones(3);
+        let enfocado: Element | null = null;
+        let recibido: HTMLElement | null = null;
+        moverFoco(lista, lista[0], 'End', {
+            alLlegar: (d) => {
+                recibido = d;
+                enfocado = document.activeElement;
+            },
+        });
+        expect(recibido).toBe(lista[2]);
+        expect(enfocado).toBe(lista[2]);
+    });
+
+    it('wrap false frena en los bordes', () => {
+        const lista = botones(3);
+        lista[2].focus();
+        expect(moverFoco(lista, lista[2], 'ArrowRight', { wrap: false })).toBe(true);
+        expect(document.activeElement).toBe(lista[2]);
+        expect(destinoDe(lista, lista[0], 'ArrowLeft', { wrap: false })).toBe(lista[0]);
+        expect(destinoDe(lista, lista[2], 'ArrowRight')).toBe(lista[0]);
+    });
+
+    it('esRtl lee la dirección calculada', () => {
+        const [b] = botones(1);
+        expect(esRtl(b)).toBe(false);
+        document.body.dir = 'rtl';
+        expect(esRtl(b)).toBe(true);
+        document.body.dir = '';
+    });
+
+    it('prefersReducedMotion sigue la media query', () => {
+        const original = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') })) as typeof window.matchMedia;
+        expect(prefersReducedMotion()).toBe(true);
+        window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+        expect(prefersReducedMotion()).toBe(false);
+        window.matchMedia = original;
     });
 });
 

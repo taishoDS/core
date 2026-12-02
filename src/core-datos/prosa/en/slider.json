@@ -54,5 +54,5 @@
       "action": "With `is-range`, moves through both handles (start, then end)."
     }
   ],
-  "nucleo": "It uses a native `<input type=\"range\">` for dragging and the keyboard. Core adds the track fill, the `range` handle limits, and the events. On every move, Core updates the fill, `aria-valuenow`, each handle’s ARIA limits, and the value text. `range` handles don’t cross, and when they overlap, the one with room to move stays on top. Clicking or dragging on the rail moves the nearest handle. `form.reset()` repaints the fill."
+  "nucleo": "It uses a native `<input type=\"range\">` for dragging and the keyboard. Core adds the track fill, the `range` handle limits, and the events. Without JavaScript the fill depends on the browser. If it is moved before Core runs, the fill and the value text stay at the initial value; the read-only one can be changed. The `range` Slider keeps its rail entirely gray, with no span, until Core runs. On every move, Core updates the fill, `aria-valuenow`, each handle’s ARIA limits, and the value text. `range` handles don’t cross, and when they overlap, the one with room to move stays on top. Clicking or dragging on the rail moves the nearest handle. `form.reset()` repaints the fill."
 }

@@ -3,6 +3,7 @@ import { neutrals } from './neutrals.ts';
 import type { NeutralMap } from './neutrals.ts';
 import { inGamut, luminanceOklch, maxChroma, wcagRatio } from './color-math.ts';
 import type { Gamut } from './color-math.ts';
+import { contenedores, corregirPasos, pasoDelBorde, tokenDelBorde } from './palette-contrato.ts';
 
 export type { Gamut };
 
@@ -113,7 +114,7 @@ export function parseSeed(input: string): Oklch {
     return rgbToOklch(r, g, b);
 }
 
-const toContrastNeutral = (ref: string, css: string | undefined, fallback: string): ContrastNeutral => {
+export const toContrastNeutral = (ref: string, css: string | undefined, fallback: string): ContrastNeutral => {
     let o: Oklch;
     try { o = parseSeed(css ?? fallback); } catch { o = parseSeed(fallback); }
     return { ref, ...o, y: luminanceOklch(o.l, o.c, o.h) };
@@ -132,7 +133,7 @@ const DEFAULT_NEUTRALS: Record<Mode, [ContrastNeutral, ContrastNeutral]> = {
     light: contrastNeutrals(false), dark: contrastNeutrals(true),
 };
 
-function pickContrast(y: number, pair: [ContrastNeutral, ContrastNeutral]): { neutral: ContrastNeutral; ratio: number } {
+export function pickContrast(y: number, pair: [ContrastNeutral, ContrastNeutral]): { neutral: ContrastNeutral; ratio: number } {
     const r0 = wcagRatio(y, pair[0].y), r1 = wcagRatio(y, pair[1].y);
     return r0 >= r1 ? { neutral: pair[0], ratio: r0 } : { neutral: pair[1], ratio: r1 };
 }
@@ -141,7 +142,7 @@ export function getContrastColor(l: number, c: number, h: number, isDark: boolea
     return pickContrast(luminanceOklch(l, c, h), DEFAULT_NEUTRALS[isDark ? 'dark' : 'light']).neutral.ref;
 }
 
-interface ModeSpec { bgY: number; target: number[]; win: [number, number][]; prof: number[] }
+export interface ModeSpec { bgY: number; target: number[]; win: [number, number][]; prof: number[] }
 const SPEC: Record<Mode, ModeSpec> = {
     light: {
         bgY: 1,
@@ -160,7 +161,7 @@ const SPEC: Record<Mode, ModeSpec> = {
 const hueRot = (h: number, l: number): number =>
     Math.max(0, 1 - Math.abs(h - 90) / 35) * Math.max(-40, Math.min(12, 80 * (l - 0.8)));
 
-const yFromRatio = (R: number, bgY: number, isLight: boolean): number => (isLight ? (bgY + 0.05) / R - 0.05 : R * (bgY + 0.05) - 0.05);
+export const yFromRatio = (R: number, bgY: number, isLight: boolean): number => (isLight ? (bgY + 0.05) / R - 0.05 : R * (bgY + 0.05) - 0.05);
 
 export interface ScaleStep extends Oklch {
     shade: Shade;
@@ -201,7 +202,7 @@ export interface SeedFitInfo {
     bgShifted: number;
 }
 
-const fmt = (l: number, c: number, h: number) => `oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`;
+export const fmt = (l: number, c: number, h: number) => `oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`;
 
 const bytes = (l: number, c: number, h: number): string => { const { r, g, b } = oklchToRgb(l, c, h); return [r, g, b].map(v => Math.round(v * 255)).join(); };
 /** Luminancia WCAG del color tal como lo pinta el navegador: el CSS redondeado a sRGB de 8 bits. */
@@ -220,7 +221,7 @@ function fmtSeed(l: number, c: number, h: number): string {
     return fmt(l, c, h);
 }
 
-export function buildScale(seed: Oklch, mode: Mode, gamut: Gamut = 'srgb', pair: [ContrastNeutral, ContrastNeutral] = DEFAULT_NEUTRALS[mode], fit?: SeedFitChoice): Scale {
+export function buildScale(seed: Oklch, mode: Mode, gamut: Gamut = 'srgb', pair: [ContrastNeutral, ContrastNeutral] = DEFAULT_NEUTRALS[mode], fit?: SeedFitChoice, mas?: (escala: Scale, solve: (i: number, Yt: number) => [number, number, number], ctx: { sp: ModeSpec; isLight: boolean; k: number; adjusted: boolean }) => Scale): Scale {
     const sp = SPEC[mode], isLight = mode === 'light';
     const Ls = seed.l, Hs = seed.h;
     // Cerca del azul puro el borde de la gama se cruza dos veces a lo largo de la croma y `maxChroma` da el primer
@@ -303,7 +304,7 @@ export function buildScale(seed: Oklch, mode: Mode, gamut: Gamut = 'srgb', pair:
             seed: i === k,
         };
     });
-    return { steps, seedStep: k, adjusted, dL: adjusted ? steps[k].l - Ls : 0, seedRatio: Rs, ...(fitInfo ? { fit: fitInfo } : {}) };
+    const escala: Scale = { steps, seedStep: k, adjusted, dL: adjusted ? steps[k].l - Ls : 0, seedRatio: Rs, ...(fitInfo ? { fit: fitInfo } : {}) }; return mas ? mas(escala, solve, { sp, isLight, k, adjusted }) : escala;
 }
 
 export function scaleToPalette(scale: Scale): ColorPalette {
@@ -349,7 +350,7 @@ export function pasosDelSolido(name: string, seed: Oklch, light: Scale, dark?: S
     return { light: trio(nLight), dark: trio(seed.c < CROMA_NEUTRA ? nLight : base) };
 }
 
-function solidoDePasos(name: string, scale: Scale, pasos: PasosSolido): Record<string, string> {
+export function solidoDePasos(name: string, scale: Scale, pasos: PasosSolido): Record<string, string> {
     const out: Record<string, string> = {};
     (['solid', 'solid-hover', 'solid-active'] as const).forEach((k, i) => {
         out[k] = `var(--color-${name}-${SHADES[pasos[i]]})`;
@@ -359,50 +360,49 @@ function solidoDePasos(name: string, scale: Scale, pasos: PasosSolido): Record<s
 }
 
 export type PaletasPorModo = { light: Record<string, Record<string, string>>; dark: Record<string, Record<string, string>> };
-export type EscalasDeSemillas = Record<string, { light: Scale; dark: Scale }>;
+export type EscalasDeSemillas = Record<string, { light: Scale; dark: Scale; bordes?: Record<Mode, number> }>;
 
 /** `seedFit` del tema por familia; `segun`: escalas ya resueltas (las de sRGB) cuyo destino sigue la gama ancha, para que las dos pinten el mismo color. */
 export type SeedFitOpciones = { fit?: Record<string, SeedFitChoice>; segun?: EscalasDeSemillas };
-const fitDe = (name: string, modo: Mode, o: SeedFitOpciones): SeedFitChoice | undefined => o.segun?.[name]?.[modo].fit?.resolved ?? o.fit?.[name];
+export const fitDe = (name: string, modo: Mode, o: SeedFitOpciones): SeedFitChoice | undefined => o.segun?.[name]?.[modo].fit?.resolved ?? o.fit?.[name];
 
 export function paletasDeSemillas(seeds: Record<string, string>, eff: { light: NeutralMap; dark: NeutralMap }, gamut: Gamut, opciones: SeedFitOpciones = {}): PaletasPorModo & { escalas: EscalasDeSemillas } {
     const out: PaletasPorModo & { escalas: EscalasDeSemillas } = { light: {}, dark: {}, escalas: {} };
     for (const [name, hex] of Object.entries(seeds)) {
         const seed = parseSeed(hex);
-        const light = buildScale(seed, 'light', gamut, contrastNeutrals(false, eff), fitDe(name, 'light', opciones));
-        const dark = buildScale(seed, 'dark', gamut, contrastNeutrals(true, eff), fitDe(name, 'dark', opciones));
+        const [pl, pd] = [contrastNeutrals(false, eff), contrastNeutrals(true, eff)], keep = opciones.fit?.[name] === 'keep';
+        const light = buildScale(seed, 'light', gamut, pl, fitDe(name, 'light', opciones), corregirPasos(pl, gamut, keep)), dark = buildScale(seed, 'dark', gamut, pd, fitDe(name, 'dark', opciones), corregirPasos(pd, gamut, keep));
         const pasos = pasosDelSolido(name, seed, light, dark);
-        out.light[name] = { ...scaleToPalette(light), ...solidoDePasos(name, light, pasos.light) };
-        out.dark[name] = { ...scaleToPalette(dark), ...solidoDePasos(name, dark, pasos.dark) };
-        out.escalas[name] = { light, dark };
+        const bordes = opciones.segun?.[name]?.bordes ?? { light: pasoDelBorde(light, pasos.light, contenedores('light', eff)), dark: pasoDelBorde(dark, pasos.dark, contenedores('dark', eff)) };
+        out.light[name] = { ...scaleToPalette(light), ...solidoDePasos(name, light, pasos.light), 'solid-border': tokenDelBorde(name, pasos.light[0], bordes.light) }; out.dark[name] = { ...scaleToPalette(dark), ...solidoDePasos(name, dark, pasos.dark), 'solid-border': tokenDelBorde(name, pasos.dark[0], bordes.dark) };
+        out.escalas[name] = { light, dark, bordes };
     }
     return out;
 }
 
-const PRIMARIO_VARS = ['solid', 'solid-hover', 'solid-active'] as const;
+export const PRIMARIO_VARS = ['solid', 'solid-hover', 'solid-active'] as const;
 
 export function semillaPrimaria(def: { primary?: string }): string | undefined {
     return def.primary;
 }
 
-export const primarioComoMarca: Record<string, string> = Object.fromEntries(
-    PRIMARIO_VARS.flatMap((k) => [[k, `var(--color-brand-${k})`], [`${k}-contrast`, `var(--color-brand-${k}-contrast)`]]),
-);
+export const primarioComoMarca: Record<string, string> = Object.fromEntries([
+    ...PRIMARIO_VARS.flatMap((k) => [[k, `var(--color-brand-${k})`], [`${k}-contrast`, `var(--color-brand-${k}-contrast)`]]), ['solid-border', 'var(--color-brand-solid-border)'],
+]);
 
-export function solidoPrimario(semilla: string, eff: { light: NeutralMap; dark: NeutralMap }, gamut: Gamut, opciones: SeedFitOpciones = {}): { light: Record<string, string>; dark: Record<string, string>; escalas: { light: Scale; dark: Scale } } {
+export function solidoPrimario(semilla: string, eff: { light: NeutralMap; dark: NeutralMap }, gamut: Gamut, opciones: SeedFitOpciones = {}): { light: Record<string, string>; dark: Record<string, string>; escalas: { light: Scale; dark: Scale; bordes?: Record<Mode, number> } } {
     const seed = parseSeed(semilla);
-    const light = buildScale(seed, 'light', gamut, contrastNeutrals(false, eff), fitDe('primary', 'light', opciones));
-    const dark = buildScale(seed, 'dark', gamut, contrastNeutrals(true, eff), fitDe('primary', 'dark', opciones));
+    const [pl, pd] = [contrastNeutrals(false, eff), contrastNeutrals(true, eff)], keep = opciones.fit?.primary === 'keep';
+    const light = buildScale(seed, 'light', gamut, pl, fitDe('primary', 'light', opciones), corregirPasos(pl, gamut, keep)), dark = buildScale(seed, 'dark', gamut, pd, fitDe('primary', 'dark', opciones), corregirPasos(pd, gamut, keep));
     const pasos = pasosDelSolido('primary', seed, light);
-    const literales = (scale: Scale, p: PasosSolido): Record<string, string> => {
+    const bordes: Record<Mode, number> = opciones.segun?.primary?.bordes ?? { light: pasoDelBorde(light, pasos.light, contenedores('light', eff)), dark: pasoDelBorde(dark, pasos.dark, contenedores('dark', eff)) };
+    const literales = (scale: Scale, p: PasosSolido, borde: number): Record<string, string> => {
         const out: Record<string, string> = {};
-        PRIMARIO_VARS.forEach((k, i) => {
-            out[k] = scale.steps[p[i]].css;
-            out[`${k}-contrast`] = scale.steps[p[i]].contrast;
-        });
+        PRIMARIO_VARS.forEach((k, i) => { out[k] = scale.steps[p[i]].css; out[`${k}-contrast`] = scale.steps[p[i]].contrast; });
+        out['solid-border'] = borde === p[0] ? 'var(--color-primary-solid)' : scale.steps[borde].css;
         return out;
     };
-    return { light: literales(light, pasos.light), dark: literales(dark, pasos.dark), escalas: { light, dark } };
+    return { light: literales(light, pasos.light, bordes.light), dark: literales(dark, pasos.dark, bordes.dark), escalas: { light, dark, bordes } };
 }
 
 export function paletasDePrimario(semilla: string | undefined, eff: { light: NeutralMap; dark: NeutralMap }, gamut: Gamut, opciones: SeedFitOpciones = {}): PaletasPorModo & { escalas: EscalasDeSemillas } {

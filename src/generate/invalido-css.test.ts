@@ -14,7 +14,7 @@ describe('el error de un campo sale de aria-invalid', () => {
     it.each(['field-box', 'field-box-trigger'])('%s lo define con el tono danger', (nombre) => {
         const css = bloque(atomic, nombre);
         expect(css).toContain('&[class]:is([aria-invalid="true"], :has([aria-invalid="true"]))');
-        expect(css).toContain('--_f-ring: var(--color-danger-500); --_f-ring-hover: var(--color-danger-600); @apply ts-focus-ring-danger;');
+        expect(css).toContain('--_f-ring: var(--color-danger-600); --_f-ring-hover: var(--color-danger-700); @apply ts-focus-ring-danger;');
     });
 
     it.each(['input', 'textarea', 'select', 'combobox-control', 'number-input', 'datepicker-trigger', 'datepicker-field'])('%s lo hereda de la caja, sin repetirlo', (nombre) => {

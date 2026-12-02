@@ -1,14 +1,15 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { defaultScales, sizing, tr, type Scales } from '../config/scales';
 import { interlineadoRtl, reglaRtl, trackingRtl } from '../lib/theme/typography-scale';
-import { RESET_FOCO } from './foco';
+import { resetFoco } from './foco';
+import { MEDIA_MAS, type ContrastMode } from '../lib/theme/modo-contraste';
 import { VERSION_CSS } from './version';
 import { MEDIA_OSCURO, RAIZ_POR_SISTEMA, type DarkMode } from '../lib/theme/modo-oscuro';
 
 export const enPx = (v: string, tabla: Record<string, number> = sizing): string =>
     v.replace(/var\(--ts-sizing-(\d+)\)/g, (_, n: string) => `${tabla[n]}px`);
 
-export function buildResetCSS(darkMode: DarkMode = 'class', scales: Scales = defaultScales, version: string | undefined = VERSION_CSS): string {
+export function buildResetCSS(darkMode: DarkMode = 'class', scales: Scales = defaultScales, version: string | undefined = VERSION_CSS, contrastMode: ContrastMode = 'off'): string {
     let resetCSS = '/* Archivo auto-generado: RESET / BASE */\n\n';
     resetCSS += `*, *::before, *::after { box-sizing: border-box; }\n`;
     resetCSS += `* { margin: 0; }\n\n`;
@@ -43,7 +44,8 @@ export function buildResetCSS(darkMode: DarkMode = 'class', scales: Scales = def
     resetCSS += `button { background: none; border: none; padding: 0; cursor: pointer; }\n`;
     resetCSS += `button, [role="button"] { cursor: pointer; }\n`;
     resetCSS += `:disabled { cursor: default; }\n`;
-    resetCSS += `::placeholder { color: var(--color-gray-600); opacity: 1; }\n\n`;
+    resetCSS += `::placeholder { color: var(--ts-color-subtle, var(--color-gray-700)); opacity: 1; }\n`;
+    resetCSS += contrastMode === 'off' ? '\n' : `@media ${MEDIA_MAS} { ::placeholder { color: var(--ts-color-placeholder, var(--ts-color-subtle, var(--color-gray-800))); } }\n\n`;
     resetCSS += `a { color: inherit; text-decoration: inherit; }\n\n`;
     resetCSS += `p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }\n`;
     resetCSS += `h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }\n\n`;
@@ -52,14 +54,14 @@ export function buildResetCSS(darkMode: DarkMode = 'class', scales: Scales = def
     resetCSS += `fieldset { border: 0; padding: 0; min-width: 0; }\n`;
     resetCSS += `legend { padding: 0; }\n\n`;
     resetCSS += `table { border-collapse: collapse; border-spacing: 0; }\n`;
-    resetCSS += `hr { height: 0; color: inherit; border: 0; border-top: var(--ts-border-width-1) solid var(--color-grayAlpha-200); }\n\n`;
+    resetCSS += `hr { height: 0; color: inherit; border: 0; border-top: var(--ts-border-width-1) var(--ts-bs, solid) var(--color-grayAlpha-200); }\n\n`;
     resetCSS += `:root { color-scheme: light; }\n`;
     if (version) resetCSS += `:root { --ts-version: "${version}"; }\n`;
     resetCSS += `.dark { color-scheme: dark; }\n\n`;
     if (darkMode === 'media') resetCSS += `@media ${MEDIA_OSCURO} {\n  ${RAIZ_POR_SISTEMA} { color-scheme: dark; }\n}\n\n`;
     resetCSS += `::selection { background-color: var(--color-brand-500); color: var(--color-brand-500-contrast); }\n\n`;
     resetCSS += `:focus { outline: none; }\n`;
-    resetCSS += `${RESET_FOCO}\n`;
+    resetCSS += `${resetFoco(contrastMode)}\n`;
     resetCSS += `/* Scrollbar */\n`;
     resetCSS += `* { scrollbar-width: thin; scrollbar-color: var(--color-grayAlpha-300) transparent; }\n`;
     resetCSS += `::-webkit-scrollbar { width: 10px; height: 10px; }\n`;

@@ -14,9 +14,9 @@ There are two ways to add it to your project. It's the same Core either way, and
 It's the shortest path, with nothing to install. The version is pinned in the URL:
 
 ```html
-<link rel="stylesheet" href="https://taisho.design/core/0.17.5/taisho.tokens.css" integrity="sha384-VMPrJK8fhP6aNSgEn2CP9vxB+K8egd/t1xBN+/OruDS1k+zXuJFa4o5YuvyJzoQg" crossorigin="anonymous">
-<link rel="stylesheet" href="https://taisho.design/core/0.17.5/taisho.full.css" integrity="sha384-UW/gesFe2O6LtJC/HBVBOKus5w04P+80U4K+MnRKTioBHKLDw9Xm8NqYdn4kWkJJ" crossorigin="anonymous">
-<script type="module" src="https://taisho.design/core/0.17.5/taisho.core.js" integrity="sha384-4utaT8s1WXAiyPZ/iwMgTKRxxPgvYW3QZHXVDQ9U0hm2hCPDOlZ3MzX/KrTGgxkW" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://taisho.design/core/0.18.0/taisho.tokens.css" integrity="sha384-YGAKtb+gLWx152N47m5bWgmYYuSIOTAwT7WFGm2cau1VYphhRMTepbaP/w2sbV+7" crossorigin="anonymous">
+<link rel="stylesheet" href="https://taisho.design/core/0.18.0/taisho.full.css" integrity="sha384-n7idH+fB3L8usZ4k1O6AdvTnewOnwSR8JXdsrVOgAc5C0n+XkBXbu0Ht5155AYjw" crossorigin="anonymous">
+<script type="module" src="https://taisho.design/core/0.18.0/taisho.core.js" integrity="sha384-3lTXGw4R3W+0Gxjr3BiexXfD7EdNwbwi8KVT8tCEBw6Lf8ry0qongJZtrNTf073G" crossorigin="anonymous"></script>
 ```
 
 Order matters. The theme goes first, because it defines the variables; then the system CSS, which reads them; and
@@ -79,6 +79,15 @@ The site publishes the Core as Markdown for language models: https://taisho.desi
 ```
 
 Each client's setup and every tool's responses are at https://taisho.design/en/docs/ai-assistants
+
+## Before you adopt it
+
+- **Who maintains it.** One person, Pablo Di Filippo, with no company or foundation behind it. How decisions are made and what happens if the maintainer is gone: [GOVERNANCE.md](https://github.com/taishoDS/core/blob/main/GOVERNANCE.md).
+- **Why the `ts` class on every element.** It's the key: every rule in the system sits behind `:where(.ts)`, so short names like `button` or `flex` never touch an element on your page that doesn't carry it: https://taisho.design/en/docs/naming#por-que-una-llave
+- **How stable it is.** Before 1.0.0, a breaking change bumps the minor and goes in the changelog with what you need to do. What counts as breaking: https://taisho.design/en/docs/versioning
+- **How much it weighs.** Measured on real pages and compared with other systems: https://taisho.design/en/docs/installation#cuanto-pesa
+- **Your brand color.** It stays exact on its step unless it misses AA with text on top or against the background; then it's adjusted and `taisho generate` reports it with the numbers. To keep it exact anyway: https://taisho.design/en/docs/theming#tu-color-queda-exacto
+- **Node.** The `taisho` command needs Node 26 or later. The CDN needs no Node.
 
 ## Documentation
 

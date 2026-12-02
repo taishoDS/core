@@ -1,5 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { P, avisar } from './dom';
+import { anclar, soltar } from './anclado';
 import { edgeIndex, formValues, requiredProxyValue, toggleValue } from './logica/select';
 
 const TYPEAHEAD_MS = 500;
@@ -88,6 +89,11 @@ export function alApuntarOpcion(destino: Element): boolean {
     return true;
 }
 
+/** El ancla del panel del Combobox: toda la caja del campo (la que ancla el CSS), no sólo el campo de texto. */
+function anclaDe(raiz: HTMLElement, disp: HTMLElement): HTMLElement {
+    return raiz.querySelector<HTMLElement>('.combobox-control') ?? disp;
+}
+
 export function abrir(raiz: HTMLElement, abierto: boolean): void {
     const panel = panelDe(raiz);
     const disp = disparador(raiz);
@@ -103,6 +109,10 @@ export function abrir(raiz: HTMLElement, abierto: boolean): void {
     }
     disp.setAttribute('aria-expanded', String(abierto));
     raiz.classList.toggle('is-open', abierto);
+    if (raiz.hasAttribute(`${P}combobox`)) {
+        if (abierto) anclar(panel, anclaDe(raiz, disp), true);
+        else soltar(panel);
+    }
     if (abierto) {
         const ops = opciones(panel);
         const sel = ops.find((o) => o.getAttribute('aria-selected') === 'true');

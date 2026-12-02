@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Choose the side deliberately (`side-left`, `side-right`…)—navigation at the start, details and filters at the end (RTL-aware).",
-      "Give it a header with a title and an explicit close button, in addition to Esc."
+      "Give it a header with a title and an explicit close button, in addition to Esc.",
+      "The body is a query container out of the box: an `@2xs:` (or `@3xs:`) utility inside it measures the body’s width without its padding, not the window’s, with no `cq` class. A side Drawer with `size-sm` is 272 px and reaches `@3xs`; with `size-md`, 336 px and it reaches `@3xs`; with `size-lg`, 464 px and it reaches `@2xs` (`@xs` and up never apply); in a narrow window it measures less. On top and bottom the body is the window width minus 48 px. Example: `<div class=\"ts grid grid-cols-1 @2xs:grid-cols-2 gap-base\">` goes to two columns with `size-lg`."
     ],
     "donts": [
       "Don’t put the page’s main task in a drawer. If it’s the core work, it belongs on the page.",

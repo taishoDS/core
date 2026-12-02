@@ -155,3 +155,16 @@ describe('pedirAvisoLlave: sólo en desarrollo local se pide el módulo', () => 
         expect(aviso).not.toHaveBeenCalled();
     });
 });
+
+describe('insignia de sólo un punto sin nombre accesible', () => {
+    const punto = (atributos = '') => `<span class="ts badge is-dot-only" ${atributos}><span data-badge-dot aria-hidden="true"></span></span>`;
+    const raiz = () => document.body;
+
+    it('avisa una sola vez; con aria-label no avisa', () => {
+        pagina(punto() + punto('aria-label="Listo" title="Listo"'));
+        a.revisarNombres(raiz());
+        a.revisarNombres(raiz());
+        expect(aviso).toHaveBeenCalledTimes(1);
+        expect(String(aviso.mock.calls[0][0])).toContain('aria-label');
+    });
+});

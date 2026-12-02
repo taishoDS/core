@@ -11,8 +11,8 @@ const utility = (name: string): string => {
     return m[1];
 };
 
-const concentrico = (contenedor: string, relleno: string): string =>
-    `border-radius: max(var(--ts-radius-sm), calc(var(--ts-radius-${contenedor}) - ${relleno}));`;
+const concentrico = (contenedor: string, relleno: string, radio = `var(--ts-radius-${contenedor})`): string =>
+    `border-radius: max(var(--ts-radius-sm), calc(${radio} - ${relleno}));`;
 
 describe('Radios concéntricos: la pieza toma el radio del contenedor menos su relleno', () => {
     it.each([
@@ -25,15 +25,23 @@ describe('Radios concéntricos: la pieza toma el radio del contenedor menos su r
         expect(utility(name)).toContain(concentrico(contenedor, relleno));
     });
 
-    it('el segmento de SegmentedControl y la pestaña (y su indicador) de Tabs secondary salen del radio-lg', () => {
-        const interno = concentrico('lg', 'var(--ts-space-quarter)');
-        expect(utility('ts-segmented-control')).toContain(interno);
+    it('el segmento de SegmentedControl y la pestaña (y su indicador) de Tabs secondary salen del radio de su contenedor', () => {
+        // El radio del contenedor se lee de lo que emite (la regla con el relleno `quarter`); el del interno se arma a partir de él.
+        const radioDelContenedor = (cuerpo: string): string => {
+            const m = cuerpo.match(/ts-p-quarter[^\n]*?border-radius: ([^;]+);/);
+            if (!m) throw new Error('No se encontró el border-radius del contenedor');
+            return m[1];
+        };
+        const segmented = utility('ts-segmented-control');
+        const interno = concentrico('', 'var(--ts-space-quarter)', radioDelContenedor(segmented));
+        expect(segmented).toContain(interno);
         const tabs = utility('ts-tabs');
+        expect(radioDelContenedor(tabs)).toBe(radioDelContenedor(segmented));
         expect(tabs.split(interno).length - 1).toBe(3);
     });
 
     it('nunca baja del radio sm', () => {
-        expect(css).not.toMatch(/border-radius: (calc|max\(0px)\(?var\(--ts-radius-[^)]*\) - /);
+        expect(css).not.toMatch(/border-radius: (calc|max\(0px)\(?var\(--ts-(control-)?radius[^)]*\)+ - /);
     });
 });
 

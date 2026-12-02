@@ -54,5 +54,5 @@
       "action": "Con `is-range`, recorre las dos manijas (inicio y fin) en ese orden."
     }
   ],
-  "nucleo": "Usa un `<input type=\"range\">` nativo para el arrastre y el teclado, y el Core suma el relleno de la pista, los límites de las manijas de `range` y los eventos. Al mover, el Core actualiza el relleno, `aria-valuenow`, los límites ARIA de cada manija y el texto del valor. Las manijas de `range` no se cruzan, y cuando se superponen queda arriba la que tiene lado libre. Clic o arrastre sobre el riel mueven la manija más cercana. `form.reset()` repinta el relleno."
+  "nucleo": "Usa un `<input type=\"range\">` nativo para el arrastre y el teclado, y el Core suma el relleno de la pista, los límites de las manijas de `range` y los eventos. Sin JavaScript el relleno depende del navegador. Si se mueve antes de que corra el Core, el relleno y el texto del valor quedan en el valor inicial; el de solo lectura se puede cambiar. El Slider de rango deja el riel entero en gris, sin tramo, hasta que el Core corre. Al mover, el Core actualiza el relleno, `aria-valuenow`, los límites ARIA de cada manija y el texto del valor. Las manijas de `range` no se cruzan, y cuando se superponen queda arriba la que tiene lado libre. Clic o arrastre sobre el riel mueven la manija más cercana. `form.reset()` repinta el relleno."
 }

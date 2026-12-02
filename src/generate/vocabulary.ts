@@ -2,6 +2,7 @@
 import type { ThemeDef, FontFaceDef, ThemeEntry } from '../config/taisho.types';
 import type { Scales } from '../config/scales';
 import type { DarkMode } from '../lib/theme/modo-oscuro';
+import type { ContrastMode } from '../lib/theme/modo-contraste';
 import { DEFAULT_STATES } from '../lib/theme/default-states';
 import { lanzarSiHay, resolveExtend } from './resolve-extend';
 import { cssDeExtensiones, manifiestoDe } from './registro';
@@ -61,6 +62,11 @@ export interface TaishoConfig {
      */
     darkMode?: DarkMode;
     /**
+     * Cómo se activa el modo de más contraste. `'media'` (predeterminado): sigue `prefers-contrast: more` del sistema
+     * operativo. `'off'`: no se emite (el CSS queda idéntico al de antes de la 0.18).
+     */
+    contrastMode?: ContrastMode;
+    /**
      * Agrega valores a las escalas del DS, para TODOS los temas (también los `locked`).
      * Sólo AGREGA: pisar un nombre existente es un Error; para cambiar un valor ya
      * existente se usa `themes.<tema>.<escala>.<nombre>`. En la config se declaran
@@ -70,6 +76,8 @@ export interface TaishoConfig {
      */
     extend?: {
         screens?: Record<string, string>;
+        /** Suma cortes a las variantes de contenedor (`@4xs:`, `@2xl:`…). Sólo agrega: los de fábrica (`3xs` a `xl`) son fijos y ningún tema los cambia. */
+        containers?: Record<string, string>;
         radius?: Record<string, string>;
         spacing?: { gaps?: Record<string, string>; spaces?: Record<string, string> };
         sizing?: number[];
@@ -79,6 +87,7 @@ export interface TaishoConfig {
         fontWeights?: Record<string, string>;
         borderWidths?: Record<string, string>;
         blurs?: Record<string, string>;
+        gridCols?: Record<string, string>;
         opacities?: Record<string, string>;
         shadows?: Record<string, string>;
         motion?: { durations?: Record<string, string>; easings?: Record<string, string> };

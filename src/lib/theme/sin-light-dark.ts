@@ -1,5 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { MEDIA_OSCURO, RAIZ_POR_SISTEMA, type DarkMode } from './modo-oscuro';
+import { MEDIA_MAS } from './modo-contraste';
 
 export const SIN_LIGHT_DARK = '@supports not (color: light-dark(#000, #fff))';
 
@@ -51,11 +52,23 @@ function reglas(decls: readonly Decl[], darkMode: DarkMode, margen: string): str
     );
 }
 
-export function bloqueSinLightDark(base: string, darkMode: DarkMode = 'class', adicional = ''): string {
+export function bloqueSinLightDark(base: string, darkMode: DarkMode = 'class', adicional = '', mas = ''): string {
     const decls = conDosModos(declaraciones(base));
     if (decls.length === 0) return '';
     const alias = decls.filter(([, v]) => !v.includes(FUNCION));
     const donde = `.scheme-light, .dark, .scheme-dark${darkMode === 'media' ? `, ${RAIZ_POR_SISTEMA}` : ''}`;
     const deAlias = alias.length ? `  ${donde} {\n${alias.map(([n, v]) => `    ${n}: ${v};\n`).join('')}  }\n` : '';
-    return `\n${SIN_LIGHT_DARK} {\n${reglas(decls.filter(([, v]) => v.includes(FUNCION)), darkMode, '  ')}${deAlias}${adicional}}\n`;
+    return `\n${SIN_LIGHT_DARK} {\n${reglas(decls.filter(([, v]) => v.includes(FUNCION)), darkMode, '  ')}${deAlias}${adicional}${conMasContraste(mas, darkMode)}}\n`;
+}
+
+/** Más contraste dentro del respaldo: va al final, para ganarle a la redeclaración de los alias del modo normal (misma especificidad). */
+function conMasContraste(mas: string, darkMode: DarkMode): string {
+    const decls = conDosModos(declaraciones(mas));
+    if (decls.length === 0) return '';
+    const alias = decls.filter(([, v]) => !v.includes(FUNCION));
+    const donde = `.scheme-light, .dark, .scheme-dark${darkMode === 'media' ? `, ${RAIZ_POR_SISTEMA}` : ''}`;
+    const deAlias = alias.length ? `    ${donde} {\n${alias.map(([n, v]) => `      ${n}: ${v};\n`).join('')}    }\n` : '';
+    const conLuz = decls.filter(([, v]) => v.includes(FUNCION));
+    const luz = conLuz.length ? reglas(conLuz, darkMode, '    ') : '';
+    return `  @media ${MEDIA_MAS} {\n${luz}${deAlias}  }\n`;
 }

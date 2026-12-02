@@ -2,5 +2,9 @@
   {
     "titulo": "Card with a glow that follows the pointer",
     "html": "<div class=\"ts card variant-default padding-lg has-glow\" data-ts-spotlight=\"\">\n  <span data-card-spotlight=\"\" aria-hidden=\"true\"></span>\n  <h3 class=\"ts type-heading-20\">Pro plan · 12 seats</h3>\n  <p class=\"ts type-copy-14 color-subtle\">Includes the Production and Staging environments.</p>\n</div>"
+  },
+  {
+    "titulo": "Image with a numeric ratio",
+    "html": "<div class=\"ts card variant-default padding-xs\">\n  <div class=\"ts card-media\" data-ts-ratio=\"0.7653061224489796\">\n    <img\n      src=\"https://picsum.photos/seed/taisho/300/392\"\n      alt=\"Dashboard screenshot\"\n      data-card-image=\"\"\n    />\n  </div>\n  <div class=\"ts p-half\"><h3 class=\"ts type-heading-20\">Dashboard</h3></div>\n</div>"
   }
 ]

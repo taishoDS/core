@@ -99,8 +99,14 @@ describe('migrarTailwind: llaves (H4)', () => {
         expect(r.texto).toBe('<div class="ts group peer/menu group-hover:flex">');
         expect(r.convertidas).toHaveLength(3);
     });
-    it('@container pasa a cq', () => {
-        expect(texto('<div class="@container @md:flex">')).toBe('<div class="ts cq @md:flex">');
+    it('@container pasa a cq, y el corte de contenedor se traduce por valor (@3xl 768 px → @md)', () => {
+        expect(texto('<div class="@container @3xl:flex">')).toBe('<div class="ts cq @md:flex">');
+        expect(texto('<div class="@container @lg:flex">')).toBe('<div class="ts cq @xs:flex">');
+    });
+    it('un corte de contenedor sin equivalente (@md es 448 px en Tailwind) no se convierte y queda anotado', () => {
+        const r = migrar('<div class="@container @md:flex">');
+        expect(r.texto).toContain('@md:flex');
+        expect(r.sinConvertir.map((n) => n.motivo)).toEqual([expect.stringContaining('extend.containers')]);
     });
 });
 

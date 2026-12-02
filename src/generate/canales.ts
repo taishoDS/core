@@ -11,6 +11,12 @@ import { esEstadoPersistente, tieneMarcaDeEstado, tipoDeEstado } from './estados
  */
 export const CANALES = ['--ts-bg-h', '--ts-bg-a', '--ts-on-bg', '--ts-on-bg-h', '--ts-on-bg-a', '--ts-fg', '--ts-sh'] as const;
 
+/**
+ * Variables que fija una utilidad suelta (`border-dashed`, `from-*`, `via-*`, `bg-linear-to-*`) y que no deben heredar a los hijos:
+ * se registran sólo si alguna regla emitida las declara, así quien no usa gradientes ni estilo de borde no paga el `@property`.
+ */
+const VARIABLES_DE_UTILIDAD = ['--ts-bs', '--ts-gradient-from', '--ts-gradient-via', '--ts-gradient-to'] as const;
+
 const PASOS = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
 
 const GRIS_OSCURO = 'var(--color-gray-1000)';
@@ -82,7 +88,10 @@ export function textoDeFondoEnEstado(nombre: string, cuerpo: string, existe: (ut
 
 /** El `@property` de cada canal que alguna regla emitida declara, más el respaldo de Firefox 125–127 (como el de `--ts-bw`). */
 export function propiedadesDeCanales(css: string): string {
-    const usados = CANALES.filter((c) => css.includes(`\n  ${c}:`));
+    const usados = [
+        ...CANALES.filter((c) => css.includes(`\n  ${c}:`)),
+        ...VARIABLES_DE_UTILIDAD.filter((v) => new RegExp(`(?<![\\w-])${v}:`).test(css)),
+    ];
     if (!usados.length) return '';
     return (
         usados.map((c) => `@property ${c} { syntax: '*'; inherits: false; }\n`).join('') +

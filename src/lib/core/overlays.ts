@@ -1,8 +1,8 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { computeFloatingPosition, floatingGap, type FloatingPlacement } from './floating';
+import { floatingGap, type FloatingPlacement } from './floating';
 import { m } from './registro';
 import { P } from './dom';
-import { setVars } from './vars';
+import { anclar, anclarAlMostrar, posicionar, soltar } from './anclado';
 import { apagarCampos, encenderCampos, esPanelPopover } from './popover-campos';
 
 const RETARDO_MS = 150;
@@ -38,13 +38,21 @@ export function preparar(raiz: HTMLElement): void {
     if (!ids(destino).includes(id)) destino.setAttribute('aria-describedby', [...ids(destino), id].join(' '));
 }
 
+/** Quita el tooltip de una raíz que deja de tenerlo (la quita el llamador): lo oculta y suelta el `aria-describedby`. */
+export function desactivar(raiz: HTMLElement): void {
+    const id = panel(raiz)?.id;
+    ocultar(raiz);
+    if (!id) return;
+    const destino = disparador(raiz);
+    const resto = (destino.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== id);
+    if (resto.length) destino.setAttribute('aria-describedby', resto.join(' '));
+    else destino.removeAttribute('aria-describedby');
+}
+
 function colocar(disparador: HTMLElement, flotante: HTMLElement): void {
     const preferido = (flotante.getAttribute(`${P}placement`) ?? 'top') as FloatingPlacement;
     const gap = floatingGap(disparador);
-    const { x, y, placement } = computeFloatingPosition(disparador, flotante, preferido, gap, gap);
-    flotante.classList.add('is-placed');
-    setVars(flotante, { '--ts-overlay-x': `${x}px`, '--ts-overlay-y': `${y}px` });
-    flotante.className = flotante.className.replace(/placement-\S+/g, '') + ` placement-${placement}`;
+    posicionar(flotante, disparador, { preferido, margen: gap, alto: false });
 }
 
 function mostrar(raiz: HTMLElement, inmediato: boolean): void {
@@ -112,19 +120,31 @@ export function apagarPopoversCerrados(raiz: Document | HTMLElement): void {
     }
 }
 
+const disparadorDe = (panel: HTMLElement) =>
+    document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(panel.id)}"]`);
+const anclaDe = (panel: HTMLElement) => panel.closest<HTMLElement>('.popover-root') ?? disparadorDe(panel);
+
 export function alAntesDeAlternarPopover(e: Event): void {
     const panel = e.target as HTMLElement | null;
     if (!esPanelPopover(panel)) return;
-    if ((e as Event & { newState?: string }).newState === 'open') encenderCampos(panel);
-    else apagarCampos(panel);
+    if ((e as Event & { newState?: string }).newState === 'open') {
+        encenderCampos(panel);
+        const ancla = anclaDe(panel);
+        if (ancla) anclarAlMostrar(panel, ancla);
+    } else apagarCampos(panel);
 }
 
 export function alAlternarPopover(e: Event): void {
     const nuevo = (e as Event & { newState?: string }).newState;
     const panel = e.target as HTMLElement | null;
     if (!panel?.id || !panel.hasAttribute('popover')) return;
-    const disparador = document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(panel.id)}"]`);
+    const disparador = disparadorDe(panel);
     m.datePicker?.alAlternarPopover(panel, disparador, nuevo === 'open');
+    if (esPanelPopover(panel)) {
+        const raiz = anclaDe(panel);
+        if (nuevo === 'open' && raiz) anclar(panel, raiz);
+        else soltar(panel);
+    }
     if (!disparador) return;
     if (esPanelPopover(panel) && disparador.hasAttribute('aria-expanded')) {
         disparador.setAttribute('aria-expanded', String(nuevo === 'open'));
@@ -149,5 +169,6 @@ export const ficha = {
     alApuntar,
     alPresionarTecla,
     apagarPopoversCerrados,
+    desactivar,
     preparar,
 };

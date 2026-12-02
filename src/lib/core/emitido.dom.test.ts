@@ -605,9 +605,15 @@ describe('Sidebar emitido', () => {
 
 		expect(q('[data-ts-sidebar]').classList.contains('is-collapsed')).toBe(true);
 		expect(q('[data-ts-sidebar-collapsible]').inert).toBe(false);
-		expect(q('[data-ts-sidebar-item]').getAttribute('title')).toBe('Inicio');
-		q('[data-ts-sidebar-toggle]').click();
+		// El nombre de cada ítem sale en un tooltip que sólo existe mientras la barra es un rail de íconos.
+		const envoltorios = () => qq('[data-ts-sidebar-item]').map((i) => i.parentElement!).filter((e) => e.querySelector(':scope > [data-ts-tooltip]'));
+		expect(envoltorios().length).toBeGreaterThan(0);
+		expect(envoltorios().every((t) => t.hasAttribute('data-ts-tooltip-root'))).toBe(true);
 		expect(q('[data-ts-sidebar-item]').hasAttribute('title')).toBe(false);
+		expect(q('[data-ts-sidebar-item]').getAttribute('aria-describedby')).toBe(envoltorios()[0].querySelector('[data-ts-tooltip]')!.id);
+		q('[data-ts-sidebar-toggle]').click();
+		expect(envoltorios().some((t) => t.hasAttribute('data-ts-tooltip-root'))).toBe(false);
+		expect(q('[data-ts-sidebar-item]').hasAttribute('aria-describedby')).toBe(false);
 		q('[data-ts-sidebar-toggle]').click();
 
 		const grupo = qq('[data-ts-sidebar-group-toggle]')[1];
@@ -615,6 +621,22 @@ describe('Sidebar emitido', () => {
 		expect(items.hidden).toBe(true);
 		grupo.click();
 		expect(items.hidden).toBe(false);
+	});
+});
+
+describe('Sidebar emitido: flyout de grupo en el rail', () => {
+	it('un grupo con ícono y título trae su flyout, y el botón abre sus ítems como un menú', () => {
+		montar('sidebar');
+		q('[data-ts-sidebar-toggle]').click();
+		const flyout = q('[data-ts-sidebar-flyout]');
+		const boton = flyout.querySelector<HTMLElement>('[data-ts-menu-trigger]')!;
+		const panel = flyout.querySelector<HTMLElement>('[data-ts-menu-panel]')!;
+		expect(panel.hidden).toBe(true);
+		boton.click();
+		expect(panel.hidden).toBe(false);
+		expect(boton.getAttribute('aria-expanded')).toBe('true');
+		expect(panel.querySelectorAll('[role="menuitem"]').length).toBe(2);
+		expect(document.activeElement).toBe(panel.querySelector('[role="menuitem"]'));
 	});
 });
 
@@ -2176,6 +2198,17 @@ describe('Valores de reposo emitidos (SU6: el DS no escribe style en el markup)'
 		expect(f.style.getPropertyValue('--ts-progress-value')).toBe('75%');
 	});
 
+	it('Progress: un valor que no es número no escribe la variable (la hoja lee el atributo y cae a 0 %)', async () => {
+		montar('progress');
+		const f = qq('[data-progress-fill]')[0];
+		f.setAttribute('data-ts-value', 'abc');
+		await new Promise((r) => setTimeout(r, 0));
+		expect(f.style.getPropertyValue('--ts-progress-value')).toBe('');
+		f.setAttribute('data-ts-value', '-5');
+		await new Promise((r) => setTimeout(r, 0));
+		expect(f.style.getPropertyValue('--ts-progress-value')).toBe('-5%');
+	});
+
 	it('AspectRatio: data-ts-ratio llega a --ts-aspect-ratio', () => {
 		montar('aspect-ratio');
 		const el = q('.ts.aspect-ratio');
@@ -2197,6 +2230,15 @@ describe('Valores de reposo emitidos (SU6: el DS no escribe style en el markup)'
 		init(document);
 		const simple = qq<HTMLInputElement>('[data-ts-slider]:not([data-ts-slider-range]) input[type="range"]')[0];
 		expect(simple.style.getPropertyValue('--ts-slider-fill')).toBe(`${simple.value}%`);
+	});
+
+	it('Slider simple: el artefacto no trae aria-value* (sin JS el lector anuncia el valor nativo) y el Core los escribe al iniciar', () => {
+		document.body.innerHTML = cuerpoDe('slider');
+		const simples = qq<HTMLInputElement>('[data-ts-slider]:not([data-ts-slider-range]) input[type="range"]');
+		expect(simples.length).toBeGreaterThan(0);
+		for (const i of simples) for (const a of ['aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext']) expect(i.hasAttribute(a), a).toBe(false);
+		init(document);
+		for (const i of simples) for (const a of ['aria-valuenow', 'aria-valuemin', 'aria-valuemax']) expect(i.hasAttribute(a), a).toBe(true);
 	});
 
 	it('DatePicker: --ts-date-ch se calcula desde data-ts-locale (dd/mm/aaaa = 10)', () => {

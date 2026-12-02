@@ -71,6 +71,19 @@
       ],
       "runtime": []
     },
+    "carousel": {
+      "gancho": "data-ts-carousel",
+      "bloques": [
+        "carousel",
+        "carousel-controls",
+        "carousel-track",
+        "carousel-slide",
+        "carousel-dots",
+        "carousel-dot",
+        "carousel-counter"
+      ],
+      "runtime": []
+    },
     "checkbox": {
       "gancho": null,
       "bloques": [
@@ -469,6 +482,19 @@
       "bloques": [],
       "runtime": []
     },
+    "stepper": {
+      "gancho": "data-ts-stepper",
+      "bloques": [
+        "stepper",
+        "stepper-step",
+        "stepper-indicator",
+        "stepper-label",
+        "stepper-optional",
+        "stepper-description",
+        "stepper-trigger"
+      ],
+      "runtime": []
+    },
     "table": {
       "gancho": "data-ts-table",
       "bloques": [
@@ -532,6 +558,13 @@
       "gancho": "data-ts-toggle",
       "bloques": [
         "toggle"
+      ],
+      "runtime": []
+    },
+    "toggle-group": {
+      "gancho": "data-ts-toggle-group",
+      "bloques": [
+        "toggle-group"
       ],
       "runtime": []
     },

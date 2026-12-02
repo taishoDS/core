@@ -7,7 +7,7 @@ import { buildResetCSS } from './emit-reset';
 import { buildFlatCSS, pares, parseUtilities, tablaPrefijos, tokenizar } from './emit-flat';
 import { aliasDe, renombrar } from './naming-renames';
 import { modificadoresDeComponentes } from './naming-table';
-import { validarCadena } from './variantes';
+import { validarCadena, CONTENEDORES_QUITADOS } from './variantes';
 import { deriveThemeVocabulary, type TaishoConfig, type ThemeVocabulary } from './vocabulary';
 import { clasificarComponentes, vecino } from './resolve-extend';
 import { componerUso, datosComposicion, esModificadorPropio, modificadoresPorPropia, propiasConCadenas } from './propias';
@@ -61,10 +61,11 @@ export function derivarVocabulario(config: TaishoConfig, tema: ThemeVocabulary =
     const { userColors, userStates, userGridMins, userScales, userUtilities, themeChangesDensity } = tema;
 
     const vocabularyColors = buildVocabularyColors(userColors, userStates);
-    const reset = buildResetCSS(config.darkMode, userScales);
-    const atomic = buildAtomicCSS(vocabularyColors, userGridMins, userScales);
-    const utilities = buildUtilitiesCSS(userScales) + extra.utilities;
-    const components = buildComponentsCSS(userColors, userStates, userScales, themeChangesDensity) + extra.components;
+    const contrastMode = config.contrastMode ?? 'media';
+    const reset = buildResetCSS(config.darkMode, userScales, undefined, contrastMode);
+    const atomic = buildAtomicCSS(vocabularyColors, userGridMins, userScales, contrastMode);
+    const utilities = buildUtilitiesCSS(userScales, contrastMode) + extra.utilities;
+    const components = buildComponentsCSS(userColors, userStates, userScales, themeChangesDensity, contrastMode) + extra.components;
     const alias = aliasDe([atomic, utilities, components].flatMap((css) => parseUtilities(css).map((b) => b.name)));
 
     const emitidos = [atomic, utilities, components].flatMap((css) => parseUtilities(css).map((b) => b.name.replaceAll('\\', '')));
@@ -72,7 +73,7 @@ export function derivarVocabulario(config: TaishoConfig, tema: ThemeVocabulary =
     for (const n of emitidos) if (!renombrar(n)) vigentes.add(n);
     for (const nuevo of alias.values()) vigentes.add(nuevo);
 
-    const prefijos = tablaPrefijos(userScales.screens);
+    const prefijos = tablaPrefijos(userScales.screens, userScales.containers);
     const propias = Object.keys(userUtilities).filter((k) => !esModificadorPropio(k));
     const modificadoresPropios = modificadoresPorPropia(userUtilities);
     const esUtilidad = (base: string) => vigentes.has(`ts-${base}`) || (Object.hasOwn(userUtilities, base) && !esModificadorPropio(base));
@@ -108,7 +109,11 @@ export interface AnalisisArchivo {
 function contextoDe(v: Vocabulario) {
     let c = contextos.get(v);
     if (!c) {
-        const sugerir = (prefijo: string) => vecino(prefijo, v.prefijos.keys());
+        const sugerir = (prefijo: string) => {
+            const quitado = CONTENEDORES_QUITADOS[prefijo];
+            if (quitado === undefined) return vecino(prefijo, v.prefijos.keys());
+            return [...v.prefijos].find(([, e]) => e.tipo === 'container' && e.valor === `${quitado}px`)?.[0];
+        };
         const slugsLargosPrimero = Object.keys(v.manifiesto.componentes).sort((a, b) => b.length - a.length);
         const dueno = new Map<string, string>();
         for (const [slug, comp] of Object.entries(v.manifiesto.componentes)) {

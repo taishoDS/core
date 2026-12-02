@@ -13,7 +13,7 @@ import { effectiveNeutrals } from '../lib/theme/neutrals';
 import { luzOscuro } from '../lib/theme/opciones';
 import type { ThemeDef, ThemeEntry } from '../config/taisho.types';
 
-const VARS = ['solid', 'solid-contrast', 'solid-hover', 'solid-hover-contrast', 'solid-active', 'solid-active-contrast'];
+const VARS = ['solid', 'solid-contrast', 'solid-hover', 'solid-hover-contrast', 'solid-active', 'solid-active-contrast', 'solid-border'];
 const entrada = (def: ThemeDef, name = 'principal'): ThemeEntry => ({ name, group: 'root', def });
 const modelo = (def: ThemeDef) => resolveThemeTokens(entrada(def), {}, defaultStates);
 type Arbol = { color: { primary: Record<string, { $value: string }> } };
@@ -37,16 +37,16 @@ describe('solidoPrimario', () => {
 });
 
 describe('tokens del primario', () => {
-    it('un tema SIN primary: exactamente seis alias al sólido de la marca', () => {
+    it('un tema SIN primary: exactamente siete alias al sólido de la marca (el sólido, sus dos estados, el texto de cada uno y el borde)', () => {
         const m = modelo({ colors: { brand: '#4F46E5' } });
         expect(Object.keys(m.colors.primary)).toEqual(VARS.map((v) => v).sort((a, b) => VARS.indexOf(a) - VARS.indexOf(b)));
         for (const v of VARS) expect(m.colors.primary[v]).toEqual({ light: `var(--color-brand-${v})`, dark: `var(--color-brand-${v})` });
     });
 
-    it('un tema CON primary: seis literales y ninguna --color-primary-NNN', () => {
+    it('un tema CON primary: siete literales y ninguna --color-primary-NNN', () => {
         const m = modelo({ colors: { brand: '#4F46E5' }, primary: '#0f766e' });
-        expect(Object.keys(m.colors.primary)).toHaveLength(6);
-        for (const v of VARS) expect(m.colors.primary[v].light).toMatch(v.endsWith('contrast') ? /^var\(--color-gray-/ : /^oklch\(/);
+        expect(Object.keys(m.colors.primary)).toHaveLength(7);
+        for (const v of VARS) expect(m.colors.primary[v].light).toMatch(v.endsWith('contrast') ? /^var\(--color-gray-/ : v === 'solid-border' ? /^var\(--color-primary-solid\)$/ : /^oklch\(/);
         const css = buildTokensCSS(m);
         expect(css).not.toMatch(/--color-primary-\d/);
         expect(css).toMatch(/--color-primary-solid: light-dark\(oklch\(/);
@@ -152,7 +152,7 @@ describe('`primary` es un rol: no genera paleta ni clases', () => {
         expect(css).not.toMatch(/primary-\d/);
         expect(css).not.toMatch(/variant-primary-/);
     });
-    it('los tokens de cada tema sólo traen las seis variables del sólido', () => {
+    it('los tokens de cada tema sólo traen las siete variables del sólido', () => {
         for (const t of [...themeList, entrada(config.themes.rol, 'rol')]) {
             const css = buildTokensCSS(modelo(t.def));
             expect([...new Set([...css.matchAll(/--color-primary-([\w-]+):/g)].map((m) => m[1]))].sort()).toEqual([...VARS].sort());

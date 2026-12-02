@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Se definen los estados de carga y vacío: una tabla en blanco no explica nada.",
-      "Los números se alinean a la derecha y el ancho de columna se mantiene estable al ordenar."
+      "Los números se alinean a la derecha y el ancho de columna se mantiene estable al ordenar.",
+      "Con encabezado fijo (`is-sticky`), se agrega `scroll-pt-sticky` en `<html>` si la tabla scrollea con la página, o `scroll-pt-*` en el contenedor si scrollea por su cuenta."
     ],
     "donts": [
       "No se usa para maquetar: para eso están `grid` y `stack`.",

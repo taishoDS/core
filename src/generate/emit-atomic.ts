@@ -1,5 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { SOMBRA_FOCO, DECLARACIONES_FOCO, DECLARACIONES_FOCO_INSET, tonoDeCampo } from './foco';
+import { SOMBRA_FOCO, DECLARACIONES_FOCO, DECLARACIONES_FOCO_INSET, FOCO_MAS, DECLARACIONES_FOCO_CAMPO, tonoDeCampo } from './foco';
+import { MEDIA_MAS, type ContrastMode } from '../lib/theme/modo-contraste';
 import {
     tr, defaultScales, type Scales,
 } from '../config/scales';
@@ -8,8 +9,10 @@ export function buildAtomicCSS(
     vocabularyColors: Record<string, Record<string, string>>,
     userGridMins: Record<string, string>,
     scales: Scales = defaultScales,
+    contrastMode: ContrastMode = 'off',
 ): string {
     const { radius, gaps, spaces, screens } = scales;
+    const mas = contrastMode !== 'off';
     let atomicCSS = '/* Archivo auto-generado: ATOMIC UTILITIES */\n\n';
     for (const v of ['--ts-bw', '--ts-ring-w', '--ts-ring-c']) atomicCSS += `@property ${v} { syntax: '*'; inherits: false; }\n`;
     atomicCSS += `@supports ((-moz-orient: inline) and (not (color: oklch(from red l c h)))) { *, ::before, ::after { --ts-bw: initial; --ts-ring-w: initial; --ts-ring-c: initial; } }\n`;
@@ -35,6 +38,7 @@ export function buildAtomicCSS(
     for (let i = 1; i <= 12; i++) {
         atomicCSS += `@utility ts-grid-cols-${i} { grid-template-columns: repeat(${i}, minmax(0, 1fr)); }\n`;
     }
+    for (const k of Object.keys(scales.gridCols)) atomicCSS += `@utility ts-grid-cols-${k} { grid-template-columns: var(--ts-grid-cols-${k}); }\n`;
     for (let i = 1; i <= 12; i++) {
         atomicCSS += `@utility ts-grid-rows-${i} { grid-template-rows: repeat(${i}, minmax(0, 1fr)); }\n`;
     }
@@ -165,6 +169,11 @@ export function buildAtomicCSS(
 
     atomicCSS += `@utility ts-divide-y { & > * + * { border-top: var(--ts-border-width-1) solid var(--color-gray-200); } }\n`;
     atomicCSS += `@utility ts-divide-x { & > * + * { border-inline-start: var(--ts-border-width-1) solid var(--color-gray-200); } }\n`;
+    // El estilo de los divisores lo pone el contenedor sobre SUS hijos directos, sólo en el eje que el `divide-x|y` del mismo elemento dibuja
+    // (otro eje con `border-style` dejaría ver un lado sin ancho propio). Dos clases del mismo elemento ganan por especificidad, sin variable:
+    // un `divide-y` anidado, que no lo pidió, queda sólido.
+    for (const estilo of ['dashed', 'dotted'])
+        atomicCSS += `@utility ts-divide-${estilo} { &.ts-divide-y > * + * { border-top-style: ${estilo}; } &.ts-divide-x > * + * { border-inline-start-style: ${estilo}; } }\n`;
 
     const blurSteps = Object.keys(scales.blurs).filter((k) => k !== 'none');
     for (const k of blurSteps) {
@@ -304,17 +313,58 @@ export function buildAtomicCSS(
         }
     }
 
+    // scroll-padding / scroll-margin (2.4.11 Focus Not Obscured): lógicas, sólo los cuatro lados de cada una (los atajos de eje no tienen caso real: no se pagan en el CDN).
+    // `sticky` lee --ts-sticky-offset (alto del elemento pegajoso que el consumidor o el componente publica).
+    const SCROLL: Array<[string, string]> = [
+        ['pt', 'scroll-padding-block-start'], ['pb', 'scroll-padding-block-end'],
+        ['ps', 'scroll-padding-inline-start'], ['pe', 'scroll-padding-inline-end'],
+        ['mt', 'scroll-margin-block-start'], ['mb', 'scroll-margin-block-end'],
+        ['ms', 'scroll-margin-inline-start'], ['me', 'scroll-margin-inline-end'],
+    ];
+    for (const [ab, prop] of SCROLL) {
+        for (const k of Object.keys(spaces)) atomicCSS += `@utility ts-scroll-${ab}-${k} { ${prop}: var(--ts-space-${k}); }\n`;
+        for (const k of Object.keys(scales.sizing)) atomicCSS += `@utility ts-scroll-${ab}-${k} { ${prop}: var(--ts-sizing-${k}); }\n`;
+    }
+    atomicCSS += `@utility ts-scroll-pt-sticky { scroll-padding-block-start: var(--ts-sticky-offset, 0px); }\n`;
+    atomicCSS += `@utility ts-scroll-mt-sticky { scroll-margin-block-start: var(--ts-sticky-offset, 0px); }\n`;
+
+    // Estilo del trazo: una variable (como `--ts-bw`) y no `border-style`, para que `border-dashed` gane en cualquier orden y sólo
+    // al lado que el borde dibuja (`border-style` en los cuatro lados mostraría los otros tres con el ancho por defecto del navegador).
+    const BS = 'var(--ts-bs, solid)';
+    for (const estilo of ['solid', 'dashed', 'dotted']) atomicCSS += `@utility ts-border-${estilo} { --ts-bs: ${estilo}; }\n`;
+
+    // Gradientes lineales: la dirección va en `bg-linear-to-*` y las paradas en `from-*`, `via-*` y `to-*`, combinables en cualquier orden.
+    // Se mezcla en oklab (sin el gris sucio del sRGB entre dos colores saturados). Sin `via`, la parada del medio es la mezcla exacta
+    // de `from` y `to` en oklab, que dibuja el mismo degradado de dos paradas: así `via` es una sola variable y no hay lista de paradas.
+    // La primera declaración es el respaldo sin `in oklab` ni `color-mix()` (navegadores anteriores a 2023): dos paradas, sin `via`.
+    const DE = 'var(--ts-gradient-from, transparent)';
+    const A = 'var(--ts-gradient-to, transparent)';
+    const MEDIO = `var(--ts-gradient-via, color-mix(in oklab, ${DE}, ${A}))`;
+    const gradiente = (dir: string) => `background-image: linear-gradient(${dir}, ${DE}, ${A}); background-image: linear-gradient(${dir} in oklab, ${DE}, ${MEDIO}, ${A});`;
+    const SIN_GRADIENTE = '@media (forced-colors: active) { background-image: none; }';
+    for (const [dir, destino] of [['t', 'top'], ['b', 'bottom']])
+        atomicCSS += `@utility ts-bg-linear-to-${dir} { ${gradiente(`to ${destino}`)} ${SIN_GRADIENTE} }\n`;
+    for (const [dir, ltr, rtl] of [['s', 'left', 'right'], ['e', 'right', 'left']])
+        atomicCSS += `@utility ts-bg-linear-to-${dir} { --ts-gradient-dir: to ${ltr}; ${gradiente('var(--ts-gradient-dir)')} &:where(:dir(rtl)) { --ts-gradient-dir: to ${rtl}; } ${SIN_GRADIENTE} }\n`;
+    const parada = (nombre: string, valor: string) => {
+        atomicCSS += `@utility ts-from-${nombre} { --ts-gradient-from: ${valor}; }\n`;
+        atomicCSS += `@utility ts-via-${nombre} { --ts-gradient-via: ${valor}; }\n`;
+        atomicCSS += `@utility ts-to-${nombre} { --ts-gradient-to: ${valor}; }\n`;
+    };
+    for (const [nombre, valor] of [['transparent', 'transparent'], ['white', 'var(--color-white)'], ['black', 'var(--color-black)']]) parada(nombre, valor);
+
     for (const [pName, p] of Object.entries(vocabularyColors)) {
         for (const shade of Object.keys(p as Record<string, string>)) {
             if (shade.includes('-')) continue;
+            parada(`${pName}-${shade}`, `var(--color-${pName}-${shade})`);
             atomicCSS += `@utility ts-bg-${pName}-${shade} { background-color: var(--color-${pName}-${shade}); }\n`;
             atomicCSS += `@utility ts-color-${pName}-${shade} { color: var(--color-${pName}-${shade}); }\n`;
             if (`${shade}-contrast` in p) atomicCSS += `@utility ts-color-${pName}-${shade}-contrast { color: var(--color-${pName}-${shade}-contrast); }\n`;
-            atomicCSS += `@utility ts-border-${pName}-${shade} { border: var(--ts-bw, var(--ts-border-width-1)) solid var(--color-${pName}-${shade}); }\n`;
-            atomicCSS += `@utility ts-border-b-${pName}-${shade} { border-bottom: var(--ts-bw, var(--ts-border-width-1)) solid var(--color-${pName}-${shade}); }\n`;
-            atomicCSS += `@utility ts-border-t-${pName}-${shade} { border-top: var(--ts-bw, var(--ts-border-width-1)) solid var(--color-${pName}-${shade}); }\n`;
-            atomicCSS += `@utility ts-border-s-${pName}-${shade} { border-inline-start: var(--ts-bw, var(--ts-border-width-1)) solid var(--color-${pName}-${shade}); }\n`;
-            atomicCSS += `@utility ts-border-e-${pName}-${shade} { border-inline-end: var(--ts-bw, var(--ts-border-width-1)) solid var(--color-${pName}-${shade}); }\n`;
+            atomicCSS += `@utility ts-border-${pName}-${shade} { border: var(--ts-bw, var(--ts-border-width-1)) ${BS} var(--color-${pName}-${shade}); }\n`;
+            atomicCSS += `@utility ts-border-b-${pName}-${shade} { border-bottom: var(--ts-bw, var(--ts-border-width-1)) ${BS} var(--color-${pName}-${shade}); }\n`;
+            atomicCSS += `@utility ts-border-t-${pName}-${shade} { border-top: var(--ts-bw, var(--ts-border-width-1)) ${BS} var(--color-${pName}-${shade}); }\n`;
+            atomicCSS += `@utility ts-border-s-${pName}-${shade} { border-inline-start: var(--ts-bw, var(--ts-border-width-1)) ${BS} var(--color-${pName}-${shade}); }\n`;
+            atomicCSS += `@utility ts-border-e-${pName}-${shade} { border-inline-end: var(--ts-bw, var(--ts-border-width-1)) ${BS} var(--color-${pName}-${shade}); }\n`;
             atomicCSS += `@utility ts-outline-${pName}-${shade} { outline: var(--ts-border-width-2) solid var(--color-${pName}-${shade}); }\n`;
             atomicCSS += `@utility ts-outline-focus-${pName}-${shade} { outline: var(--ts-border-width-2) solid var(--color-${pName}-${shade}); }\n`;
             atomicCSS += `@utility ts-ring-${pName}-${shade} { --ts-ring-c: var(--color-${pName}-${shade}); box-shadow: 0 0 0 var(--ts-ring-w, var(--ts-border-width-1)) var(--ts-ring-c); }\n`;
@@ -328,7 +378,7 @@ export function buildAtomicCSS(
             atomicCSS += `@utility ts-color-${pName}-${v}-contrast { color: var(--color-${pName}-${v}-contrast); }\n`;
         }
         atomicCSS += `@utility ts-outline-${pName}-solid { outline: var(--ts-border-width-2) solid var(--color-${pName}-solid); }\n`;
-        atomicCSS += `@utility ts-focus-ring-${pName} { --_focus: var(--color-${pName}-500); }\n`;
+        atomicCSS += `@utility ts-focus-ring-${pName} { --_focus: var(--color-${pName}-solid-border);${mas ? ` @media ${MEDIA_MAS} { --_focus: var(--color-${pName}-700); }` : ''} }\n`;
     }
     for (const v of ['solid', 'solid-hover', 'solid-active']) {
         atomicCSS += `@utility ts-bg-primary-${v} { background-color: var(--color-primary-${v}); }\n`;
@@ -338,7 +388,7 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-focus-ring-primary { --_focus: var(--color-primary-solid); }\n`;
     for (const k of Object.keys(scales.borderWidths)) {
         const w = `var(--ts-border-width-${k})`;
-        atomicCSS += `@utility ts-border-${k} { --ts-bw: ${w}; border-style: solid; border-width: ${w}; }\n`;
+        atomicCSS += `@utility ts-border-${k} { --ts-bw: ${w}; border-style: ${BS}; border-width: ${w}; }\n`;
         for (const [l, prop] of [['t', 'top'], ['b', 'bottom'], ['s', 'inline-start'], ['e', 'inline-end']])
             atomicCSS += `@utility ts-border-${l}-${k} { border-${prop}-width: ${w}; }\n`;
         atomicCSS += `@utility ts-ring-${k} { --ts-ring-w: ${w}; box-shadow: 0 0 0 var(--ts-ring-w) var(--ts-ring-c, currentColor); }\n`;
@@ -412,10 +462,10 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-leading-tight { line-height: 1.25; }\n`;
 
     atomicCSS += `@utility ts-transition-colors    { transition: ${tr('background-color')}, ${tr('color')}; }\n`;
-    atomicCSS += `@utility ts-transition-all       { transition: ${tr('background-color')}, ${tr('color')}, ${tr('box-shadow')}, ${tr('transform', 'instant')}; }\n`;
+    atomicCSS += `@utility ts-transition-all       { transition: ${tr('background-color')}, ${tr('color')}, ${tr('box-shadow')}, ${tr('transform', 'instant')}, ${tr('rotate', 'instant')}; }\n`;
     atomicCSS += `@utility ts-transition-opacity   { transition: ${tr('opacity')}; }\n`;
     atomicCSS += `@utility ts-transition-shadow    { transition: ${tr('box-shadow')}; }\n`;
-    atomicCSS += `@utility ts-transition-transform { transition: ${tr('transform', 'instant')}; }\n`;
+    atomicCSS += `@utility ts-transition-transform { transition: ${tr('transform', 'instant')}, ${tr('rotate', 'instant')}; }\n`;
     atomicCSS += `@utility ts-transition-width     { transition: ${tr('inline-size', 'slow')}; }\n`;
     atomicCSS += `@utility ts-transition-none      { transition: none; }\n`;
     atomicCSS += `@utility ts-transition-input     { transition: ${tr('box-shadow')}, ${tr('outline')}, ${tr('outline-offset')}; }\n`;
@@ -457,13 +507,13 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-aspect-video  { aspect-ratio: 16 / 9; }\n`;
     atomicCSS += `@utility ts-aspect-auto   { aspect-ratio: auto; }\n`;
 
-    atomicCSS += `@utility ts-border-transparent { border: var(--ts-bw, var(--ts-border-width-1)) solid transparent; }\n`;
-    atomicCSS += `@utility ts-border-separator { border-bottom: var(--ts-border-width-1) solid var(--color-gray-200); }\n`;
-    atomicCSS += `@utility ts-border-b-2-transparent { border-bottom: var(--ts-border-width-2) solid transparent; }\n`;
-    atomicCSS += `@utility ts-border-b-2-gray-1000 { border-bottom: var(--ts-border-width-2) solid var(--color-gray-1000); }\n`;
+    atomicCSS += `@utility ts-border-transparent { border: var(--ts-bw, var(--ts-border-width-1)) ${BS} transparent; }\n`;
+    atomicCSS += `@utility ts-border-separator { border-bottom: var(--ts-border-width-1) ${BS} var(--color-gray-200); }\n`;
+    atomicCSS += `@utility ts-border-b-2-transparent { border-bottom: var(--ts-border-width-2) ${BS} transparent; }\n`;
+    atomicCSS += `@utility ts-border-b-2-gray-1000 { border-bottom: var(--ts-border-width-2) ${BS} var(--color-gray-1000); }\n`;
     atomicCSS += `@utility ts-border-b-0 { border-bottom: 0; }\n`;
-    atomicCSS += `@utility ts-border-r-2-transparent { border-inline-end: var(--ts-border-width-2) solid transparent; }\n`;
-    atomicCSS += `@utility ts-border-r-2-gray-1000 { border-inline-end: var(--ts-border-width-2) solid var(--color-gray-1000); }\n`;
+    atomicCSS += `@utility ts-border-r-2-transparent { border-inline-end: var(--ts-border-width-2) ${BS} transparent; }\n`;
+    atomicCSS += `@utility ts-border-r-2-gray-1000 { border-inline-end: var(--ts-border-width-2) ${BS} var(--color-gray-1000); }\n`;
     atomicCSS += `@utility ts-shadow-none { box-shadow: none; }\n`;
     atomicCSS += `@utility ts-px-0-important { padding-inline: 0 !important; }\n`;
 
@@ -491,14 +541,14 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-outline-offset-0 { outline-offset: 0px; }\n`;
     atomicCSS += `@utility ts-outline-offset-1 { outline-offset: var(--ts-sizing-1); }\n`;
     atomicCSS += `@utility ts-outline-offset-2 { outline-offset: var(--ts-sizing-2); }\n`;
-    atomicCSS += `@utility ts-focus-ring { ${DECLARACIONES_FOCO} }\n`;
+    atomicCSS += `@utility ts-focus-ring { ${DECLARACIONES_FOCO}${mas ? ` ${FOCO_MAS}` : ''} }\n`;
     atomicCSS += `@utility ts-focus-ring-inset { ${DECLARACIONES_FOCO_INSET} }\n`;
     const cajaDeCampo = (hover: string, foco: string) =>
-        `--_f-ring: var(--color-grayAlpha-200); --_f-ring-hover: var(--color-grayAlpha-300); outline: none; box-shadow: 0 0 0 var(--ts-border-width-1) var(--_f-ring); &[class]:is([aria-invalid="true"], :has([aria-invalid="true"])) { ${tonoDeCampo('danger')} } &:hover${hover} { --_f-ring: var(--_f-ring-hover); } ${foco} { @apply ts-focus-ring; } @media (forced-colors: active) { outline: var(--ts-border-width-1) solid CanvasText; }`;
+        `--_f-ring: var(--ts-color-field-box-border, var(--color-gray-600)); --_f-ring-hover: var(--ts-color-field-box-border-hover, var(--color-gray-700)); outline: none; box-shadow: 0 0 0 var(--ts-border-width-1) var(--_f-ring); &[class]:is([aria-invalid="true"], :has([aria-invalid="true"])) { ${tonoDeCampo('danger', contrastMode)} } &:hover${hover} { --_f-ring: var(--_f-ring-hover); } ${foco} { ${DECLARACIONES_FOCO_CAMPO(mas)} } @media (forced-colors: active) { outline: var(--ts-border-width-1) solid CanvasText; }`;
     atomicCSS += `@utility ts-field-box { ${cajaDeCampo(':not(:focus-within):not(.is-open):not(.is-disabled):not(.is-readonly)', '&:focus-within, &.is-open')} }\n`;
     atomicCSS += `@utility ts-field-box-trigger { ${cajaDeCampo(':not(:disabled):not(.is-open)', '&.is-open, &:focus-visible')} }\n`;
     atomicCSS += `@utility ts-option-row { @apply ts-w-full ts-px-half ts-py-quarter ts-border-none ts-bg-transparent ts-cursor-pointer ts-radius-md; }\n`;
-    atomicCSS += `@utility ts-focus-ring-thumb { box-shadow: ${SOMBRA_FOCO}; }\n`;
+    atomicCSS += `@utility ts-focus-ring-thumb { box-shadow: ${SOMBRA_FOCO};${mas ? ` ${FOCO_MAS}` : ''} }\n`;
     atomicCSS += `@utility ts-disabled { @apply ts-opacity-50 ts-cursor-not-allowed; }\n`;
     atomicCSS += `@utility ts-disabled-flat { @apply ts-cursor-not-allowed; }\n`;
     atomicCSS += `@utility ts-popover-reset { border: 0; margin: 0; }\n`;
@@ -522,7 +572,9 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-scale-var { transform: scale(var(--ts-scale, 1)); }\n`;
     atomicCSS += `@utility ts-origin-top-left { transform-origin: top left; }\n`;
     atomicCSS += `@utility ts-translate-y-1 { transform: translateY(1px); }\n`;
-    atomicCSS += `@utility ts-rotate-180 { transform: rotate(180deg); }\n`;
+    for (const [k, grados] of [['0', '0'], ['45', '45'], ['90', '90'], ['180', '180'], ['neg-45', '-45'], ['neg-90', '-90']])
+        atomicCSS += `@utility ts-rotate-${k} { rotate: ${grados}deg; }\n`;
+    atomicCSS += `@utility ts-rotate-var { rotate: var(--ts-rotate, 0deg); }\n`;
     atomicCSS += `@utility ts-animate-spin { animation: ts-spin var(--ts-duration-spin) var(--ts-ease-linear) infinite; }\n`;
     for (const k of Object.keys(scales.sizing)) {
         const val = `var(--ts-sizing-${k})`;

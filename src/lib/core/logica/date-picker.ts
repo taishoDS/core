@@ -427,7 +427,8 @@ export function dayPeriodLabels(locale: string): { am: string; pm: string } {
 }
 
 export function formatDisplayDateTime(d: Date, locale: string, cycle: HourCycle): string {
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', hourCycle: cycle === 12 ? 'h12' : 'h23' }).format(d);
+    // Fecha y hora por separado: el patrón que ICU usa para unirlas cambia con la versión y el motor («14 de jul de 2026» o «14 jul 2026»; «at» en WebKit) y el texto generado en el servidor dejaría de coincidir con el del navegador.
+    return `${formatDisplay(d, locale)}, ${new Intl.DateTimeFormat(locale, { timeStyle: 'short', hourCycle: cycle === 12 ? 'h12' : 'h23' }).format(d)}`;
 }
 
 export function formatInputDateTime(d: Date, locale: string, cycle: HourCycle): string {

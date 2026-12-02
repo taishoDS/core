@@ -15,6 +15,7 @@ export const MODULOS = {
     avatar: { pesado: false, slugs: ['avatar'], ganchos: ['data-ts-avatar'] },
     button: { pesado: false, slugs: ['button'], funciones: { setButtonLoading: 'cargando' } },
     campo: { pesado: false, slugs: ['input', 'textarea', 'field'], ganchos: ['data-ts-input', 'data-ts-textarea', 'data-ts-debounce', 'data-ts-field-spinner'], funciones: { setInputLoading: 'cargando', setTextareaLoading: 'cargando' } },
+    carousel: { pesado: true, slugs: ['carousel'], ganchos: ['data-ts-carousel'], raices: ['data-ts-carousel'] },
     clear: { pesado: false, ganchos: ['data-ts-clear'] },
     clipboard: { pesado: false, ganchos: ['data-ts-copy', 'data-ts-copied'] },
     commandPalette: { pesado: true, slugs: ['command-palette'], ganchos: ['data-ts-command', 'data-ts-empty-for', 'data-ts-keywords', 'data-ts-shortcut'], raices: ['data-ts-command-palette', 'data-ts-command-open'], requiere: ['listbox'] },
@@ -51,10 +52,13 @@ export const MODULOS = {
     sidebar: { pesado: false, slugs: ['sidebar'], ganchos: ['data-ts-sidebar', 'data-ts-breakpoint', 'data-ts-persist-key'] },
     slider: { pesado: true, slugs: ['slider'], ganchos: ['data-ts-slider'], raices: ['data-ts-slider'] },
     spotlight: { pesado: false, ganchos: ['data-ts-spotlight'] },
+    stepper: { pesado: true, slugs: ['stepper'], ganchos: ['data-ts-stepper'], raices: ['data-ts-stepper'] },
+    sticky: { pesado: false, ganchos: ['is-sticky'] },
     table: { pesado: true, slugs: ['table'], ganchos: ['data-ts-table', 'data-ts-cell', 'data-ts-key', 'data-ts-row', 'data-ts-th', 'data-ts-sort'], raices: ['data-ts-table'] },
     tabs: { pesado: false, slugs: ['tabs'], ganchos: ['data-ts-tabs'] },
     toast: { pesado: false, slugs: ['toast'], ganchos: ['data-ts-toast'], funciones: { toast: 'toast', updateToast: 'updateToast', clearToasts: 'clearToasts' } },
     toggle: { pesado: false, slugs: ['nav-bar', 'breadcrumbs'], ganchos: ['data-ts-toggle'] },
+    toggleGroup: { pesado: true, slugs: ['toggle-group'], ganchos: ['data-ts-toggle-group'], raices: ['data-ts-toggle-group'] },
 } as const satisfies Record<string, FichaModulo>;
 
 export type NombreModulo = keyof typeof MODULOS;
@@ -77,8 +81,12 @@ const ficha = (n: NombreModulo): FichaModulo => MODULOS[n];
 
 const coincide = (token: string, g: string): boolean => token === g || token.startsWith(`${g}-`);
 
-export function modulosDeGancho(atributo: string): NombreModulo[] {
-    return nombres.filter((n) => ficha(n).ganchos?.some((g) => coincide(atributo, g)));
+/** Un atributo pertenece al módulo cuyo gancho coincide más largo: con `data-ts-toggle-group` en otro módulo, no carga `toggle`. */
+export function modulosDeGancho(atributo: string, fichas: Readonly<Record<string, FichaModulo>> = MODULOS): NombreModulo[] {
+    const largo = (g: readonly string[] = []) => Math.max(-1, ...g.filter((x) => coincide(atributo, x)).map((x) => x.length));
+    const medidos = Object.entries(fichas).map(([n, f]) => [n as NombreModulo, largo(f.ganchos)] as const).filter(([, l]) => l >= 0);
+    const mejor = Math.max(...medidos.map(([, l]) => l));
+    return medidos.filter(([, l]) => l === mejor).map(([n]) => n);
 }
 
 export function conRequeridos(base: Iterable<NombreModulo>): NombreModulo[] {

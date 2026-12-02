@@ -29,5 +29,5 @@
       "skeleton"
     ]
   },
-  "nucleo": "The fill width is a continuous value. The stylesheet reads it from `--ts-progress-value` (0% by default), and Core writes that variable. Until Core runs, the bar looks empty instead of showing its value. Write `data-ts-value=\"40\"` (a percentage) on each `[data-progress-fill]`, including stacked segments. Core copies it to `--ts-progress-value` on init and whenever the attribute changes. The indeterminate bar doesn’t take the attribute. There’s no interaction—it only sets the value at rest."
+  "nucleo": "The fill width is a continuous value. The stylesheet reads it from `--ts-progress-value`, which Core writes, and, when that variable is missing, from the attribute itself. Write `data-ts-value=\"40\"` (a percentage) on each `[data-progress-fill]`, including stacked segments. With Core, the variable wins over the attribute and the fill follows the attribute when it changes. A value outside 0–100 is clamped to that range, and a value that isn’t a number shows as 0%. The indeterminate bar doesn’t take the attribute. There’s no interaction—it only sets the value at rest."
 }

@@ -14,9 +14,9 @@ Hay dos formas de tenerlo en tu proyecto. Son el mismo Core y se puede pasar de 
 Es la más corta, no instala nada. La versión va fija en la URL:
 
 ```html
-<link rel="stylesheet" href="https://taisho.design/core/0.17.5/taisho.tokens.css" integrity="sha384-VMPrJK8fhP6aNSgEn2CP9vxB+K8egd/t1xBN+/OruDS1k+zXuJFa4o5YuvyJzoQg" crossorigin="anonymous">
-<link rel="stylesheet" href="https://taisho.design/core/0.17.5/taisho.full.css" integrity="sha384-UW/gesFe2O6LtJC/HBVBOKus5w04P+80U4K+MnRKTioBHKLDw9Xm8NqYdn4kWkJJ" crossorigin="anonymous">
-<script type="module" src="https://taisho.design/core/0.17.5/taisho.core.js" integrity="sha384-4utaT8s1WXAiyPZ/iwMgTKRxxPgvYW3QZHXVDQ9U0hm2hCPDOlZ3MzX/KrTGgxkW" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://taisho.design/core/0.18.0/taisho.tokens.css" integrity="sha384-YGAKtb+gLWx152N47m5bWgmYYuSIOTAwT7WFGm2cau1VYphhRMTepbaP/w2sbV+7" crossorigin="anonymous">
+<link rel="stylesheet" href="https://taisho.design/core/0.18.0/taisho.full.css" integrity="sha384-n7idH+fB3L8usZ4k1O6AdvTnewOnwSR8JXdsrVOgAc5C0n+XkBXbu0Ht5155AYjw" crossorigin="anonymous">
+<script type="module" src="https://taisho.design/core/0.18.0/taisho.core.js" integrity="sha384-3lTXGw4R3W+0Gxjr3BiexXfD7EdNwbwi8KVT8tCEBw6Lf8ry0qongJZtrNTf073G" crossorigin="anonymous"></script>
 ```
 
 El orden importa: primero el tema, que define las variables; después el CSS del sistema, que las
@@ -79,6 +79,15 @@ El sitio publica el Core en Markdown para modelos de lenguaje: https://taisho.de
 ```
 
 La configuración de cada cliente y las respuestas de cada herramienta están en https://taisho.design/docs/ai-assistants
+
+## Antes de adoptarlo
+
+- **Quién lo mantiene.** Una sola persona, Pablo Di Filippo, sin empresa ni fundación detrás. Cómo se decide y qué pasa si el mantenedor no está: [GOVERNANCE.md](https://github.com/taishoDS/core/blob/main/GOVERNANCE.md).
+- **Por qué la clase `ts` en cada elemento.** Es la llave: cada regla del sistema sale detrás de `:where(.ts)`, así que nombres cortos como `button` o `flex` no tocan ningún elemento de tu página que no la lleve: https://taisho.design/docs/naming#por-que-una-llave
+- **Qué tan estable es.** Antes de la 1.0.0, un cambio incompatible sube la minor y queda en el registro de cambios con lo que hay que hacer. Qué cuenta como incompatible: https://taisho.design/docs/versioning
+- **Cuánto pesa.** Medido en páginas reales y comparado con otros sistemas: https://taisho.design/docs/installation#cuanto-pesa
+- **Tu color de marca.** Queda exacto en su paso salvo que no llegue a AA con el texto encima o contra el fondo; en ese caso se adapta y `taisho generate` lo avisa con los números. Para dejarlo exacto igual: https://taisho.design/docs/theming#tu-color-queda-exacto
+- **Node.** El comando `taisho` pide Node 26 o más nuevo. El CDN no necesita Node.
 
 ## Documentación
 

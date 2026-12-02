@@ -1,0 +1,244 @@
+<div class="ts flex flex-col gap-base items-start">
+  <div
+    role="group"
+    data-ts-toggle-group=""
+    data-ts-multiple=""
+    class="ts toggle-group size-md"
+    aria-label="Estado del despliegue"
+  >
+    <button
+      type="button"
+      class="ts button size-md variant-secondary"
+      data-ts-toggle-group-item=""
+      data-ts-value="en-cola"
+      aria-pressed="false"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> En cola </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary"
+      data-ts-toggle-group-item=""
+      data-ts-value="construyendo"
+      aria-pressed="false"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Construyendo </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary is-selected"
+      data-ts-toggle-group-item=""
+      data-ts-value="listo"
+      aria-pressed="true"
+      tabindex="0"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Listo </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary is-selected"
+      data-ts-toggle-group-item=""
+      data-ts-value="fallo"
+      aria-pressed="true"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Falló </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary"
+      data-ts-toggle-group-item=""
+      data-ts-value="cancelado"
+      aria-pressed="false"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Cancelado </span>
+    </button>
+  </div>
+  <div role="group" data-ts-toggle-group="" class="ts toggle-group size-md" aria-label="Entorno">
+    <button
+      type="button"
+      class="ts button size-md variant-secondary is-selected"
+      data-ts-toggle-group-item=""
+      data-ts-value="produccion"
+      aria-pressed="true"
+      tabindex="0"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Producción </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary"
+      data-ts-toggle-group-item=""
+      data-ts-value="staging"
+      aria-pressed="false"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Staging </span></button
+    ><button
+      type="button"
+      class="ts button size-md variant-secondary"
+      data-ts-toggle-group-item=""
+      data-ts-value="desarrollo"
+      aria-pressed="false"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content=""> Desarrollo </span>
+    </button>
+  </div>
+  <div
+    role="group"
+    data-ts-toggle-group=""
+    data-ts-multiple=""
+    class="ts toggle-group size-sm"
+    aria-label="Formato del comentario"
+  >
+    <button
+      type="button"
+      class="ts button size-sm variant-secondary shape-square is-icon-only is-selected"
+      data-ts-toggle-group-item=""
+      data-ts-value="bold"
+      aria-pressed="true"
+      aria-label="Negrita"
+      title="Negrita"
+      tabindex="0"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content="">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-14"
+          aria-hidden="true"
+        >
+          <path d="M6 12h9a4 4 0 010 8H7a1 1 0 01-1-1V5a1 1 0 011-1h7a4 4 0 010 8" />
+        </svg>
+      </span></button
+    ><button
+      type="button"
+      class="ts button size-sm variant-secondary shape-square is-icon-only"
+      data-ts-toggle-group-item=""
+      data-ts-value="italic"
+      aria-pressed="false"
+      aria-label="Cursiva"
+      title="Cursiva"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content="">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-14"
+          aria-hidden="true"
+        >
+          <line x1="19" x2="10" y1="4" y2="4" />
+          <line x1="14" x2="5" y1="20" y2="20" />
+          <line x1="15" x2="9" y1="4" y2="20" />
+        </svg>
+      </span></button
+    ><button
+      type="button"
+      class="ts button size-sm variant-secondary shape-square is-icon-only"
+      data-ts-toggle-group-item=""
+      data-ts-value="code"
+      aria-pressed="false"
+      aria-label="Código"
+      title="Código"
+      tabindex="-1"
+    >
+      <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+      <span data-ts-content="">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-14"
+          aria-hidden="true"
+        >
+          <path d="m16 18 6-6-6-6" />
+          <path d="m8 6-6 6 6 6" />
+        </svg>
+      </span>
+    </button>
+  </div>
+  <form class="ts flex flex-col gap-half items-start">
+    <div
+      role="group"
+      data-ts-toggle-group=""
+      data-ts-multiple=""
+      data-ts-name="entornos"
+      class="ts toggle-group size-md"
+      aria-label="Desplegar en"
+    >
+      <button
+        type="button"
+        disabled=""
+        class="ts button size-md variant-secondary"
+        data-ts-toggle-group-item=""
+        data-ts-value="produccion"
+        aria-pressed="false"
+        tabindex="-1"
+      >
+        <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+        <span data-ts-content=""> Producción </span></button
+      ><button
+        type="button"
+        class="ts button size-md variant-secondary is-selected"
+        data-ts-toggle-group-item=""
+        data-ts-value="staging"
+        aria-pressed="true"
+        tabindex="0"
+      >
+        <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+        <span data-ts-content=""> Staging </span></button
+      ><button
+        type="button"
+        class="ts button size-md variant-secondary"
+        data-ts-toggle-group-item=""
+        data-ts-value="desarrollo"
+        aria-pressed="false"
+        tabindex="-1"
+      >
+        <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+        <span data-ts-content=""> Desarrollo </span>
+      </button>
+      <input type="hidden" name="entornos" value="staging" data-ts-toggle-group-value="" />
+    </div>
+    <div class="ts flex gap-half">
+      <button type="submit" class="ts button size-sm variant-primary">
+        <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+        <span data-ts-content=""> Desplegar </span>
+      </button>
+      <button type="reset" class="ts button size-sm variant-secondary">
+        <span data-ts-spinner=""><span class="ts spinner size-sm" aria-hidden="true"></span></span>
+        <span data-ts-content=""> Restablecer </span>
+      </button>
+    </div>
+  </form>
+</div>

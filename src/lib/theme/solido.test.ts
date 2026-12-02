@@ -110,3 +110,32 @@ describe('marca blanca', () => {
         expect(avisos('#000000')).toEqual([]);
     });
 });
+
+describe('borde del sólido (--color-<c>-solid-border)', () => {
+    it('es el mismo sólido si el trío (reposo, hover y activo) llega a 3:1 contra cada contenedor', () => {
+        const r = paletasDeSemillas({ azul: '#3b82f6', negro: '#000000', marino: '#1e3a5f' }, eff, 'srgb');
+        for (const m of MODES) for (const n of ['azul', 'negro', 'marino']) expect(r[m][n]['solid-border'], `${n} ${m}`).toBe(`var(--color-${n}-solid)`);
+    });
+
+    it('el warning de fábrica (relleno amarillo a 2,29:1) lleva el anillo del primer paso que llega: el 500 en claro; en oscuro el sólido ya llega', () => {
+        const r = paletasDeSemillas({ warning: defaultStates.warning }, eff, 'srgb');
+        expect(r.light.warning['solid-border']).toBe('var(--color-warning-500)');
+        expect(r.dark.warning['solid-border']).toBe('var(--color-warning-solid)');
+        // El relleno no cambia (decisión del 2026-11-08): sigue siendo el paso de la semilla.
+        expect(r.light.warning.solid).toBe('var(--color-warning-400)');
+    });
+
+    it('en P3 el anillo sigue al de sRGB (las dos gamas pintan el mismo paso)', () => {
+        const srgb = paletasDeSemillas({ warning: defaultStates.warning }, eff, 'srgb');
+        const p3 = paletasDeSemillas({ warning: defaultStates.warning }, effectiveNeutrals(undefined, 'p3'), 'p3', { segun: srgb.escalas });
+        for (const m of MODES) expect(p3[m].warning['solid-border']).toBe(srgb[m].warning['solid-border']);
+    });
+
+    it('el tema emite el token por familia y el primario lo trae (alias a la marca sin `primary`, literal propio con `primary`)', () => {
+        const css = buildThemeCss({ colors: { brand: '#3b82f6' }, states: { warning: defaultStates.warning }, primary: '#0f766e' });
+        expect(css).toMatch(/--color-warning-solid-border:light-dark\(var\(--color-warning-500\), var\(--color-warning-solid\)\);/);
+        expect(css).toContain('--color-primary-solid-border:var(--color-primary-solid);');
+        const sin = resolveThemeTokens({ name: 't', group: 'root', def: { colors: { brand: '#3b82f6' } } }, {}, defaultStates);
+        expect(sin.colors.primary['solid-border']).toEqual({ light: 'var(--color-brand-solid-border)', dark: 'var(--color-brand-solid-border)' });
+    });
+});

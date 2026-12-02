@@ -1,7 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { init } from './index';
-import { soportado, cierrePorFondoSoportado, alPresionarDisparador, alCerrarDialogo } from './invokers';
+import { soportado, cierrePorFondoSoportado, alPresionarDisparador, alCerrarDialogo, alAbrirDialogo, alTeclear } from './invokers';
 
 const HTML = `
 <button type="button" id="abrir" commandfor="d" command="show-modal">Abrir</button>
@@ -317,5 +317,30 @@ describe('el foco vuelve al disparador aunque el navegador no lo enfoque al hace
         q<HTMLElement>('#b2').blur();
         alCerrarDialogo(d1);
         expect(document.activeElement).toBe(q('#b1'));
+    });
+
+    // Abierto por código mucho después del clic en otro botón, el cierre le devuelve el foco a ese botón.
+    it('abierto por código después de un clic ajeno: el foco vuelve a ese botón, tarde lo que tarde', () => {
+        vi.useFakeTimers();
+        document.body.insertAdjacentHTML('beforeend', '<button id="otro">Otro</button><dialog id="p"></dialog>');
+        const p = q<HTMLDialogElement>('#p');
+        alPresionarDisparador(q('#otro'));
+        vi.advanceTimersByTime(200);
+        p.setAttribute('open', '');
+        alAbrirDialogo(p);
+        vi.useRealTimers();
+        alCerrarDialogo(p);
+        expect(document.activeElement).toBe(q('#otro'));
+    });
+
+    it('tras una tecla no hay clic que recordar', () => {
+        document.body.insertAdjacentHTML('beforeend', '<button id="otro">Otro</button><dialog id="p"></dialog>');
+        const p = q<HTMLDialogElement>('#p');
+        alPresionarDisparador(q('#otro'));
+        alTeclear();
+        p.setAttribute('open', '');
+        alAbrirDialogo(p);
+        alCerrarDialogo(p);
+        expect(document.activeElement).toBe(document.body);
     });
 });

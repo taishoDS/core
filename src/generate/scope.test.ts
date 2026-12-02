@@ -113,10 +113,10 @@ describe('scope: salida', () => {
     });
     it('formas: modificador anidado, screen, screen de extend, container', () => {
         expect(css).toMatch(/:where\(\.ts\)\.button \{[\s\S]*?\n {2}&\.variant-primary(, [^{]*)? \{/);
-        expect(css).toContain('@media (width >= 48rem) {');
+        expect(css).toContain('@media (width >= 768px) {');
         expect(css).toContain(':where(.ts).md\\:hidden {');
         expect(css).toContain(':where(.ts).\\32 xl\\:hidden {');
-        expect(css).toMatch(/@container \(width >= 28rem\) \{\n(?: .*\n)*? {2}:where\(\.ts\)\.\\@md\\:grid-cols-1 \{/);
+        expect(css).toMatch(/@container \(width >= 768px\) \{\n(?: .*\n)*? {2}:where\(\.ts\)\.\\@md\\:grid-cols-1 \{/);
     });
     it('el markup con md:ts-* se ignora; md:ms-half sale (con el selector nuevo)', () => {
         expect(scope.variants).toEqual(['md:hidden', '2xl:hidden', 'md:card-hero', 'md:ms-half', '2xl:card-hero']);

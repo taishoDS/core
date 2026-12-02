@@ -25,5 +25,5 @@
       "container"
     ]
   },
-  "nucleo": "The maximum height or width is a continuous value. `--ts-scroll-area-max-h` and `--ts-scroll-area-max-w` read it, and Core writes those variables. Until Core runs, only the scale values (`ts max-h-160`) and `100%` are capped, because they have their own class. Any other value stays uncapped. Pass the CSS length (`180px`, `30rem`) in `data-ts-max-height` or `data-ts-max-width`. Core copies it to the variable on init and whenever the attribute changes. Scrolling is the browser’s native scrolling."
+  "nucleo": "The maximum height or width is a continuous value. `--ts-scroll-area-max-h` and `--ts-scroll-area-max-w` read it; Core writes those variables and, when they are missing, the stylesheet reads the attribute itself. Pass a CSS length with its unit (`180px`, `30rem`, `37vh`, `50%`) or `none` in `data-ts-max-height` or `data-ts-max-width`; a bare number (`240`) isn’t a valid length and sets no cap. With Core, the variable wins over the attribute and the cap follows the attribute when it changes. Scrolling is the browser’s native scrolling. It is a focusable region (`role=\"region\"`, `tabindex=\"0\"`): give it an `aria-label` or `aria-labelledby` saying what it contains."
 }

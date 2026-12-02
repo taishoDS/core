@@ -32,11 +32,11 @@ describe('safelist: clases y familias', () => {
     it('familia con variante: md:gap-*', () => {
         const css = demanda(config, '', { safelist: ['md:gap-*'] }).css;
         expect(css).toContain(':where(.ts).md\\:gap-');
-        expect(css).toContain('@media (width >= 48rem)');
+        expect(css).toContain('@media (width >= 768px)');
         expect(tiene(css, 'gap-base')).toBe(false);
     });
     it('container query en el safelist', () => {
-        expect(demanda(config, '', { safelist: ['@md:grid-cols-2'] }).css).toContain('@container (width >= 28rem)');
+        expect(demanda(config, '', { safelist: ['@md:grid-cols-2'] }).css).toContain('@container (width >= 768px)');
     });
     it('una utilidad propia entra por nombre y por familia', () => {
         const cfg: TaishoConfig = { ...config, utilities: { 'card-hero': ['p-double'], 'card-flat': ['p-half'] } };
@@ -169,7 +169,7 @@ describe('safelist: tabla de errores', () => {
     });
 });
 
-describe('cobertura rápida: los 56 catálogos del Core', () => {
+describe('cobertura rápida: los 59 catálogos del Core', () => {
     const DIR = path.join(RAIZ, 'src/core-datos/html');
     const catalogos = fs.readdirSync(DIR).filter((n) => n.endsWith('.html')).sort();
     const completo = compile(config, []).css;
@@ -183,7 +183,7 @@ describe('cobertura rápida: los 56 catálogos del Core', () => {
         return [...out];
     };
 
-    it('hay 56 catálogos', () => expect(catalogos).toHaveLength(56));
+    it('hay 59 catálogos', () => expect(catalogos).toHaveLength(59));
     it.each(catalogos)('%s: lo que el modo completo define para sus clases, a demanda también', (nombre) => {
         const html = fs.readFileSync(path.join(DIR, nombre), 'utf8');
         expect(clasesDe(html).length).toBeGreaterThan(0);

@@ -3,6 +3,9 @@ import type { ComponentManifest } from './emit-manifest';
 import { erroresDeLectura, parsearExtension, type GrupoParseado } from './extension-parser';
 import { ConfigError } from './errores-config';
 import type { TaishoExtensions } from './extension';
+import type { TipoToken, ValorToken } from '../lib/theme/theme-def';
+import type { ParDeComponente } from '../lib/theme/pares-fijados';
+import { COMPONENTES_DEL_CORE } from './tokens-core';
 import manifiestoJSON from '../lib/css/manifiesto-componentes.json';
 
 export const manifiestoDelCore = manifiestoJSON as ComponentManifest;
@@ -53,14 +56,30 @@ export function cssDeExtensiones(extensiones: TaishoExtensions = {}): CssDeExten
 export interface TokensDeComponente {
     slug: string;
     prefijo: string;
-    tokens: Record<string, string>;
+    tokens: Record<string, ValorToken>;
+    tipos: Record<string, TipoToken>;
+    pares: readonly ParDeComponente[];
+    /** Del Core: el tema emite sólo lo que cambia (el CSS del componente trae el valor de fábrica como respaldo). */
+    delCore: boolean;
+}
+
+type ConTokens = { roots: string[]; tokens?: Record<string, ValorToken>; tipos?: Record<string, TipoToken>; pares?: ParDeComponente[] };
+
+function deComponente(slug: string, c: ConTokens, delCore: boolean): TokensDeComponente | undefined {
+    if (!c.tokens || !Object.keys(c.tokens).length || c.roots[0] === undefined) return undefined;
+    return { slug, prefijo: c.roots[0], tokens: Object.assign(Object.create(null), c.tokens), tipos: { ...c.tipos }, pares: c.pares ?? [], delCore };
 }
 
 export function tokensDeExtensiones(extensiones: TaishoExtensions = {}): TokensDeComponente[] {
     const out: TokensDeComponente[] = [];
+    for (const [slug, c] of Object.entries(COMPONENTES_DEL_CORE)) {
+        const t = deComponente(slug, c, true);
+        if (t) out.push(t);
+    }
     for (const [, e] of porPaquete(extensiones)) {
         for (const [slug, c] of Object.entries(e.components ?? {})) {
-            if (c.tokens && Object.keys(c.tokens).length && c.roots[0] !== undefined) out.push({ slug, prefijo: c.roots[0], tokens: Object.assign(Object.create(null), c.tokens) });
+            const t = deComponente(slug, c, false);
+            if (t) out.push(t);
         }
     }
     return out;

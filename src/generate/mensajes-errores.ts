@@ -28,6 +28,26 @@ const SELECTOR_EN = {
 };
 const APPLY_ES = { classes: 'demasiadas clases en un @apply', depth: 'cadena de @apply demasiado profunda', 'block-size': 'el bloque expandido es demasiado grande', 'total-size': 'el CSS expandido del paquete es demasiado grande' };
 const APPLY_EN = { classes: 'too many classes in one @apply', depth: '@apply chain too deep', 'block-size': 'the expanded block is too large', 'total-size': "the package's expanded CSS is too large" };
+const TIPO_TOKEN_ES = { color: 'un color', length: 'una medida (como 1rem o 8px)', duration: 'una duración (como 200ms)' };
+const TIPO_TOKEN_EN = { color: 'a color', length: 'a length (like 1rem or 8px)', duration: 'a duration (like 200ms)' };
+const META_ES = {
+	'type-unknown-key': 'tipos declara una clave que no es un token',
+	'type-invalid': 'el tipo tiene que ser color, length o duration',
+	'type-mismatch': 'el valor de fábrica no es del tipo declarado',
+	'pair-unknown-token': 'un par nombra una clave que no es un token',
+	'pair-not-color': 'un par usa una clave que no es de tipo color',
+	'pair-target': 'el mínimo de un par tiene que ser 3 o 4.5',
+	'pair-shape': 'un par tiene que ser { fg, bg, target }',
+};
+const META_EN = {
+	'type-unknown-key': 'types declares a key that isn\'t a token',
+	'type-invalid': 'the type must be color, length or duration',
+	'type-mismatch': 'the factory value isn\'t of the declared type',
+	'pair-unknown-token': 'a pair names a key that isn\'t a token',
+	'pair-not-color': 'a pair uses a key that isn\'t of type color',
+	'pair-target': 'a pair\'s minimum must be 3 or 4.5',
+	'pair-shape': 'a pair must be { fg, bg, target }',
+};
 const LIMITE_ES = { 'css-size': 'tamaño del CSS (bytes)', 'block-size': 'tamaño de un bloque (bytes)', blocks: 'bloques', depth: 'anidamiento', tokens: 'tokens por componente', 'value-length': 'largo de un valor de token', 'key-length': 'largo de una clave de token', components: 'componentes', roots: 'raíces (por componente o sueltas)' };
 const LIMITE_EN = { 'css-size': 'CSS size (bytes)', 'block-size': 'block size (bytes)', blocks: 'blocks', depth: 'nesting', tokens: 'tokens per component', 'value-length': 'token value length', 'key-length': 'token key length', components: 'components', roots: 'roots (per component or loose)' };
 const VALOR_ES = {
@@ -54,6 +74,7 @@ const es: Catalogo<ConfigErrorParams> = {
 	'unsafe-value': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): no puede contener ; { } \\ /* */ ni saltos de línea.`,
 	'scope-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): el único valor es 'ts', y ya es el único modo: se quita la clave.`,
 	'dark-mode-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): se usa 'class' o 'media'.`,
+	'contrast-mode-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): se usa 'media' u 'off'.`,
 	'out-invalid': (p) => `tiene que ser una ruta de carpeta, en un texto no vacío (${JSON.stringify(p.value)} no lo es), p. ej. out: './taisho'.`,
 	'icons-html-dirs-removed': () => 'ya no existe: se declara `content`.',
 	'brand-required': () => "es obligatorio: de esa semilla sale la paleta de marca (enlaces, acentos y, si no se define `primary`, los botones primarios). Se le pone un hex, p. ej. colors: { brand: '#4F46E5' }.",
@@ -70,6 +91,13 @@ const es: Catalogo<ConfigErrorParams> = {
 	'screen-below-min': (p) => `tiene un ancho incoherente con su nombre: ${p.name} tiene que ser menor que el screen de fábrica más chico (${p.px}px).`,
 	'screen-above-max': (p) => `tiene un ancho incoherente con su nombre: ${p.name} tiene que ser mayor que el screen de fábrica más grande (${p.px}px).`,
 	'screen-order': (p) => `tiene un ancho incoherente con su nombre: ${p.name} (${p.value}) tiene que ser ${p.greater ? 'mayor' : 'menor'} que ${p.other} (${p.otherValue}).`,
+	'container-exists': () => 'ya existe en el DS. El corte de un contenedor de fábrica (los @container) es fijo y ningún tema lo cambia: para otro ancho se suma un nombre nuevo en extend.containers.',
+	'container-name-invalid': () => 'es un nombre inválido: tiene que ser 4xs…9xs (más chico que 3xs) o 2xl…9xl (más grande que xl).',
+	'container-value-invalid': (p) => `tiene un valor inválido ("${p.value}"): tiene que ser un ancho en px, p. ej. "1536px".`,
+	'container-repeated': (p) => `repite el ancho ${p.value} de containers.${p.other}.`,
+	'container-below-min': (p) => `tiene un ancho incoherente con su nombre: ${p.name} tiene que ser menor que el contenedor de fábrica más chico (${p.px}px).`,
+	'container-above-max': (p) => `tiene un ancho incoherente con su nombre: ${p.name} tiene que ser mayor que el contenedor de fábrica más grande (${p.px}px).`,
+	'container-order': (p) => `tiene un ancho incoherente con su nombre: ${p.name} (${p.value}) tiene que ser ${p.greater ? 'mayor' : 'menor'} que ${p.other} (${p.otherValue}).`,
 	'scale-exists': (p) => `ya existe en el DS. Para cambiar su valor se usa themes.<tema>.${p.themePath}.${p.name}.`,
 	'scale-name-invalid': () => 'es un nombre inválido: minúsculas y dígitos, separados por guiones (p. ej. "card" o "hero-lg").',
 	'extend-key-unknown': (p) => `no es una clave de extend.${sugerencia(p.suggestion)}`,
@@ -82,12 +110,16 @@ const es: Catalogo<ConfigErrorParams> = {
 	'theme-name-unknown': (p) =>
 		`no es un nombre de la escala ${p.scale}: un tema sólo cambia el valor de un nombre que ya existe.${p.extendPath ? ` Para sumarlo se usa ${p.extendPath}.${p.name}.` : ' Esa escala no se puede ampliar.'}`,
 	'corner-shape-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): tiene que ser 'round' o 'squircle'.`,
+	'control-shape-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): tiene que ser 'scale' o 'pill'.`,
 	'seed-fit-key-unknown': (p) => `"${p.key}" no es una familia de color del tema (${p.families.join(', ')}).${sugerencia(p.suggestion)}`,
 	'seed-fit-value-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): tiene que ser 'shift' o 'keep'.`,
+	'more-contrast-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): tiene que ser un objeto, p. ej. { adjust: 'scales' }. Para apagar el modo se usa contrastMode: 'off' en la config.`,
+	'more-contrast-adjust-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): tiene que ser 'aliases' o 'scales'.`,
 	'value-type-invalid': (p) => `tiene un valor inválido (${JSON.stringify(p.value)}): ${VALOR_ES[p.kind]}`,
 	'sizing-exists': (p) => (p.repeated ? `repite el nivel ${p.level} de la lista.` : `ya existe en el DS. El sizing es fijo: sólo se suman niveles nuevos (un tema no cambia su valor).`),
 	'font-size-needs-line-height': (p) => `necesita un interlineado con el mismo nombre: se suma extend.lineHeights.${p.name}.`,
 	'scale-name-numeric': (p) => `es un nombre inválido: en esta escala el nombre es un número entero (${p.range}), p. ej. "36".`,
+	'scale-name-only-digits': (p) => `es un nombre inválido: no puede ser sólo números, porque chocaría con grid-cols-3 y las demás columnas por conteo. Se usa un nombre con letras, p. ej. "${p.example}".`,
 	'space-neg-prefix': () => 'no puede empezar con "neg-": ese prefijo lo usan los nombres de los márgenes negativos (ts-mt-neg-1).',
 	'space-negative-suffix': () => 'no puede terminar en "-negative": ese sufijo lo genera el motor para los márgenes negativos.',
 	'class-exists': (p) => `genera la clase ${p.class}, que ya existe en el DS. Se elige otro nombre.`,
@@ -188,8 +220,11 @@ const es: Catalogo<ConfigErrorParams> = {
 	'ext-variable-repeated': (p) => `repite la variable "${p.variable}": dos claves de tokens dan el mismo nombre.`,
 	'ext-apply-budget': (p) => `pasa el presupuesto de @apply en "${p.block}": ${APPLY_ES[p.limit]} (máximo ${p.max}).`,
 	'ext-limit': (p) => `pasa el límite de ${LIMITE_ES[p.what]}: máximo ${p.max}.`,
-	'theme-component-unknown': (p) => `no es un componente de ninguna extensión instalada ("${p.slug}").${sugerencia(p.suggestion)}`,
+	'theme-component-unknown': (p) => `no es un componente con tokens del Core ni de una extensión instalada ("${p.slug}").${sugerencia(p.suggestion)}`,
 	'theme-component-token-unknown': (p) => `no es un token que declare "${p.slug}" ("${p.key}").${sugerencia(p.suggestion)}`,
+	'theme-component-no-tokens': (p) => `"${p.slug}" no tiene tokens que se cambien desde el tema.`,
+	'theme-component-token-type': (p) => `"${p.value}" no es ${TIPO_TOKEN_ES[p.type]}, que es lo que pide "${p.key}" de "${p.slug}".`,
+	'ext-token-meta': (p) => `${META_ES[p.reason]} ("${p.key}", componente "${p.slug}").`,
 };
 
 const en: Catalogo<ConfigErrorParams> = {
@@ -198,6 +233,7 @@ const en: Catalogo<ConfigErrorParams> = {
 	'unsafe-value': (p) => `has an invalid value (${JSON.stringify(p.value)}). It can't contain ; { } \\ /* */ or line breaks.`,
 	'scope-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). The only value is 'ts', and it's already the only mode. Remove the key.`,
 	'dark-mode-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). Use 'class' or 'media'.`,
+	'contrast-mode-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). Use 'media' or 'off'.`,
 	'out-invalid': (p) => `must be a folder path, as a non-empty string (${JSON.stringify(p.value)} isn't), e.g., out: './taisho'.`,
 	'icons-html-dirs-removed': () => 'no longer exists. Declare `content` instead.',
 	'brand-required': () => "is required. That seed drives the brand palette (links, accents and, unless you set `primary`, the primary buttons). Give it a hex, e.g., colors: { brand: '#4F46E5' }.",
@@ -214,6 +250,13 @@ const en: Catalogo<ConfigErrorParams> = {
 	'screen-below-min': (p) => `has a width that doesn't match its name. ${p.name} must be narrower than the smallest built-in screen (${p.px}px).`,
 	'screen-above-max': (p) => `has a width that doesn't match its name. ${p.name} must be wider than the largest built-in screen (${p.px}px).`,
 	'screen-order': (p) => `has a width that doesn't match its name. ${p.name} (${p.value}) must be ${p.greater ? 'wider' : 'narrower'} than ${p.other} (${p.otherValue}).`,
+	'container-exists': () => "already exists in the DS. A built-in container's breakpoint (the @container) is fixed and no theme changes it: for another width, add a new name in extend.containers.",
+	'container-name-invalid': () => "isn't a valid name. Use 4xs…9xs (narrower than 3xs) or 2xl…9xl (wider than xl).",
+	'container-value-invalid': (p) => `has an invalid value ("${p.value}"). It must be a width in px, e.g., "1536px".`,
+	'container-repeated': (p) => `repeats the ${p.value} width of containers.${p.other}.`,
+	'container-below-min': (p) => `has a width that doesn't match its name. ${p.name} must be narrower than the smallest built-in container (${p.px}px).`,
+	'container-above-max': (p) => `has a width that doesn't match its name. ${p.name} must be wider than the largest built-in container (${p.px}px).`,
+	'container-order': (p) => `has a width that doesn't match its name. ${p.name} (${p.value}) must be ${p.greater ? 'wider' : 'narrower'} than ${p.other} (${p.otherValue}).`,
 	'scale-exists': (p) => `already exists in the DS. To change its value, use themes.<theme>.${p.themePath}.${p.name}.`,
 	'scale-name-invalid': () => 'isn\'t a valid name. Use lowercase letters and digits separated by hyphens (e.g., "card" or "hero-lg").',
 	'extend-key-unknown': (p) => `isn't an extend key.${didYouMean(p.suggestion)}`,
@@ -226,12 +269,16 @@ const en: Catalogo<ConfigErrorParams> = {
 	'theme-name-unknown': (p) =>
 		`isn't a name in the ${p.scale} scale. A theme only changes the value of an existing name.${p.extendPath ? ` To add it use ${p.extendPath}.${p.name}.` : " That scale can't be extended."}`,
 	'corner-shape-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). It must be 'round' or 'squircle'.`,
+	'control-shape-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). It must be 'scale' or 'pill'.`,
 	'seed-fit-key-unknown': (p) => `"${p.key}" isn't a color family of the theme (${p.families.join(', ')}).${didYouMean(p.suggestion)}`,
 	'seed-fit-value-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). It must be 'shift' or 'keep'.`,
+	'more-contrast-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). It must be an object, e.g. { adjust: 'scales' }. To turn the mode off, use contrastMode: 'off' in the config.`,
+	'more-contrast-adjust-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). It must be 'aliases' or 'scales'.`,
 	'value-type-invalid': (p) => `has an invalid value (${JSON.stringify(p.value)}). ${VALOR_EN[p.kind]}`,
 	'sizing-exists': (p) => (p.repeated ? `repeats level ${p.level} of the list.` : `already exists in the DS. The sizing is fixed: you only add new levels (a theme can't change its value).`),
 	'font-size-needs-line-height': (p) => `needs a line height with the same name. Add extend.lineHeights.${p.name}.`,
 	'scale-name-numeric': (p) => `isn't a valid name. In this scale the name is a whole number (${p.range}), e.g., "36".`,
+	'scale-name-only-digits': (p) => `isn't a valid name: it can't be only digits, because it would clash with grid-cols-3 and the other count-based columns. Use a name with letters, e.g., "${p.example}".`,
 	'space-neg-prefix': () => 'can\'t start with "neg-". Negative margin names use that prefix (ts-mt-neg-1).',
 	'space-negative-suffix': () => 'can\'t end in "-negative". The engine generates that suffix for negative margins.',
 	'class-exists': (p) => `generates the class ${p.class}, which already exists in the DS. Pick another name.`,
@@ -331,8 +378,11 @@ const en: Catalogo<ConfigErrorParams> = {
 	'ext-variable-repeated': (p) => `repeats the variable "${p.variable}". Two token keys produce the same name.`,
 	'ext-apply-budget': (p) => `exceeds the @apply budget in "${p.block}": ${APPLY_EN[p.limit]} (maximum ${p.max}).`,
 	'ext-limit': (p) => `exceeds the limit of ${LIMITE_EN[p.what]}: maximum ${p.max}.`,
-	'theme-component-unknown': (p) => `isn't a component of any installed extension ("${p.slug}").${didYouMean(p.suggestion)}`,
+	'theme-component-unknown': (p) => `isn't a Core component with tokens nor one from an installed extension ("${p.slug}").${didYouMean(p.suggestion)}`,
 	'theme-component-token-unknown': (p) => `isn't a token that "${p.slug}" declares ("${p.key}").${didYouMean(p.suggestion)}`,
+	'theme-component-no-tokens': (p) => `"${p.slug}" has no tokens that can be changed from the theme.`,
+	'theme-component-token-type': (p) => `"${p.value}" isn't ${TIPO_TOKEN_EN[p.type]}, which is what "${p.key}" of "${p.slug}" requires.`,
+	'ext-token-meta': (p) => `${META_EN[p.reason]} ("${p.key}", component "${p.slug}").`,
 };
 
 const ERRORES = { es, en };

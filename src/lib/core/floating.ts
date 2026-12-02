@@ -1,4 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
+import { esRtl } from './dom';
+import { setVars } from './vars';
+
 export type FloatingPlacement =
   | 'top' | 'bottom' | 'left' | 'right'
   | 'top-start' | 'top-end'
@@ -89,21 +92,56 @@ export function floatingGap(triggerEl: HTMLElement): number {
   return parseFloat(getComputedStyle(triggerEl).getPropertyValue('--ts-space-quarter')) || 6;
 }
 
+/**
+ * Pure: alto que le queda al panel del lado elegido (px): lo que hay entre el trigger y el borde de la ventana, menos la
+ * separación y el margen. De arriba o abajo, ése; de costado, toda la ventana menos los dos márgenes. Nunca baja de 64,
+ * para que un viewport mínimo no deje el panel invisible.
+ */
+export function floatingMaxHeight(
+  trigger: { top: number; bottom: number },
+  placement: FloatingPlacement,
+  viewportHeight: number,
+  gap = 6,
+  margin = 8
+): number {
+  const side = placement.split('-')[0];
+  const room =
+    side === 'top' ? trigger.top - gap - margin
+    : side === 'bottom' ? viewportHeight - trigger.bottom - gap - margin
+    : viewportHeight - margin * 2;
+  return Math.max(64, Math.floor(room));
+}
+
+/**
+ * DOM-aware: mide trigger y flotante y devuelve coords fixed + placement resuelto.
+ * `margin` = margen mínimo al borde del viewport (8 por defecto). El Tooltip pasa el mismo token que
+ * usa de separación (`floatingGap`), igual que su CSS de anclaje, para que los dos caminos coincidan.
+ *
+ * `limitarAlto`: si el panel no entra en el lado elegido, escribe `--ts-overlay-h` (el alto que queda) para que el CSS de
+ * `.is-placed` lo use como `max-block-size`, y las coordenadas ya cuentan con ese alto. Se mide siempre el alto natural
+ * (se quita la variable antes de medir).
+ */
 export function computeFloatingPosition(
   triggerEl: HTMLElement,
   floatingEl: HTMLElement,
   preferred: FloatingPlacement,
   gap?: number,
-  margin = 8
+  margin = 8,
+  limitarAlto = false
 ): FloatingCoords {
-  const dir = getComputedStyle(triggerEl).direction === 'rtl' ? 'rtl' : 'ltr';
-  return computeFloatingCoords(
-    triggerEl.getBoundingClientRect(),
-    floatingEl.getBoundingClientRect(),
-    preferred,
-    { width: window.innerWidth, height: window.innerHeight },
-    gap ?? floatingGap(triggerEl),
-    margin,
-    dir
-  );
+  const dir = esRtl(triggerEl) ? 'rtl' : 'ltr';
+  const separacion = gap ?? floatingGap(triggerEl);
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  if (limitarAlto) setVars(floatingEl, { '--ts-overlay-h': null });
+  const trigger = triggerEl.getBoundingClientRect();
+  const flotante = floatingEl.getBoundingClientRect();
+  let coords = computeFloatingCoords(trigger, flotante, preferred, viewport, separacion, margin, dir);
+  if (limitarAlto) {
+    const max = floatingMaxHeight(trigger, coords.placement, viewport.height, separacion, margin);
+    if (flotante.height > max) {
+      coords = computeFloatingCoords(trigger, { width: flotante.width, height: max }, coords.placement, viewport, separacion, margin, dir);
+      setVars(floatingEl, { '--ts-overlay-h': `${max}px` });
+    }
+  }
+  return coords;
 }

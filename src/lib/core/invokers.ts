@@ -27,9 +27,15 @@ const disparadores = new WeakMap<HTMLDialogElement, HTMLElement>();
 let pendiente: (() => void) | null = null;
 let temporizador: ReturnType<typeof setTimeout> | undefined;
 
+// El elemento del último clic (null tras una tecla). Un diálogo que se abre por código sin un clic que lo abra
+// (`showModal()` directo, una respuesta de red) devuelve el foco ahí, como hace el navegador donde el clic enfoca el
+// botón (WAI-ARIA APG: al último elemento con el que se interactuó): no depende de cuánto pasó entre el clic y la apertura.
+let ultimoClic: HTMLElement | null = null;
+
 export function alPresionarDisparador(destino: Element): void {
     pendiente?.();
     const candidato = destino.closest<HTMLElement>(DISPARADOR);
+    ultimoClic = candidato;
     if (!candidato) return;
     const doc = candidato.ownerDocument;
     // Los que ya estaban abiertos no los abrió este clic: sólo se asigna a los que aparecen después.
@@ -45,6 +51,17 @@ export function alPresionarDisparador(destino: Element): void {
     pendiente = asignar;
     // `showModal()` corre en el mismo clic, después de este oyente: un turno después el diálogo ya está abierto.
     temporizador = setTimeout(asignar, 0);
+}
+
+export function alTeclear(): void {
+    ultimoClic = null;
+}
+
+/** Un `<dialog>` cambió su `open`: si se abrió y nadie le asignó disparador, toma el del último clic. */
+export function alAbrirDialogo(destino: Element): void {
+    if (!(destino instanceof HTMLDialogElement) || !destino.open || disparadores.has(destino)) return;
+    // Un botón dentro de un diálogo sólo es disparador de OTRO diálogo, no del que lo contiene.
+    if (ultimoClic && !destino.contains(ultimoClic)) disparadores.set(destino, ultimoClic);
 }
 
 export function alCerrarDialogo(destino: Element): void {
@@ -136,9 +153,11 @@ export function alPresionarTecla(destino: Element, tecla: string): boolean {
 export const ficha = {
     alCancelar,
     alHacerClick,
+    alAbrirDialogo,
     alCerrarDialogo,
     alHacerClickFondo,
     alPresionarDisparador,
+    alTeclear,
     alPresionarFondo,
     alPresionarTecla,
 };

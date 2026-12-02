@@ -25,5 +25,5 @@
       "avatar"
     ]
   },
-  "nucleo": "The ratio is a continuous value. The stylesheet reads it from `--ts-aspect-ratio`, and Core writes that variable. Until Core runs, only 1 and 16/9 render correctly, because they also have their own class (`ts aspect-square`, `aspect-video`). Any other ratio renders square. Pass the ratio in `data-ts-ratio=\"1.3333\"` on the element. Core copies it to `--ts-aspect-ratio` on init and whenever the attribute changes. There’s no interaction—it only sets the value at rest."
+  "nucleo": "The ratio is a continuous value. The stylesheet reads it from `--ts-aspect-ratio`, which Core writes, and, when that variable is missing, from the attribute itself. Pass the ratio in `data-ts-ratio=\"1.3333\"` on the element, as a decimal number (`1.3333`, not `4/3`): without JavaScript, a value that isn’t a decimal number falls back to the default ratio. With Core, the variable wins over the attribute, the `16/9` form is accepted too, and the ratio follows the attribute when it changes. There’s no interaction—it only sets the value at rest."
 }

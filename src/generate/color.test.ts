@@ -43,7 +43,7 @@ describe('resolveThemeColors', () => {
 		// light-dark() entre variables: cada modo toma su lado.
 		expect(t.light['--ts-color-toggle-thumb']).toBe(t.light['--color-background-100']);
 		expect(t.dark['--ts-color-toggle-thumb']).toBe(t.dark['--color-gray-1000']);
-		expect(t.light['--ts-color-danger']).toBe(t.light['--color-danger-500']);
+		expect(t.light['--ts-color-danger']).toBe(t.light['--color-danger-600']);
 		// Con alfa, tal cual.
 		expect(t.light['--color-overlay-100']).toBe('oklch(0 0 0 / 0.40)');
 		// El texto del tema contrasta con su fondo.

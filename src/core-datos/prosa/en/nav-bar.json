@@ -13,7 +13,8 @@
     ],
     "dos": [
       "Few items, always the same ones. The bar is the site’s stable map.",
-      "Mark the active item so users know where they are."
+      "Mark the active item so users know where they are.",
+      "If it’s `is-sticky`, add `scroll-pt-sticky` on `<html>`. The bar publishes its height in `--ts-sticky-offset`, and focus with Shift+Tab isn’t covered."
     ],
     "donts": [
       "Don’t put a dashboard’s entire navigation in it. It won’t fit, and it breaks on mobile.",

@@ -10,7 +10,8 @@
     "whenAvoid": [
       "There are many options, or they don’t fit → `select`.",
       "The options need a description or stack vertically → `radio`.",
-      "It’s navigation between content sections, not a value → `tabs`."
+      "It’s navigation between content sections, not a value → `tabs`.",
+      "It must be possible to leave nothing chosen, or several can be chosen → `toggle-group`."
     ],
     "dos": [
       "Keep labels short and similar in length, so they fit the same width without wrapping.",
@@ -23,7 +24,8 @@
     "related": [
       "radio",
       "select",
-      "tabs"
+      "tabs",
+      "toggle-group"
     ]
   },
   "teclado": [

@@ -25,5 +25,5 @@
       "avatar"
     ]
   },
-  "nucleo": "El ratio es un valor continuo: lo lee la hoja de estilos desde `--ts-aspect-ratio`, y esa variable la escribe el Core. Hasta que el Core corre, sólo se ven bien 1 y 16/9, que además llevan su clase (`ts aspect-square`, `aspect-video`); cualquier otro ratio se ve cuadrado. El ratio se pasa en `data-ts-ratio=\"1.3333\"` sobre el elemento. El Core lo lleva a `--ts-aspect-ratio` al iniciar y cada vez que el atributo cambia. No hay interacción: es sólo el valor de reposo."
+  "nucleo": "El ratio es un valor continuo: lo lee la hoja de estilos desde `--ts-aspect-ratio`, que escribe el Core, y, si esa variable no está, desde el propio atributo. El ratio se pasa en `data-ts-ratio=\"1.3333\"` sobre el elemento, como número decimal (`1.3333`, no `4/3`): sin JavaScript, un valor que no es un número decimal cae al ratio por defecto. Con el Core, la variable gana sobre el atributo, también se acepta la forma `16/9` y el ratio sigue el atributo cuando cambia. No hay interacción: es sólo el valor de reposo."
 }

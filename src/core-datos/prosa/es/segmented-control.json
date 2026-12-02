@@ -10,7 +10,8 @@
     "whenAvoid": [
       "Son muchas opciones o no entran → `select`.",
       "Las opciones necesitan descripción o van en vertical → `radio`.",
-      "Es navegación entre secciones de contenido, no un valor → `tabs`."
+      "Es navegación entre secciones de contenido, no un valor → `tabs`.",
+      "Tiene que poder quedar sin elegir, o se eligen varias → `toggle-group`."
     ],
     "dos": [
       "Textos cortos y parejos: entran en el mismo ancho sin romperse.",
@@ -23,7 +24,8 @@
     "related": [
       "radio",
       "select",
-      "tabs"
+      "tabs",
+      "toggle-group"
     ]
   },
   "teclado": [

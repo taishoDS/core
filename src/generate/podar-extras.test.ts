@@ -44,6 +44,12 @@ describe('Card: los extras a demanda', () => {
         expect(tiene(demanda('<div class="ts card card-media"></div><CardMedia src="x.jpg" />')).aspectos).toEqual(['16/9']);
     });
 
+    it('la regla del ratio numérico (data-ts-ratio) sobrevive a la poda de aspectos', () => {
+        const css = demanda('<div class="ts card"><div class="ts card-media" data-ts-ratio="0.765"></div></div>');
+        expect(css).toContain('&[data-ts-ratio] { aspect-ratio: var(--ts-aspect-ratio, var(--ts-aspect-ratio-reposo, 16 / 9)); }');
+        expect(demanda('<div class="ts card card-media"></div><CardMedia aspect={0.765} />')).toContain('&[data-ts-ratio]');
+    });
+
     it('el archivo completo no cambia', () => {
         expect(tiene(compile(config, []).css)).toEqual({ ...NADA, spotlight: true, glow: true, ambilight: true, ambilightHover: true, grayscale: true, aspectos: ['16/9', '4/3', '1/1', '16/10'] });
     });

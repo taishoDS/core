@@ -1,5 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { screens as screensDelCore, buildVocabularyColors } from '../config/scales';
+import { screens as screensDelCore, containers as containersDelCore, buildVocabularyColors } from '../config/scales';
 import { esComponente, etiquetaEn } from './llave-scope';
 import { vocabularioClasico } from './migrar-clasico';
 import { crearTraductorTailwind, partir, type Convertida, type NoConvertida, type TipoNoConvertida } from './migrar-tailwind';
@@ -14,6 +14,7 @@ export interface ContextoTailwind {
     mapa: MapaTailwind;
     nombres: ReadonlySet<string>;
     screens: Record<string, string>;
+    containers: Record<string, string>;
 }
 
 export function prepararTailwind(config: TaishoConfig, extensiones: TaishoExtensions = {}): ContextoTailwind {
@@ -24,7 +25,7 @@ export function prepararTailwind(config: TaishoConfig, extensiones: TaishoExtens
         esc: escalasDe({ gridMins: Object.keys(v.userGridMins) }),
         familias: Object.keys(buildVocabularyColors(v.userColors, v.userStates)),
     });
-    return { mapa, nombres, screens: { ...screensDelCore, ...v.userScales.screens } };
+    return { mapa, nombres, screens: { ...screensDelCore, ...v.userScales.screens }, containers: { ...containersDelCore, ...v.userScales.containers } };
 }
 
 export interface TemaTailwind {
@@ -169,8 +170,8 @@ export function migrarTailwind(entrada: string, o: OpcionesMigrarTailwind): Resu
     const tema = o.tema ?? TEMA_VACIO;
     const mapa = conFamiliasDelTema(o.mapa, nombres, tema.familias);
     const filas = new Map(mapa.filas.map((f) => [f.tailwind, f]));
-    const traducir = crearTraductorTailwind({ mapa, screens: o.screens, esComponente: (b) => nombres.has(`ts-${b}`) });
-    const traducirSinNombres = crearTraductorTailwind({ mapa, screens: o.screens });
+    const traducir = crearTraductorTailwind({ mapa, screens: o.screens, containers: o.containers, esComponente: (b) => nombres.has(`ts-${b}`) });
+    const traducirSinNombres = crearTraductorTailwind({ mapa, screens: o.screens, containers: o.containers });
     const sinEquivalente = new Set(mapa.sinEquivalente.flatMap((g) => g.clases));
     const prefijosSin = [...sinEquivalente].filter((c) => /^[a-z-]+-\*$/.test(c)).map((c) => c.slice(0, -1));
     const pantallas = new Set([...Object.keys(o.screens), ...mapa.variantes.map((v) => v.tailwind.slice(0, -1))]);

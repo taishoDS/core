@@ -14,7 +14,8 @@
     ],
     "dos": [
       "If the whole card is clickable, make it an `<a class=\"ts card is-link\" href>` instead of adding an invisible button.",
-      "Keep the same structure across all the cards in a grid."
+      "Keep the same structure across all the cards in a grid.",
+      "For what’s inside to respond to its width (an `@md:` utility), add `cq`; note that it then stops taking its width from its content: in a `flex` row with no width, or with `inline-block`, it shrinks to its padding, so give it a width (`flex-1`, `w-full`)."
     ],
     "donts": [
       "Don’t nest cards inside cards. The hierarchy gets lost.",

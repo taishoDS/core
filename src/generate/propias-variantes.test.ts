@@ -32,7 +32,7 @@ describe('propias con variantes: lo que se emite', () => {
         expect(css).toContain('.mi-boton { border-radius: var(--ts-radius-full); corner-shape: round; padding: var(--ts-space-half); background-color: var(--color-brand-700); }');
     });
     it('un contexto va en su @media con el selector de la propia', () => {
-        expect(css).toContain('@media (width >= 48rem) { .mi-boton { padding: var(--ts-space-base); } }');
+        expect(css).toContain('@media (width >= 768px) { .mi-boton { padding: var(--ts-space-base); } }');
     });
     it('hover va dentro de @media (hover: hover)', () => {
         expect(css).toContain('@media (hover: hover) { .mi-boton:hover { background-color: var(--color-brand-800); } }');
@@ -44,7 +44,8 @@ describe('propias con variantes: lo que se emite', () => {
         expect(css).toContain('.mi-boton:is(:disabled, [aria-disabled="true"]) { opacity: var(--ts-opacity-50); }');
     });
     it('el orden: base, contexto, estados (hover, focus-visible, disabled)', () => {
-        const pos = ['.mi-boton {', '(width >= 48rem)', '.mi-boton:hover', '.mi-boton:focus-visible', '.mi-boton:is(:disabled'].map((x) => css.indexOf(x));
+        const base = css.indexOf('.mi-boton {');
+        const pos = [base, css.indexOf('(width >= 768px)', base), css.indexOf('.mi-boton:hover'), css.indexOf('.mi-boton:focus-visible'), css.indexOf('.mi-boton:is(:disabled')];
         expect(pos.every((p) => p > 0)).toBe(true);
         expect(pos).toEqual([...pos].sort((a, b) => a - b));
     });
@@ -53,13 +54,13 @@ describe('propias con variantes: lo que se emite', () => {
     it('el prefijo del uso se compone con la cadena de adentro (md:mi-hover -> md:hover)', () => {
         const r = demanda(cfg, 'md:mi-hover');
         expect(r.warnings).toEqual([]);
-        expect(plano(r.css)).toContain('@media (width >= 48rem) { .md\\:mi-hover { padding: var(--ts-space-half); } }');
-        expect(plano(r.css)).toContain('@media (width >= 48rem) and (hover: hover) { .md\\:mi-hover:hover { background-color: var(--color-brand-800); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) { .md\\:mi-hover { padding: var(--ts-space-half); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) and (hover: hover) { .md\\:mi-hover:hover { background-color: var(--color-brand-800); } }');
     });
     it('una cadena de adentro de dos segmentos (md:hover) sale en una sola envoltura', () => {
         const r = demanda(cfg, 'mi-ctx');
-        expect(plano(r.css)).toContain('@media (width >= 48rem) and (hover: hover) { .mi-ctx:hover { background-color: var(--color-brand-800); } }');
-        expect(plano(r.css)).toContain('@media (width >= 48rem) { .mi-ctx { padding: var(--ts-space-base); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) and (hover: hover) { .mi-ctx:hover { background-color: var(--color-brand-800); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) { .mi-ctx { padding: var(--ts-space-base); } }');
     });
     it('un group de afuera se compone con el estado de adentro (group-hover:mi-foco -> group-hover:focus)', () => {
         const r = demanda(con({ 'mi-foco': ['p-half', 'focus:bg-brand-800'] }), 'group-hover:mi-foco');
@@ -77,12 +78,12 @@ describe('propias con variantes: lo que se emite', () => {
         const cfg2 = con({ base: ['p-half', 'hover:bg-brand-800'], 'sobre-base': ['md:base'] });
         expect(falla({ base: ['p-half', 'hover:bg-brand-800'], 'sobre-base': ['md:base'] })).toBe('(no falló)');
         const r = demanda(cfg2, 'sobre-base');
-        expect(plano(r.css)).toContain('@media (width >= 48rem) { .sobre-base { padding: var(--ts-space-half); } }');
-        expect(plano(r.css)).toContain('@media (width >= 48rem) and (hover: hover) { .sobre-base:hover { background-color: var(--color-brand-800); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) { .sobre-base { padding: var(--ts-space-half); } }');
+        expect(plano(r.css)).toContain('@media (width >= 768px) and (hover: hover) { .sobre-base:hover { background-color: var(--color-brand-800); } }');
     });
     it('el archivo completo (sin content) saca los screens de la propia con variantes', () => {
         const r = compile(con({ 'mi-hover': ['p-half', 'hover:bg-brand-800'] }), []);
-        expect(plano(r.css)).toContain('@media (width >= 48rem) and (hover: hover) { .md\\:mi-hover:hover {');
+        expect(plano(r.css)).toContain('@media (width >= 768px) and (hover: hover) { .md\\:mi-hover:hover {');
     });
 });
 
@@ -127,7 +128,7 @@ describe('propias con variantes: la cascada', () => {
     });
     it('en un contexto, la propia va antes que una atómica del mismo @media', () => {
         const css = demanda(con({ 'mi-md': ['p-half', 'md:p-base'] }), 'md:p-double mi-md').css;
-        expect(css.indexOf('.mi-md {', css.indexOf('(width >= 48rem)'))).toBeLessThan(css.indexOf('md\\:p-double'));
+        expect(css.indexOf('.mi-md {', css.indexOf('(width >= 768px)'))).toBeLessThan(css.indexOf('md\\:p-double'));
     });
     it('entre propias: primero la que se compone (orden topológico), aunque se declare después', () => {
         const css = demanda(con({ b: ['a', 'hover:p-double'], a: ['hover:p-half'] }), 'b a').css;
@@ -146,7 +147,7 @@ describe('propias con variantes: sin ":" no cambia nada', () => {
         expect(r.warnings).toEqual([]);
         const css = plano(r.css);
         expect(css).toContain('.card-hero { border-radius: var(--ts-radius-lg); corner-shape: var(--ts-corner-shape); padding: var(--ts-space-double); }');
-        expect(css).toContain('@media (width >= 48rem) { .md\\:card-hero { border-radius: var(--ts-radius-lg); corner-shape: var(--ts-corner-shape); padding: var(--ts-space-double); } }');
+        expect(css).toContain('@media (width >= 768px) { .md\\:card-hero { border-radius: var(--ts-radius-lg); corner-shape: var(--ts-corner-shape); padding: var(--ts-space-double); } }');
         expect(css).toContain('@media (hover: hover) { .hover\\:card-hero:hover { border-radius: var(--ts-radius-lg); corner-shape: var(--ts-corner-shape); padding: var(--ts-space-double); } }');
     });
 });

@@ -1,0 +1,54 @@
+{
+  "nombre": "ToggleGroup",
+  "guia": {
+    "what": "A group of buttons that are pressed and released (`aria-pressed`): one at a time, or several with `data-ts-multiple`. Unlike SegmentedControl, the group can be left with no option pressed.",
+    "whenUse": [
+      "Filters that combine in plain sight: show only the “Ready” and “Failed” deployments.",
+      "Formatting or view options that turn on and off (bold, italic, code).",
+      "A single-option filter that can also be turned off (“all”)."
+    ],
+    "whenAvoid": [
+      "One option must always be chosen → `segmented-control`.",
+      "The options need a description, or there are many to pick several from → `checkbox`.",
+      "The list is long, or it doesn’t fit on one or two lines → `select`.",
+      "Each button runs an action and doesn’t stay on → `button`."
+    ],
+    "dos": [
+      "The group carries an `aria-label` with the question (“Deployment status”); each icon-only option, its own `aria-label`.",
+      "Short labels. If they don’t fit, the group wraps, and it reads better on a single line."
+    ],
+    "donts": [
+      "Don’t change an option’s text depending on whether it’s pressed. `aria-pressed` conveys the state.",
+      "Don’t mix actions (“Export”) with options that stay pressed."
+    ],
+    "related": [
+      "segmented-control",
+      "checkbox",
+      "select",
+      "button"
+    ]
+  },
+  "teclado": [
+    {
+      "keys": "→ ←",
+      "action": "Next and previous option, wrapping around. They only move focus; they don’t press or release anything. On an RTL page they swap: ← moves forward and → moves back."
+    },
+    {
+      "keys": "↓ ↑",
+      "action": "With `orientation-vertical`, next and previous option (instead of → ←). They only move focus."
+    },
+    {
+      "keys": "Home / End",
+      "action": "First and last enabled option. They only move focus."
+    },
+    {
+      "keys": "Enter / Space",
+      "action": "Presses or releases the focused option. In single mode, pressing one releases the others, and pressing it again leaves the group empty."
+    },
+    {
+      "keys": "Tab",
+      "action": "Enters the group at a single stop: the first pressed option or, if none, the first enabled one. From any option, Tab leaves the group."
+    }
+  ],
+  "nucleo": "Core toggles `aria-pressed`, releases the other options in single mode, and moves focus with the arrow keys. Toggles `aria-pressed` and `is-selected` (without `data-ts-multiple`, pressing one releases the rest and pressing it again leaves the group empty) and fires a cancelable `ts:change` with `{ component: 'toggle-group', value, selection }` before the change. Keyboard and Tab stop: see Accessibility. It follows `aria-pressed` and `disabled` set from code without firing; `is-disabled` copies `disabled` to every option and `aria-disabled` to the root; it marks each line’s ends (`is-row-start`, `is-row-end`); with `data-ts-name`, one `<input type=\"hidden\">` per value, and `form.reset()` goes back to the start."
+}

@@ -25,13 +25,14 @@ function prepararDeRespaldo(root: Document | HTMLElement): void {
     for (const el of root.querySelectorAll<HTMLElement>('[data-ts-menu]')) m.menu?.preparar(el);
     for (const el of root.querySelectorAll<HTMLElement>('[data-ts-listbox]')) m.select?.preparar(el);
     for (const el of root.querySelectorAll<HTMLElement>('[data-ts-tooltip-root]')) m.overlays?.preparar(el);
+    for (const el of root.querySelectorAll<HTMLElement>('[data-ts-toggle-group]')) m.toggleGroup?.preparar(el);
     if (m.toast) for (const el of root.querySelectorAll<HTMLElement>(m.toast.CONTENEDOR)) m.toast.preparar(el);
 }
 
 /** Las raíces que `refrescar` dibuja. Las de los módulos que todavía no cargaron no están: su carga vuelve a llamar a `iniciar`. */
 function raicesADibujar(): string {
-    const fijas = '[data-ts-pagination], [data-ts-number], [data-ts-date-picker], [data-ts-slider], [data-ts-sidebar], [data-ts-table], [data-ts-checkbox-group], [data-ts-tabs], [data-ts-accordion], [data-ts-menu], [data-ts-listbox], [data-ts-tooltip-root], [data-ts-scrollspy], [data-ts-clear], [data-ts-avatar]';
-    return [fijas, m.progress?.RELLENO, m.medidas?.MEDIDAS, m.toast?.CONTENEDOR].filter(Boolean).join(', ');
+    const fijas = '[data-ts-carousel], [data-ts-pagination], [data-ts-number], [data-ts-date-picker], [data-ts-slider], [data-ts-sidebar], [data-ts-table], [data-ts-checkbox-group], [data-ts-tabs], [data-ts-accordion], [data-ts-menu], [data-ts-listbox], [data-ts-tooltip-root], [data-ts-scrollspy], [data-ts-clear], [data-ts-avatar], [data-ts-stepper]';
+    return [fijas, m.progress?.RELLENO, m.medidas?.MEDIDAS, m.toast?.CONTENEDOR, m.sticky?.PEGAJOSOS].filter(Boolean).join(', ');
 }
 
 /** Las raíces ya dibujadas: un nodo nuevo que no trae ninguna otra es del propio Core (un día del calendario, una página). */
@@ -48,6 +49,7 @@ function refrescar(root: Document | HTMLElement): void {
     for (const nav of root.querySelectorAll<HTMLElement>('[data-ts-pagination]')) {
         m.pagination?.pintar(nav);
     }
+    for (const c of root.querySelectorAll<HTMLElement>('[data-ts-carousel]')) m.carousel?.preparar(c);
     m.datePicker?.fijarAnchos(root);
     for (const d of root.querySelectorAll<HTMLElement>('[data-ts-date-picker]')) {
         m.datePicker?.recordar(d);
@@ -78,6 +80,8 @@ function refrescar(root: Document | HTMLElement): void {
     cursorAlFinal(root);
     m.overlays?.apagarPopoversCerrados(root);
     m.scrollspy?.alDesplazar(root);
+    m.sticky?.sincronizar(root);
+    m.stepper?.refrescar(root);
 }
 
 const CLICKS: ((destino: Element, evento: Event) => boolean)[] = [
@@ -86,7 +90,9 @@ const CLICKS: ((destino: Element, evento: Event) => boolean)[] = [
     (d, e) => m.accordion?.alHacerClick(d, e) ?? false,
     (d) => m.tabs?.alHacerClick(d) ?? false,
     (d) => m.segmented?.alHacerClick(d) ?? false,
+    (d) => m.toggleGroup?.alHacerClick(d) ?? false,
     (d) => m.pagination?.alHacerClick(d) ?? false,
+    (d, e) => m.stepper?.alHacerClick(d, e) ?? false,
     (d) => m.numberInput?.alHacerClick(d) ?? false,
     (d) => m.clear?.alHacerClick(d) ?? false,
     (d) => m.fileUpload?.alHacerClick(d) ?? false,
@@ -112,10 +118,12 @@ const TECLAS: ((destino: Element, tecla: string, mayus?: boolean) => boolean)[] 
     (d, t) => m.numberInput?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.tabs?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.segmented?.alPresionarTecla(d, t) ?? false,
+    (d, t) => m.toggleGroup?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.table?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.dismiss?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.toggle?.alPresionarTecla(d, t) ?? false,
     (d, t) => m.invokers?.alPresionarTecla(d, t) ?? false,
+    (d, t) => m.toast?.alPresionarTecla(d, t) ?? false,
 ];
 
 export function alClick(e: Event): void {
@@ -254,6 +262,7 @@ export function iniciar(root: Document | HTMLElement = document): void {
 
     root.addEventListener('click', (e) => m.button?.alClickInactivo(e), true);
     root.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest) m.invokers?.alPresionarDisparador(e.target as Element); }, true);
+    root.addEventListener('keydown', () => m.invokers?.alTeclear(), true);
     root.addEventListener('click', alClick);
     root.addEventListener('keydown', alTeclado as EventListener);
     root.addEventListener('pointermove', alPuntero as EventListener);
@@ -361,7 +370,14 @@ export function iniciar(root: Document | HTMLElement = document): void {
     if (typeof MutationObserver !== 'undefined') {
         new MutationObserver((cambios) => {
             m.accordion?.alCambiarExpandido(cambios.map((c) => c.target as Element));
+            for (const c of cambios) m.invokers?.alAbrirDialogo(c.target as Element);
         }).observe(root, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver((cambios) => {
+            m.sticky?.alCambiarClase(root, cambios.map((c) => c.target as Element));
+        }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
     if (typeof window !== 'undefined') {

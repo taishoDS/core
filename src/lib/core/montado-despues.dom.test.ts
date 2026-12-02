@@ -8,7 +8,7 @@ import { init } from './auto';
 // y la interacción tiene que contar una sola vez.
 
 const DIR = path.resolve(__dirname, '../../core-datos/html');
-const CATALOGOS = ['progress', 'slider', 'aspect-ratio', 'scroll-area', 'date-picker', 'pagination', 'combobox', 'toc', 'number-input', 'select', 'tabs', 'table'];
+const CATALOGOS = ['progress', 'slider', 'carousel', 'aspect-ratio', 'scroll-area', 'date-picker', 'pagination', 'combobox', 'toc', 'number-input', 'select', 'tabs', 'table', 'stepper', 'toggle-group'];
 
 /** Le agrega `sufijo` a cada id y a cada referencia a él, para que dos copias del mismo HTML convivan en un documento. */
 function conSufijo(html: string, sufijo: string): string {
@@ -83,6 +83,18 @@ describe('montado después: la interacción cuenta una vez y lo que cambia por c
         raiz.querySelector<HTMLButtonElement>('[data-ts-number-step="1"]')!.click();
         document.removeEventListener('ts:change', contar);
         expect({ suma: Number(campo.value) - antes, avisos }).toEqual({ suma: 1, avisos: 1 });
+    });
+
+    it('un clic en un ToggleGroup montado después alterna la opción y avisa una vez', async () => {
+        await init(document);
+        const raiz = (await montar(conSufijo(readFileSync(path.join(DIR, 'toggle-group.html'), 'utf8'), '-t'))).querySelector<HTMLElement>('[data-ts-value="en-cola"]')!.closest<HTMLElement>('[data-ts-toggle-group]')!;
+        let avisos = 0;
+        const contar = () => avisos++;
+        document.addEventListener('ts:change', contar);
+        const item = raiz.querySelector<HTMLButtonElement>('[data-ts-value="en-cola"]')!;
+        item.click();
+        document.removeEventListener('ts:change', contar);
+        expect({ presionado: item.getAttribute('aria-pressed'), clase: item.classList.contains('is-selected'), avisos }).toEqual({ presionado: 'true', clase: true, avisos: 1 });
     });
 
     it('un segundo Slider montado después también se dibuja', async () => {

@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import { buildScale, contrastNeutrals, createPaletteFromHex, getContrastColor, parseSeed, rgbToOklch, oklchToRgb } from './palette';
 import type { Gamut, Mode, Oklch, Scale } from './palette';
 import { inGamut, luminanceOklch, maxChroma, oklchToLinear, wcagRatio } from './color-math';
-import { apcaContrast, apcaDeEscala, apcaLuminance } from './apca';
 import { effectiveNeutrals, tintMap } from './neutrals';
 
 const encode = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
@@ -224,7 +223,7 @@ describe('semillas', () => {
     });
 });
 
-describe('-contrast y APCA', () => {
+describe('-contrast', () => {
     it('createPaletteFromHex devuelve los 20 tokens y cumple la forma de siempre', () => {
         const p = createPaletteFromHex('#3b82f6', false);
         expect(Object.keys(p)).toHaveLength(20);
@@ -242,13 +241,6 @@ describe('-contrast y APCA', () => {
         const pal = createPaletteFromHex('#3b82f6', false, 'srgb', eff);
         expect(pal['100-contrast']).toBe('var(--color-gray-100)');
         expect(s.steps).toHaveLength(10);
-    });
-    it('APCA: negro sobre blanco ~106 Lc; se reporta por paso sin decidir', () => {
-        expect(apcaContrast(0, 1)).toBeCloseTo(106, 0);
-        const sc = buildScale(parseSeed('#3b82f6'), 'light');
-        for (const lc of apcaDeEscala(sc, false)) expect(Number.isFinite(lc)).toBe(true);
-        expect(apcaDeEscala(sc, false)).toHaveLength(10);
-        expect(apcaContrast(apcaLuminance(1, 0, 0), apcaLuminance(1, 0, 0))).toBe(0);
     });
 });
 

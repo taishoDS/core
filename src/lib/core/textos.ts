@@ -12,10 +12,30 @@ export interface CoreTexts {
     pageRangeTemplate: string;
     /** Pagination: rótulo cuando no hay ítems. */
     pageRangeEmpty: string;
+    /** Stepper: el resumen que se ve cuando la fila no entra («Paso 2 de 4 · Plan»). */
+    stepSummary: (n: number, total: number, label: string) => string;
+    /** Stepper: lo que anuncia la región viva cuando un paso pasa a hecho («Plan: completado.»). */
+    stepComplete: string;
+    /** Stepper: ídem, cuando pasa a tener error (le sigue el mensaje del paso). */
+    stepError: string;
+    /** Stepper: ídem, cuando empieza a validarse. */
+    stepLoading: string;
+    /** Stepper: texto oculto de un paso deshabilitado. */
+    stepDisabled: string;
+    /** Stepper: el resumen mientras un disparador tiene el foco («Ir a: Plan»). */
+    stepGoTo: (label: string) => string;
     /** FileUpload: error de un archivo que supera el tamaño máximo; `max` ya viene formateado («1.0 MB»). */
     fileTooLarge: (max: string) => string;
     /** FileUpload: error de un archivo cuyo tipo no está permitido. */
     fileTypeNotAllowed: string;
+    /** Carousel: nombre del botón de rotación mientras está detenida. Gana `data-ts-carousel-play-label`. */
+    carouselPlay: string;
+    /** Carousel: nombre del botón de rotación mientras gira. Gana `data-ts-carousel-pause-label`. */
+    carouselPause: string;
+    /** Carousel: nombre de una diapositiva que no trae `aria-label` («2 de 5»). */
+    carouselSlide: (n: number, total: number) => string;
+    /** Carousel: nombre de un punto cuando el punto modelo no trae `aria-label`. */
+    carouselGoTo: (n: number, total: number) => string;
 }
 
 export type TextosPorIdioma = Record<string, Partial<CoreTexts>>;

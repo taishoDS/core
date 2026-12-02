@@ -17,8 +17,8 @@ describe('gap-{n}: lo que se emite', () => {
         expect(css).toContain(':where(.ts).gap-y-4 { row-gap: var(--ts-sizing-4); }');
     });
     it('con variante de contexto y de contenedor', () => {
-        expect(demanda('md:gap-16')).toMatch(/@media \(width >= 48rem\) \{ :where\(\.ts\)\.md\\:gap-16 \{ gap: var\(--ts-sizing-16\); \} \}/);
-        expect(demanda('@md:gap-x-8')).toContain('@container (width >= 28rem)');
+        expect(demanda('md:gap-16')).toMatch(/@media \(width >= 768px\) \{ :where\(\.ts\)\.md\\:gap-16 \{ gap: var\(--ts-sizing-16\); \} \}/);
+        expect(demanda('@md:gap-x-8')).toContain('@container (width >= 768px)');
     });
     it('los semánticos siguen igual', () => {
         const css = demanda('gap-base gap-x-half gap-y-none');
@@ -40,6 +40,6 @@ describe('gap-{n} como utilidad propia', () => {
         expect(() => deriveThemeVocabulary(cfg)).not.toThrow();
         const css = demanda('fila-ancha', cfg);
         expect(css).toContain('.fila-ancha { gap: var(--ts-sizing-16); }');
-        expect(css).toContain('@media (width >= 48rem) { .fila-ancha { column-gap: var(--ts-sizing-32); } }');
+        expect(css).toContain('@media (width >= 768px) { .fila-ancha { column-gap: var(--ts-sizing-32); } }');
     });
 });

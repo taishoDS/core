@@ -110,8 +110,13 @@ describe('createTheme: color entre dos pasos (seedFit)', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const info = vi.spyOn(console, 'info').mockImplementation(() => {});
         const def: ThemeDef = { colors: { brand: '#7a7a7b', accent: '#2563EC' } };
-        createTheme({ ...def, seedFit: { brand: 'keep', accent: 'shift' } });
+        createTheme({ ...def, seedFit: { brand: 'shift', accent: 'shift' } }, { contrastMode: 'off' });
         expect(warn).not.toHaveBeenCalled();
+        expect(info).not.toHaveBeenCalled();
+        // 'keep' sobre un color que no llega al contrato (texto 4,37:1 en oscuro) es una salida explícita: avisa, y dice cómo adaptarlo.
+        createTheme({ ...def, seedFit: { brand: 'keep', accent: 'shift' } }, { contrastMode: 'off' });
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(String(warn.mock.calls[0][0])).toContain("seedFit: { brand: 'shift' }");
         expect(info).not.toHaveBeenCalled();
         const css = (seedFit?: ThemeDef['seedFit']) => buildThemeCss({ ...def, seedFit });
         expect(css({ brand: 'keep' })).not.toBe(css({ brand: 'shift' }));

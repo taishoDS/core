@@ -1,6 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { oklchToRgb } from '../lib/theme/palette';
 import type { ResolvedThemeTokens, ResolvedColor } from './emit-tokens';
+import { comodo } from './valor-token';
 import type { ThemeEntry } from '../config/taisho.types';
 import { brazoDeModo } from '../lib/theme/sin-light-dark';
 
@@ -79,6 +80,8 @@ export function oklchToHex(value: string): string | null {
 }
 
 function colorToken({ light, dark, p3 }: ResolvedColor): DtcgNode {
+    // Una mezcla de dos pasos de la escala (`color-mix()`, el contorno de la caja de campo) no tiene alias DTCG: va tal cual, marcada `raw`.
+    if (light.includes('color-mix(')) return { $type: 'color', $value: light, $extensions: { [EXT]: { raw: true, ...(dark !== undefined && dark !== light ? { dark } : {}) } } };
     const aliasLight = varToAlias(light);
     if (aliasLight) {
         const node: DtcgNode = { $type: 'color', $value: aliasLight };
@@ -179,28 +182,13 @@ export function buildDtcg(entry: ThemeEntry, model: ResolvedThemeTokens): DtcgNo
     color.semantic = mapValues(t.semantic, (v) => colorToken({ light: brazoDeModo(v, 0), dark: brazoDeModo(v, 1) }));
     const state: DtcgNode = {};
     for (const [name, s] of Object.entries(t.states)) {
-        if (s.kind === 'status') {
-            state[name] = {
-                default:  { $type: 'color', $value: `{color.${name}.500}` },
-                bg:       { $type: 'color', $value: `{color.${name}.100}` },
-                border:   { $type: 'color', $value: `{color.${name}.200}` },
-                contrast: { $type: 'color', $value: `{color.${name}.500-contrast}` },
-                text:     { $type: 'color', $value: `{color.${name}.700}` },
-            };
-        } else {
-            const base = `oklch(${s.l} ${s.c} ${s.h})`;
-            const hex = oklchToHex(base);
-            state[name] = {
-                default:  { $type: 'color', $value: base, ...(hex ? { $extensions: { [EXT]: { hex } } } : {}) },
-                bg:       { $type: 'color', $value: `{color.${name}.100}` },
-                border:   { $type: 'color', $value: `{color.${name}.200}` },
-                contrast: {
-                    $type: 'color',
-                    $value: varToAlias(s.contrastLight) ?? s.contrastLight,
-                    $extensions: { [EXT]: { dark: varToAlias(s.contrastDark) ?? s.contrastDark } },
-                },
-            };
-        }
+        state[name] = {
+            default:  { $type: 'color', $value: `{color.${name}.600}` },
+            bg:       { $type: 'color', $value: `{color.${name}.100}` },
+            border:   { $type: 'color', $value: `{color.${name}.200}` },
+            contrast: { $type: 'color', $value: `{color.${name}.600-contrast}` },
+            ...(s.kind === 'status' ? { text: { $type: 'color', $value: `{color.${name}.700}` } } : {}),
+        };
     }
     color.state = state;
 
@@ -227,8 +215,10 @@ export function buildDtcg(entry: ThemeEntry, model: ResolvedThemeTokens): DtcgNo
         radius: mapValues(t.radius, (v) => dimensionToken(v)),
         borderWidth: mapValues(t.borderWidths, (v) => dimensionToken(v)),
         blur: mapValues(t.blurs, (v) => dimensionToken(v)),
+        // `t.gridCols` (plantillas de columnas con nombre) queda fuera a propósito: una lista de pistas (`minmax(0,2fr) 7rem`) no es un tipo DTCG
+        // (ni `dimension` ni `string`), y `dimensionToken` la deformaría. El valor sigue en el token CSS `--ts-grid-cols-<nombre>`.
         screen: mapValues(t.screens, (v) => dimensionToken(v)),
-        ...(Object.keys(t.components).length ? { components: mapValues(t.components, ({ tokens }) => mapValues(tokens, (v) => componentToken(v))) } : {}),
+        ...(Object.keys(t.components).length ? { components: mapValues(t.components, ({ tokens }) => mapValues(tokens, (v) => componentToken(comodo(v)))) } : {}),
         contrast: { threshold: numberToken(t.contrastThreshold) },
         opacity: mapValues(t.opacities, (v) => numberToken(v)),
         zIndex: mapValues(t.zIndex, (v) => numberToken(v)),

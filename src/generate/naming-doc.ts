@@ -15,7 +15,7 @@ export function describirValor(v: Valor): string {
         case 'px':
             return ['entero en px', ...(v.extra ?? []).map((x) => `\`${x}\``), ...(v.patron ? [`patrón \`${v.patron.source}\``] : [])].join(', ');
         case 'conteo':
-            return ['entero', ...(v.extra ?? []).map((x) => `\`${x}\``)].join(', ');
+            return ['entero', ...(v.extra ?? []).map((x) => `\`${x}\``), ...(v.neg ? ['`neg-` opcional'] : [])].join(', ');
         case 'palabras':
             return [...v.lista.map((x) => `\`${x}\``), ...(v.patron ? [`patrón \`${v.patron.source}\``] : [])].join(', ');
         case 'color':

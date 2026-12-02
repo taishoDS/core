@@ -91,7 +91,9 @@ function ponerPausa(fuente: 'puntero' | 'foco', activa: boolean): void {
 function quitar(el: HTMLElement): void {
     clearTimeout(avisos.get(el)?.handle);
     avisos.delete(el);
+    const volver = el.contains(document.activeElement) ? focoTrasDescartar(el) : null;
     el.remove();
+    volver?.focus();
     if (!document.querySelector(`[${P}toast]:not([hidden])`)) {
         ponerPausa('puntero', false);
         ponerPausa('foco', false);
@@ -99,6 +101,26 @@ function quitar(el: HTMLElement): void {
 }
 
 const cableados = new WeakSet<HTMLElement>();
+
+// Lo que tenía el foco antes de que entrara a la región de avisos: adonde vuelve si el aviso que lo tiene se va (WCAG 2.4.3).
+let focoPrevio: Element | null = null;
+
+/**
+ * A dónde va el foco cuando se descarta el aviso que lo tiene: lo que lo tenía antes de entrar a los avisos, si sigue en
+ * el documento; si no, el botón del aviso vecino (el siguiente, o el último que quede). Sin ninguno devuelve `null`: el
+ * contenedor no se enfoca (no es un control y sumaría una parada), y el navegador sigue desde donde estaba el aviso.
+ * Lo usa también `dismiss.ts` para el botón de cerrar; con algo que no es un aviso devuelve `null`.
+ */
+export function focoTrasDescartar(aviso: HTMLElement): HTMLElement | null {
+    const caja = aviso.closest(CONTENEDOR);
+    if (!caja) return null;
+    const previo = focoPrevio;
+    if (previo instanceof HTMLElement && previo.isConnected && previo !== document.body && !caja.contains(previo)) return previo;
+    const vecinos = [...caja.querySelectorAll<HTMLElement>(`[${P}toast]`)]
+        .filter((a) => a !== aviso && !a.hidden && a.querySelector('button:not([disabled])'));
+    const siguiente = vecinos.find((a) => aviso.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return (siguiente ?? vecinos[vecinos.length - 1])?.querySelector<HTMLElement>('button:not([disabled])') ?? null;
+}
 
 function alFrente(caja: HTMLElement): void {
     if (typeof caja.showPopover !== 'function') return;
@@ -123,7 +145,10 @@ function cablear(el: HTMLElement): HTMLElement {
     }, true);
     el.addEventListener('pointerenter', () => ponerPausa('puntero', true));
     el.addEventListener('pointerleave', () => ponerPausa('puntero', false));
-    el.addEventListener('focusin', () => ponerPausa('foco', true));
+    el.addEventListener('focusin', (e) => {
+        if (!el.contains(e.relatedTarget as Node | null)) focoPrevio = e.relatedTarget as Element | null;
+        ponerPausa('foco', true);
+    });
     el.addEventListener('focusout', (e) => {
         if (!el.contains(e.relatedTarget as Node | null)) ponerPausa('foco', false);
     });
@@ -316,6 +341,39 @@ export function alHacerClick(destino: Element): boolean {
     return true;
 }
 
+/**
+ * Escape descarta el aviso más reciente que se pueda cerrar, sin mover el foco (WCAG 2.2, 2.4.11: el aviso puede
+ * tapar el control enfocado y quien no usa puntero no tiene otra forma de apartarlo sin avanzar el foco). Cede la
+ * tecla mientras haya un diálogo modal, un popover o un control desplegado: ese Escape es de ellos. Un aviso sin
+ * botón de cerrar (el que espera una promesa) no se descarta.
+ */
+export function alPresionarTecla(destino: Element, tecla: string): boolean {
+    if (tecla !== 'Escape') return false;
+    if (destino.closest('[aria-expanded="true"]') || hayCapaAbierta()) return false;
+    let ultimo: HTMLElement | undefined;
+    let id = -Infinity;
+    for (const a of document.querySelectorAll<HTMLElement>(`${CONTENEDOR} [${P}toast]`)) {
+        if (a.hidden || !a.querySelector(`[${P}dismiss]`)) continue;
+        const n = Number(a.getAttribute(`${P}toast-id`));
+        if (n >= id) { id = n; ultimo = a; }
+    }
+    if (!ultimo) return false;
+    quitar(ultimo);
+    return true;
+}
+
+function hayCapaAbierta(): boolean {
+    for (const d of document.querySelectorAll<HTMLElement>('dialog[open]')) {
+        try { if (d.matches(':modal')) return true; } catch { /* sin :modal */ }
+    }
+    try {
+        for (const p of document.querySelectorAll<HTMLElement>('[popover]:popover-open')) {
+            if (!p.matches(CONTENEDOR)) return true;
+        }
+    } catch { /* sin :popover-open */ }
+    return false;
+}
+
 /** Cierra todos los toasts visibles. */
 export function clearToasts(): void {
     for (const a of avisos.values()) clearTimeout(a.handle);
@@ -327,6 +385,8 @@ export function clearToasts(): void {
 
 export const ficha = {
     alHacerClick,
+    alPresionarTecla,
+    focoTrasDescartar,
     preparar,
     CONTENEDOR,
 };

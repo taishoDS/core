@@ -3,6 +3,7 @@ import { clampMenuPosition } from './logica/context-menu';
 import { menuKeyAction } from './logica/menu';
 import { P, avisar } from './dom';
 import { setVars } from './vars';
+import { anclar, soltar } from './anclado';
 
 const raizDe = (el: Element) => el.closest<HTMLElement>(`[${P}menu]`);
 const focoPrevio = new WeakMap<HTMLElement, HTMLElement>();
@@ -32,6 +33,7 @@ export function abrir(raiz: HTMLElement, abierto: boolean, en?: { x: number; y: 
     }
     trigger?.setAttribute('aria-expanded', String(abierto));
     raiz.classList.toggle('is-open', abierto);
+    if (!abierto) soltar(panel);
 
     if (abierto) {
         if (!trigger && document.activeElement instanceof HTMLElement) focoPrevio.set(raiz, document.activeElement);
@@ -45,6 +47,8 @@ export function abrir(raiz: HTMLElement, abierto: boolean, en?: { x: number; y: 
             );
             panel.classList.add('is-placed');
             setVars(panel, { '--ts-overlay-x': `${x}px`, '--ts-overlay-y': `${y}px` });
+        } else if (trigger) {
+            anclar(panel, raiz);
         }
         items(raiz)[0]?.focus();
     } else if (devolverFoco) {

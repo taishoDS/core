@@ -7,6 +7,12 @@ export type DensitySizes = Partial<Record<'xs' | 'sm' | 'md' | 'lg', number>>;
 /** Los gaps y spaces del modo compact que un tema cambia (sólo los nombres de fábrica: los que suma `extend` no se compactan). */
 export interface CompactSpacing { gaps?: Record<string, string>; spaces?: Record<string, string> }
 
+/** Valor de un token de componente: uno solo, o uno por densidad (el compacto sale con los demás valores compactos). */
+export type ValorToken = string | { comfortable: string; compact: string };
+
+/** Qué es un token de componente: se usa para rechazar un valor de otro tipo y para saber qué control mostrar. */
+export type TipoToken = 'color' | 'length' | 'duration';
+
 /**
  * Definición de un tema. Solo cambia VALORES (hex), nunca el vocabulario de
  * slots. Mismo vocabulario en todos los temas = `base.css` no se infla.
@@ -25,6 +31,24 @@ export interface ThemeDef {
      * y se avisa; si llega con los dos, queda exacto y se informa.
      */
     seedFit?: Record<string, 'shift' | 'keep'>;
+    /**
+     * Cómo llega el tema a 7:1 en el modo de más contraste (`prefers-contrast: more`). Sin la clave: `adjust: 'aliases'`
+     * y el contraste antes que el color exacto. Si la config usa `contrastMode: 'off'`, no hace nada.
+     */
+    moreContrast?: {
+        /**
+         * 'aliases' (predeterminado): las escalas no cambian; se mueven el texto de cada paso, los textos semánticos, los
+         * contornos y el foco, y el sólido como mucho un paso. 'scales': además rehace los pasos medios (500, 600) con el
+         * mismo tono y croma.
+         */
+        adjust?: 'aliases' | 'scales';
+        /**
+         * Por color, como `seedFit`: 'keep' deja el color exacto también en este modo; 'shift' deja que el contraste lo
+         * mueva. Sin entrada: 'shift'. Con 'aliases', 'keep' protege el sólido (no se corre al paso vecino); con 'scales',
+         * además el paso que ocupa la semilla (no se rehace).
+         */
+        seedFit?: Record<string, 'shift' | 'keep'>;
+    };
     /**
      * Color del relleno de los botones primarios, casillas, radios e interruptores: un ROL, no una familia de paleta (como
      * `focusRing`). Hex u oklch. No genera `primary-100…1000` ni clases `ts-bg-primary-N`: sólo las variables
@@ -52,10 +76,18 @@ export interface ThemeDef {
      * `extend.radius` toman la forma pero no suben. Sin soporte, todo queda redondo con los radios de siempre.
      */
     cornerShape?: 'round' | 'squircle';
+    /**
+     * Forma de los controles (`--ts-control-radius`): `'scale'` (por defecto) deja a cada control con el radio de la escala; `'pill'` los pone
+     * en píldora (radio completo): Button, Input, Select, Combobox, DatePicker, NumberInput, SegmentedControl, Tabs con fondo, NavBar y Tag.
+     * Los contenedores (tarjetas, menús, tablas, Textarea) siguen con la escala de `radius`.
+     */
+    controlShape?: 'scale' | 'pill';
     /** Ancho de borde/anillo/contorno (`--ts-border-width-N`): 1/2/3/4. */
     borderWidths?: Record<string, string>;
     /** Desenfoque (`--ts-blur-*`): none/sm/md/lg/xl. */
     blurs?: Record<string, string>;
+    /** Plantillas de columnas con nombre (`--ts-grid-cols-*`, clase `grid-cols-<nombre>`): cambia el valor de las que `extend.gridCols` declaró; el nombre se suma allá. */
+    gridCols?: Record<string, string>;
     /** Capas z-index semánticas (`--ts-z-*`): base/raised/pinned/…/dialog. */
     zIndex?: Record<string, string>;
     /** Opacidad (`--ts-opacity-*`): escalones 0..100 y el rol `muted`. */
@@ -74,10 +106,12 @@ export interface ThemeDef {
     /** Anchos de viewport (`--ts-screen-*`): sm/md/lg/xl. Sólo mueve `ts-max-w-screen-*`; los cortes de componentes quedan en el valor por defecto. */
     screens?: Record<string, string>;
     /**
-     * Tokens de los componentes que aporta una extensión: `components['<slug>']` cambia sus tokens
-     * (`--ts-<primera raíz>-<clave>`). Sólo valen las claves que la extensión declara; sin la extensión instalada, es un error.
+     * Tokens de componente: `components['<slug>']` cambia los de un componente del Core o de una extensión
+     * (`--ts-<primera raíz>-<clave>`). Sólo valen las claves que el componente declara; si el slug no es del Core ni de una extensión instalada, es un error.
+     * Un valor es un texto o `{ comfortable, compact }` (el compacto sale con la densidad compacta). Si el componente declara el tipo de la clave
+     * (color, medida o duración), un valor de otro tipo es un error; si declara un par de color y el tema cambia una de las dos claves, el par se mide.
      */
-    components?: Record<string, Record<string, string>>;
+    components?: Record<string, Record<string, ValorToken>>;
     /**
      * Color del aro de foco (`--ts-focus-ring-color`): lo usan `ts-focus-ring`, el foco de los thumbs y el
      * `:focus-visible` general. CSS válido (ej. 'var(--color-brand-300)'). De ese color salen la línea y el halo del foco. Si se omite, la marca del tema.

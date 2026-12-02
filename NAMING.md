@@ -110,7 +110,7 @@ regla sale detrás de `:where(.ts)`:
 ```html
 <button class="ts button variant-primary">       <!-- la llave `ts` va en el MISMO elemento que la clase del DS -->
                                                  <!-- => :where(.ts).button.variant-primary -->
-<p class="ts md:hidden">                         <!-- @media (width >= 48rem) { :where(.ts).md\:hidden } -->
+<p class="ts md:hidden">                         <!-- @media (width >= 768px) { :where(.ts).md\:hidden } -->
 <section class="ts compact">                     <!-- el contexto también lleva `ts` en su propio elemento; afecta a los descendientes con su propia llave -->
 ```
 
@@ -169,7 +169,7 @@ el modo oscuro lo resuelve el tema con tokens, no una variante por clase.
 | `group-<estado>:` · `peer-<estado>:` | un ancestro `group` o un hermano anterior `peer` está en ese estado; vale cualquiera de los estados de arriba | `group-hover:ts-underline` |
 | `print:` | `@media print` | `print:ts-hidden` |
 | `sm:` `md:` `lg:` `xl:` (y los de `extend.screens`) | `@media (width >= …)` | `md:ts-flex` |
-| `@sm:` … `@7xl:` | `@container (width >= …)`: 24, 28, 32, 36, 42, 48, 56, 64, 72 y 80rem | `@2xl:ts-flex` |
+| `@3xs:` `@2xs:` `@xs:` `@sm:` `@md:` `@lg:` `@xl:` (y los de `extend.containers`) | `@container (width >= …)`: 256, 384, 512, 640, 768, 1024 y 1280 px (de la escala de tamaños y de los `screens`, no de rem) | `@xs:ts-flex` |
 
 - **Orden canónico:** pantalla o contenedor, después `print:`, después `group-*` o `peer-*`, después el estado propio y al
   final la clase (`md:print:hover:ts-underline`). A lo sumo uno de cada tipo y tres segmentos en total. Cada regla tiene un solo nombre: `md:hover:ts-flex` existe y la misma cadena al revés
@@ -288,9 +288,12 @@ Cada fila es un prefijo de la lista cerrada. Los marcados "legado" ya no se emit
 | `line-clamp` | line-clamp | entero, `none` | `ts-line-clamp-1` |  |
 | `valign` | vertical-align | `baseline`, `top`, `middle`, `bottom` | `ts-valign-middle` |  |
 | `color` | color | color del vocabulario, `white`, `black` | `ts-color-white` |  |
-| `bg` | background-color | color del vocabulario, `white`, `black`, `transparent`, `glow-brand`, `glow-accent`, `highlight`, `highlight-strong` | `ts-bg-glow-brand` |  |
+| `bg` | background-color / background-image (gradiente) | color del vocabulario, `white`, `black`, `transparent`, `glow-brand`, `glow-accent`, `highlight`, `highlight-strong`, `linear-to-t`, `linear-to-b`, `linear-to-s`, `linear-to-e` | `ts-bg-glow-brand` |  |
+| `from` | parada inicial del gradiente | color del vocabulario, `white`, `black`, `transparent` | `ts-from-transparent` |  |
+| `via` | parada intermedia del gradiente | color del vocabulario, `white`, `black`, `transparent` | `ts-via-transparent` |  |
+| `to` | parada final del gradiente | color del vocabulario, `white`, `black`, `transparent` | `ts-to-transparent` |  |
 | `accent` | accent-color | `brand`, `accent`, `auto` | `ts-accent-brand` |  |
-| `border` | border | color del vocabulario o `<ancho>-<color>`, `none`, `transparent`, `separator` | `ts-border-none` |  |
+| `border` | border | color del vocabulario o `<ancho>-<color>`, `none`, `transparent`, `separator`, `solid`, `dashed`, `dotted` | `ts-border-none` |  |
 | `border-t` | border-top | color del vocabulario o `<ancho>-<color>`, `none`, `transparent`, `0` | `ts-border-t-background-100` |  |
 | `border-b` | border-bottom | color del vocabulario o `<ancho>-<color>`, `none`, `transparent`, `0` | `ts-border-b-background-100` |  |
 | `border-s` | border-inline-start | color del vocabulario o `<ancho>-<color>`, `none`, `transparent`, `0` | `ts-border-s-background-100` |  |
@@ -303,7 +306,7 @@ Cada fila es un prefijo de la lista cerrada. Los marcados "legado" ya no se emit
 | `ring` | box-shadow | color del vocabulario | `ts-ring-background-100` |  |
 | `ring-shadow` | box-shadow | `<talle de shadow>-<color>` | `ts-ring-shadow-sm-background-100` |  |
 | `focus-ring` | color del foco | familia de color (sin paso), `primary` | `ts-focus-ring-brand` |  |
-| `divide` | border-width (hijos) | `x`, `y` | `ts-divide-y` |  |
+| `divide` | border-width (hijos) / estilo del trazo | `x`, `y`, `dashed`, `dotted` | `ts-divide-y` |  |
 | `radius` | border-radius | escala `radius` | `ts-radius-none` |  |
 | `radius-ss` | border-radius (esquina lógica) | `inherit` | `ts-radius-ss-inherit` |  |
 | `radius-se` | border-radius (esquina lógica) | `inherit` | `ts-radius-se-inherit` |  |
@@ -350,6 +353,14 @@ Cada fila es un prefijo de la lista cerrada. Los marcados "legado" ya no se emit
 | `cursor` | cursor | `pointer`, `not-allowed`, `default`, `wait`, `grab`, `grabbing`, `col-resize`, `row-resize`, `ew-resize`, `ns-resize`, `nwse-resize`, `nesw-resize`, `cell` | `ts-cursor-pointer` |  |
 | `select` | user-select | `none`, `text`, `all`, `auto` | `ts-select-none` |  |
 | `pointer-events` | pointer-events | `none`, `auto` | `ts-pointer-events-none` |  |
+| `scroll-pt` | scroll-padding-block-start | ritmo (`none`…`double`) o px | `ts-scroll-pt-none` |  |
+| `scroll-pb` | scroll-padding-block-end | ritmo (`none`…`double`) o px | `ts-scroll-pb-none` |  |
+| `scroll-ps` | scroll-padding-inline-start | ritmo (`none`…`double`) o px | `ts-scroll-ps-none` |  |
+| `scroll-pe` | scroll-padding-inline-end | ritmo (`none`…`double`) o px | `ts-scroll-pe-none` |  |
+| `scroll-mt` | scroll-margin-block-start | ritmo (`none`…`double`) o px | `ts-scroll-mt-none` |  |
+| `scroll-mb` | scroll-margin-block-end | ritmo (`none`…`double`) o px | `ts-scroll-mb-none` |  |
+| `scroll-ms` | scroll-margin-inline-start | ritmo (`none`…`double`) o px | `ts-scroll-ms-none` |  |
+| `scroll-me` | scroll-margin-inline-end | ritmo (`none`…`double`) o px | `ts-scroll-me-none` |  |
 | `snap` | scroll-snap-* | `x`, `y`, `both`, `none`, `start`, `center`, `end`, `align-none` | `ts-snap-x` |  |
 | `appearance` | appearance | `none` | `ts-appearance-none` |  |
 | `scheme` | color-scheme + color | `dark`, `light` | `ts-scheme-light` |  |
@@ -363,7 +374,7 @@ Cada fila es un prefijo de la lista cerrada. Los marcados "legado" ya no se emit
 | `animate` | animation | `spin` | `ts-animate-spin` |  |
 | `scale` | transform: scale | entero, `var` | `ts-scale-60` |  |
 | `origin` | transform-origin | `top-left` | `ts-origin-top-left` |  |
-| `rotate` | transform: rotate | entero | `ts-rotate-180` |  |
+| `rotate` | rotate | entero, `var`, `neg-` opcional | `ts-rotate-0` |  |
 <!-- prefijos:fin -->
 
 ## Palabras solas y utilidades propias (generada)

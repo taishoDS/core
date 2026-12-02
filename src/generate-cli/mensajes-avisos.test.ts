@@ -99,10 +99,10 @@ describe('avisos en inglés', () => {
 		escribir('src/a.css', 'a { color: var(--color-brnd-500); }\n');
 		await runCheck({ lang: 'en' });
 		expect(salida).toEqual([
-			'src/a.css:1:12  unknown-var  "var(--color-brnd-500)" isn\'t defined in the theme. Did you mean "--color-brand-500"?',
-			'src/a.svelte:1:13  legacy-prefix  "ts-flex" has the old `ts-` prefix and no longer applies any style. Write "flex" with the `ts` class on the same element.',
-			'src/a.svelte:2:16  unknown-class  "gap-bse" isn\'t a DS class, so it isn\'t emitted. Did you mean "gap-base"?',
-			'taisho check: 2 files checked, 3 warnings.',
+			'src/a.css:1:12  error  unknown-var  "var(--color-brnd-500)" isn\'t defined in the theme. Did you mean "--color-brand-500"?',
+			'src/a.svelte:1:13  error  legacy-prefix  "ts-flex" has the old `ts-` prefix and no longer applies any style. Write "flex" with the `ts` class on the same element.',
+			'src/a.svelte:2:16  error  unknown-class  "gap-bse" isn\'t a DS class, so it isn\'t emitted. Did you mean "gap-base"?',
+			'taisho check: 2 files checked, 3 errors, 0 warnings.',
 		]);
 
 		const json = async (lang: 'es' | 'en') => {

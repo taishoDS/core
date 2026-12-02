@@ -1,6 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { P, avisar, contenedor, mostrar, partes } from './dom';
-import { nextIndex } from './roving';
+import { P, avisar, contenedor, esRtl, mostrar, moverFoco, partes } from './dom';
 import { setVars } from './vars';
 
 const observadores = new WeakMap<HTMLElement, ResizeObserver>();
@@ -23,7 +22,7 @@ function geometria(lista: HTMLElement, tab: HTMLElement): Record<`--ts-tabs-${st
             '--ts-tabs-h': String(t.height / e),
         };
     }
-    const rtl = getComputedStyle(lista).direction === 'rtl';
+    const rtl = esRtl(lista);
     const origen = caja.left + (lista.clientLeft + (rtl ? lista.clientWidth : 0)) * e;
     return {
         '--ts-tabs-x': `${((rtl ? t.right : t.left) - origen) / e + lista.scrollLeft}px`,
@@ -137,17 +136,14 @@ export function alPresionarTecla(destino: Element, tecla: string): boolean {
 
     const lista = tab.closest<HTMLElement>('[role="tablist"]');
     const orientation = lista?.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal';
-    const rtl = !!lista && getComputedStyle(lista).direction === 'rtl';
-    const tabs = navegables(raiz);
-    const idx = tabs.indexOf(tab);
-    const destinoIdx = nextIndex(tecla, idx, tabs.length, { orientation, rtl });
-    if (destinoIdx === null || idx < 0) return false;
-
-    const siguiente = tabs[destinoIdx];
-    siguiente.focus();
-    const valor = siguiente.getAttribute(`${P}value`);
-    if (valor !== null) activar(raiz, valor);
-    return true;
+    return moverFoco(navegables(raiz), tab, tecla, {
+        orientation,
+        rtl: !!lista && esRtl(lista),
+        alLlegar: (siguiente) => {
+            const valor = siguiente.getAttribute(`${P}value`);
+            if (valor !== null) activar(raiz, valor);
+        },
+    });
 }
 
 export const ficha = {

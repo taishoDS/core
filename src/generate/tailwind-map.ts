@@ -20,6 +20,14 @@ export interface Fila {
     nota?: string;
 }
 
+/** Una clase de columnas de Tailwind que no es un conteo: `grid-cols-[a_b]`, `grid-cols-subgrid`, `grid-cols-none`. `value` ya trae los `_` pasados a espacios; `name` sólo en las palabras (la clase queda con su nombre). */
+export function plantillaGridCols(clase: string): { value: string; name?: string } | undefined {
+    const arbitraria = /^grid-cols-\[(.+)\]$/.exec(clase);
+    if (arbitraria) return { value: arbitraria[1].replaceAll('_', ' ') };
+    const palabra = /^grid-cols-(subgrid|none)$/.exec(clase);
+    return palabra ? { value: palabra[1], name: palabra[1] } : undefined;
+}
+
 export interface SinEquivalente {
     clases: string[];
     motivo: string;
@@ -95,6 +103,8 @@ const BLURS: Record<string, number> = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '2
 const SOMBRAS = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
 const PANTALLAS: Record<string, number> = { sm: 640, md: 768, lg: 1024, xl: 1280, '2xl': 1536 };
 
+const LOGICO_GRADIENTE = 'sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos';
+const DIVIDE_OTRO_VALOR = 'misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho (1px) y toma el color de `divide-<color>`, que no existe en el DS';
 const PALABRAS: [string, string, string, string?, boolean?][] = [
     ...['block', 'inline-block', 'inline', 'flex', 'inline-flex', 'grid', 'inline-grid', 'contents', 'hidden'].map((c): [string, string, string] => [c, c, 'display']),
     ...['static', 'fixed', 'absolute', 'relative', 'sticky'].map((c): [string, string, string] => [c, c, 'posición']),
@@ -126,6 +136,18 @@ const PALABRAS: [string, string, string, string?, boolean?][] = [
     ['transition-all', 'transition-all', 'movimiento', 'misma intención, otra implementación: anima el fondo, el color, la sombra y el transform con la duración `fast` del tema, no todas las propiedades', false],
     ['transition-none', 'transition-none', 'movimiento', 'misma intención, otra implementación: además de no animar nada pone la duración en 0s; Tailwind sólo quita la propiedad animada', false],
     ['outline-none', 'outline-none', 'interacción', 'quita también el contorno del foco (`:focus-visible`): sin otro indicador de foco, el teclado queda sin referencia'],
+    ...['0', '45', '90', '180'].map((n): [string, string, string] => [`rotate-${n}`, `rotate-${n}`, 'transformación']),
+    ...['45', '90'].map((n): [string, string, string] => [`-rotate-${n}`, `rotate-neg-${n}`, 'transformación']),
+    ['-rotate-180', 'rotate-180', 'transformación', '-180° y 180° dan el mismo giro', false],
+    ...['from', 'via', 'to'].flatMap((p) => ['transparent', 'white', 'black'].map((c): [string, string, string] => [`${p}-${c}`, `${p}-${c}`, 'gradiente'])),
+    ['divide-x', 'divide-x', 'borde', DIVIDE_OTRO_VALOR, false],
+    ['divide-y', 'divide-y', 'borde', DIVIDE_OTRO_VALOR, false],
+    ...['dashed', 'dotted'].flatMap((v): [string, string, string, string, boolean][] => [[`divide-${v}`, `divide-${v}`, 'borde', 'el estilo del trazo de los divisores: va en el contenedor, junto a `divide-x` o `divide-y`', false]]),
+    ...['solid', 'dashed', 'dotted'].map((v): [string, string, string, string, boolean] => [`border-${v}`, `border-${v}`, 'borde', 'va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden', false]),
+    ...['t', 'b'].flatMap((d): [string, string, string][] => [[`bg-linear-to-${d}`, `bg-linear-to-${d}`, 'gradiente'], [`bg-gradient-to-${d}`, `bg-linear-to-${d}`, 'gradiente']]),
+    ...([['r', 'e'], ['l', 's']] as const).flatMap(([fisico, logico]): [string, string, string, string][] => [
+        [`bg-linear-to-${fisico}`, `bg-linear-to-${logico}`, 'gradiente', LOGICO_GRADIENTE], [`bg-gradient-to-${fisico}`, `bg-linear-to-${logico}`, 'gradiente', LOGICO_GRADIENTE],
+    ]),
 
     ...['normal', 'nowrap', 'pre', 'pre-line', 'pre-wrap'].map((v): [string, string, string] => [`whitespace-${v}`, `whitespace-${v}`, 'texto']),
     ...['break-words', 'break-all', 'break-normal'].map((c): [string, string, string] => [c, c, 'texto']),
@@ -154,18 +176,22 @@ const PREFIJOS_COLOR: { tailwind: string; taisho: string; nota?: string }[] = [
     { tailwind: 'bg', taisho: 'bg' },
     { tailwind: 'text', taisho: 'color' },
     { tailwind: 'border', taisho: 'border', nota: 'además del color dibuja el borde: 1px sólido (`border-gray-200` de Tailwind sólo pinta el color y necesita `border` para verse)' },
+    { tailwind: 'from', taisho: 'from', nota: 'parada inicial del gradiente: hace falta `bg-linear-to-*` para que se vea' },
+    { tailwind: 'via', taisho: 'via', nota: 'parada intermedia del gradiente: hace falta `bg-linear-to-*` para que se vea' },
+    { tailwind: 'to', taisho: 'to', nota: 'parada final del gradiente: hace falta `bg-linear-to-*` para que se vea' },
     { tailwind: 'ring', taisho: 'ring', nota: 'además del color dibuja el aro: 1px (`ring-blue-500` de Tailwind sólo pinta el color y necesita `ring-N` para verse)' },
 ];
 
 const NO_CUBIERTO: SinEquivalente[] = [
-    { clases: ['p-[13px]', 'w-[calc(100%-2rem)]', 'bg-[#1da1f2]'], motivo: 'valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (taisho.user.ts) o una utilidad propia en `utilities`' },
+    { clases: ['p-[13px]', 'w-[calc(100%-2rem)]', 'bg-[#1da1f2]'], motivo: 'valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (`extend`) o una utilidad propia en `utilities`' },
+    { clases: ['grid-cols-[minmax(0,2fr)_7rem_7rem]', 'grid-cols-subgrid', 'grid-cols-none'], motivo: 'una plantilla de columnas propia no viene de fábrica: se declara en `extend.gridCols` (`{ \'form-row\': \'minmax(0,2fr) 7rem 7rem\' }`, con `_` pasado a espacios) y se usa como `grid-cols-form-row`; `subgrid` y `none` se declaran igual (`{ subgrid: \'subgrid\' }`) y la clase queda con el mismo nombre' },
     { clases: ['data-[open]:*', 'aria-[sort=up]:*', 'has-*:*', 'not-*:*', 'first:*', 'odd:*', 'focus-within:*', 'motion-*:*', 'supports-*:*'], motivo: 'variantes fuera de la lista cerrada: las de estado que existen son hover, focus, focus-visible, active, disabled, checked, invalid, group-*, peer-*, aria-<estado>, data-<nombre> (sólo presencia) y print; para lo demás, una clase propia en tu CSS' },
     { clases: ['dark:*'], motivo: 'no hay variante `dark:`: el oscuro sale del tema (`light-dark()`, `createTheme`), no de una clase por elemento' },
     { clases: ['space-x-*', 'space-y-*'], motivo: 'no existen; se reemplazan por `gap-*` en el contenedor flex/grid' },
-    { clases: ['rotate-0', 'rotate-1', 'rotate-2', 'rotate-3', 'rotate-6', 'rotate-12', 'rotate-45', 'rotate-90'], motivo: 'sólo existe `rotate-180`: no hay otros giros; para otro ángulo, una utilidad propia en `utilities`' },
-    { clases: ['border-solid', 'border-dashed', 'border-dotted', 'border-double', 'border-hidden'], motivo: 'el estilo del borde no es una clase aparte: los bordes de TaishoDS son sólidos; para guiones o puntos, una utilidad propia en `utilities`' },
+    { clases: ['rotate-1', 'rotate-2', 'rotate-3', 'rotate-6', 'rotate-12', '-rotate-1', '-rotate-2', '-rotate-3', '-rotate-6', '-rotate-12'], motivo: 'el giro tiene pasos fijos: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45` y `rotate-neg-90`; para otro ángulo, `rotate-var` con `--ts-rotate: 30deg`' },
+    { clases: ['border-double', 'border-hidden'], motivo: 'el estilo del borde es `border-solid`, `border-dashed` o `border-dotted`; para otro, una utilidad propia en `utilities`' },
     { clases: ['grayscale', 'grayscale-0', 'invert', 'invert-0', 'sepia', 'sepia-0'], motivo: 'no hay filtros de color: sólo `blur-*` y `backdrop-blur-*`; para otro filtro, una utilidad propia en `utilities`' },
-    { clases: ['bg-gradient-to-*', 'bg-linear-*'], motivo: 'no hay gradientes: el fondo es un color de la escala; para un gradiente, una utilidad propia en `utilities`' },
+    { clases: ['bg-gradient-to-tr', 'bg-gradient-to-tl', 'bg-gradient-to-br', 'bg-gradient-to-bl', 'bg-linear-45', 'bg-linear-90', 'bg-linear-180', 'bg-radial', 'bg-conic'], motivo: 'los gradientes son lineales hacia arriba, abajo, el inicio o el fin (`bg-linear-to-t|b|s|e`) con paradas de color (`from-*`, `via-*`, `to-*`): no hay diagonales, ángulos, radiales ni cónicos; para eso, una utilidad propia en `utilities`' },
     { clases: ['border-0', 'border-8', 'border-t', 'border-b', 'border-l', 'border-r', 'border-x', 'border-y'], motivo: 'el ancho `border-N` (1 a 4) dibuja los cuatro lados y `border-none` lo quita: no hay `border-0` ni `border-8`, ni un lado o un eje sin número; el de un solo lado (`border-t-N`) sólo fija el ancho y el trazo lo dibuja `border-t-<familia>-<n>`' },
     { clases: ['transition'], motivo: 'no hay una `transition` sola: se elige la propiedad (`transition-colors`, `transition-opacity`, `transition-shadow`, `transition-transform`, `transition-all`); `duration-*` y `ease-*` fijan la duración y la curva, y los componentes ya traen su transición; para otra propiedad, una utilidad propia en `utilities`' },
     { clases: ['ring', 'ring-0', 'ring-8', 'ring-inset'], motivo: 'el anillo va de 1 a 4 (`ring-1`…`ring-4`): no hay `ring` sin número, `ring-0`, `ring-8` ni `ring-inset`; el anillo de foco lo pone el reset (`:focus-visible`) y cada componente' },

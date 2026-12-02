@@ -2,17 +2,20 @@
 export interface ThemeDef {
     colors: { brand: string; [slot: string]: string };
     seedFit?: Record<string, 'shift' | 'keep'>;
+    moreContrast?: { adjust?: 'aliases' | 'scales'; seedFit?: Record<string, 'shift' | 'keep'> };
     primary?: string;
     states?: Record<string, string>;
     fonts?: Partial<Record<'sans' | 'mono' | 'display', string>>;
     radius?: Record<string, string>;
     cornerShape?: 'round' | 'squircle';
+    controlShape?: 'scale' | 'pill';
     borderWidths?: Record<string, string>;
     blurs?: Record<string, string>;
+    gridCols?: Record<string, string>;
     zIndex?: Record<string, string>;
     opacities?: Record<string, string>;
     screens?: Record<string, string>;
-    components?: Record<string, Record<string, string>>;
+    components?: Record<string, Record<string, string | { comfortable: string; compact: string }>>;
     focusRing?: string;
     contrastThreshold?: string;
     spotlight?: { light?: string; dark?: string };

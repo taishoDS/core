@@ -105,7 +105,7 @@ describe('sin claves nuevas la config se comporta igual', () => {
 });
 
 describe('aviso border-width-zero (no bloquea)', () => {
-    const modelo = (def: Partial<ThemeDef>) => resolveThemeTokens({ name: 'mio', group: 'root', def: { ...MIO, ...def } }, {}, defaultStates);
+    const modelo = (def: Partial<ThemeDef>) => resolveThemeTokens({ name: 'mio', group: 'root', def: { ...MIO, ...def } }, {}, defaultStates, undefined, undefined, 'off');
     it('borderWidths 1 o 4 en 0 avisa, sin lanzar; 2 y 3 no', () => {
         expect(modelo({ borderWidths: { '1': '0px', '4': '0' } }).warnings.map((a) => a.code)).toEqual(['border-width-zero', 'border-width-zero']);
         expect(modelo({ borderWidths: { '2': '0px', '3': '0px' } }).warnings).toEqual([]);

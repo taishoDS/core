@@ -1,0 +1,58 @@
+{
+  "nombre": "Carousel",
+  "guia": {
+    "what": "A row of slides you go through one at a time (or several at a time): previous and next buttons, one dot per page, and, if requested, automatic rotation with a pause button. It scrolls with native scroll-snap, so it also moves with a finger, the wheel, or the keyboard on the track.",
+    "whenUse": [
+      "Several items of equal weight compete for the same spot, and seeing one at a time is enough: announcements, project templates, screenshots of a deployment.",
+      "The order matters little, and any slide can be reached with the dots.",
+      "On narrow screens a row of cards has to fit without shrinking: two per view when the carousel has room (`@xs:w-1/2`, from 512 px of its own width) and one in a narrow column."
+    ],
+    "whenAvoid": [
+      "The content matters and nobody should miss it. What’s out of view is rarely seen → `card` in a `grid`.",
+      "They’re different sections of the same thing (Overview, Activity, Settings) → `tabs`.",
+      "They’re steps with an order to follow → `stepper`.",
+      "It’s a long list of data to compare → `table` or `pagination`."
+    ],
+    "dos": [
+      "The `aria-label` says what it shows (“News”, “Team projects”), without the word “carousel”: the role already announces it.",
+      "Automatic rotation is for short notices with a long interval (5 seconds or more). It leaves time to read, and the pause button comes first.",
+      "Each slide makes sense on its own. Someone who lands on the third one hasn’t seen the first two."
+    ],
+    "donts": [
+      "Don’t hide a primary action in a slide that isn’t in view.",
+      "Don’t add automatic rotation to a carousel with forms or links people need to use.",
+      "Don’t overlay the controls on the slides. They cover the content and the focus."
+    ],
+    "related": [
+      "card",
+      "grid",
+      "tabs",
+      "stepper",
+      "table",
+      "pagination"
+    ]
+  },
+  "teclado": [
+    {
+      "keys": "Tab",
+      "action": "Moves through the rotation button (first), previous, next, the track, and the list of dots, which is a single stop. With keyboard focus inside, rotation stops and doesn’t resume on its own."
+    },
+    {
+      "keys": "Enter / Space",
+      "action": "On the rotation button, starts or stops it. On previous or next, changes the slide and focus stays on the button (at an end nothing happens)."
+    },
+    {
+      "keys": "→ ←",
+      "action": "On a dot: they move to the next and previous dot and select it (the slide follows focus, as in Tabs). They stop at the ends; with loop they wrap around. On an RTL page they swap: ← moves forward and → moves back."
+    },
+    {
+      "keys": "Home / End",
+      "action": "On a dot: first and last page."
+    },
+    {
+      "keys": "→ ← on the track",
+      "action": "The track is a Tab stop and scrolls with the browser’s arrow keys; the slide left in view becomes the current one."
+    }
+  ],
+  "nucleo": "The current slide, the dots, the ends, and automatic rotation are state. Without JS the track is a scroll-snap row you can scroll, with no buttons or dots. Shows the controls and the dots, clones the model dot up to the number of pages (one per group of slides in view), and names each slide “2 of 5” if it has no `aria-label`. An `IntersectionObserver` tracks the current one; a `ResizeObserver` recalculates the pages when the width changes, and if the dots don’t fit they become a “3 / 12” counter. At the ends, previous and next get `aria-disabled` (unless `data-ts-carousel-loop` is set) and focus stays put. When a slide is reached, the `role=\"status\"` region (`data-ts-carousel-status`) says “Slide 3 of 5” or the slide’s own name; while rotating it stays quiet. With automatic rotation, the pause button changes its name and icon without being replaced, and the current dot fills up during the interval (no bar with reduced motion)."
+}

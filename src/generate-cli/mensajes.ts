@@ -144,7 +144,9 @@ Uso:
 	check: {
 		sinArchivos: (conContent: boolean) => `No hay archivos para revisar en ${conContent ? 'el `content` de tu config' : 'el proyecto'}. Se pasan rutas: taisho check src`,
 		ningunoCoincide: (ruta: string) => `Ningún archivo coincide con "${ruta}".`,
-		resumen: (archivos: number, avisos: number) => `taisho check: ${archivos} archivo(s) revisado(s), ${avisos} aviso(s).`,
+		resumen: (archivos: number, errores: number, avisos: number) => `taisho check: ${archivos} archivo(s) revisado(s), ${plural(errores, 'error', 'errores')}, ${plural(avisos, 'aviso', 'avisos')}.`,
+		severidad: { error: 'error', warning: 'aviso' },
+		masContrasteApagado: "ℹ Más contraste: apagado (`contrastMode: 'off'`). Quien activa «Aumentar contraste» en su sistema no ve cambios; el modo normal sigue garantizado.",
 	},
 	clasico: {
 		faltaFrom: 'Falta `--from classic` o `--from tailwind`: son los únicos orígenes que existen.',
@@ -334,7 +336,9 @@ Usage:
 	check: {
 		sinArchivos: (conContent) => `No files to check in ${conContent ? "your config's `content`" : 'the project'}. Pass paths, for example: taisho check src`,
 		ningunoCoincide: (ruta) => `No files match "${ruta}".`,
-		resumen: (archivos, avisos) => `taisho check: ${plural(archivos, 'file', 'files')} checked, ${plural(avisos, 'warning', 'warnings')}.`,
+		resumen: (archivos, errores, avisos) => `taisho check: ${plural(archivos, 'file', 'files')} checked, ${plural(errores, 'error', 'errors')}, ${plural(avisos, 'warning', 'warnings')}.`,
+		severidad: { error: 'error', warning: 'warning' },
+		masContrasteApagado: "ℹ Increased contrast: off (`contrastMode: 'off'`). People who turn on \"Increase contrast\" in their system see no change; the normal mode is still guaranteed.",
 	},
 	clasico: {
 		faltaFrom: 'Pass `--from classic` or `--from tailwind`. Those are the only sources.',

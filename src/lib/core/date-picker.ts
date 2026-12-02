@@ -54,7 +54,7 @@ import {
 } from './logica/date-picker';
 import { showClearButton } from './logica/input';
 import { setVars } from './vars';
-import { P, avisar, claseDS } from './dom';
+import { P, avisar, claseDS, esRtl } from './dom';
 import type { TsChangeDetail } from './eventos';
 import { localeDe } from './textos';
 import { fijar as fijarNumero } from './number-input';
@@ -715,7 +715,7 @@ export function alPresionarTecla(destino: Element, tecla: string, mayus = false)
 
     const actual = desdeIso(dia.getAttribute(`${P}value`));
     if (!actual) return false;
-    const siguiente = moveFocusByKey(tecla, actual, inicioSemana(raiz), getComputedStyle(dia).direction === 'rtl', mayus);
+    const siguiente = moveFocusByKey(tecla, actual, inicioSemana(raiz), esRtl(dia), mayus);
     if (!siguiente) return false;
 
     raiz.setAttribute(`${P}focused`, iso(siguiente));

@@ -18,6 +18,8 @@ export interface RovingOpciones {
     orientation?: 'horizontal' | 'vertical';
     /** Dirección de escritura de derecha a izquierda: ← avanza y → retrocede. */
     rtl?: boolean;
+    /** Da la vuelta al pasar del último al primero (y al revés). Por defecto `true`; con `false` las flechas frenan en el borde (Stepper, Carousel sin bucle). */
+    wrap?: boolean;
 }
 
 /**
@@ -29,8 +31,9 @@ export interface RovingOpciones {
  */
 export function nextIndex(key: string, current: number, total: number, opciones: RovingOpciones = {}): number | null {
     if (total <= 0) return null;
-    const { orientation, rtl = false } = opciones;
-    const paso = (delta: number): number => (current + delta + total) % total;
+    const { orientation, rtl = false, wrap = true } = opciones;
+    const paso = (delta: number): number =>
+        wrap ? (current + delta + total) % total : Math.min(Math.max(current + delta, 0), total - 1);
     switch (key) {
         case 'ArrowRight':
             return orientation === 'vertical' ? null : paso(rtl ? -1 : 1);

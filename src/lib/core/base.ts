@@ -21,6 +21,7 @@ import { ficha as scrollspy } from './scrollspy';
 import { ficha as segmented } from './segmented';
 import { ficha as sidebar } from './sidebar';
 import { ficha as spotlight } from './spotlight';
+import { ficha as sticky } from './sticky';
 import { ficha as tabs } from './tabs';
 import { ficha as fichaToast } from './toast';
 import { ficha as toggle } from './toggle';
@@ -45,6 +46,7 @@ interface Pesado {
 }
 
 const IMPORTAR: Record<string, () => Promise<Pesado>> = {
+    carousel: () => import('./pesados/carousel'),
     'command-palette': () => import('./pesados/command-palette'),
     'date-picker': () => import('./pesados/date-picker'),
     'file-upload': () => import('./pesados/file-upload'),
@@ -53,10 +55,12 @@ const IMPORTAR: Record<string, () => Promise<Pesado>> = {
     pagination: () => import('./pesados/pagination'),
     select: () => import('./pesados/select'),
     slider: () => import('./pesados/slider'),
+    stepper: () => import('./pesados/stepper'),
     table: () => import('./pesados/table'),
+    'toggle-group': () => import('./pesados/toggle-group'),
 };
 
-const LIVIANOS: Partial<Modulos> = { accordion, alertDialog, avatar, button, campo, clear, clipboard, dismiss, invokers, medidas, menu, opcion, overlays, progress, scrollspy, segmented, sidebar, spotlight, tabs, toast: fichaToast, toggle };
+const LIVIANOS: Partial<Modulos> = { accordion, alertDialog, avatar, button, campo, clear, clipboard, dismiss, invokers, medidas, menu, opcion, overlays, progress, scrollspy, segmented, sidebar, spotlight, sticky, tabs, toast: fichaToast, toggle };
 
 const POR_GANCHO = PESADOS.map(({ modulo, raices }: { modulo: NombreModulo; raices: readonly string[] }) => ({ archivo: archivoDe(modulo), selector: raices.map((r) => `[${r}]`).join(',') }));
 
@@ -153,11 +157,17 @@ function vigilar(root: Document | HTMLElement): void {
     observador.observe(root, { childList: true, subtree: true });
 }
 
+const DUENO = {};
+
 /**
  * Cablea el comportamiento del Core. Idempotente: llamarla de nuevo sobre la misma raíz no hace nada. `root` sirve para acotarla
  * a un shadow root o a un contenedor. La promesa se cumple cuando los módulos que la página necesita ya cargaron y pintaron.
  */
 export function init(root: Document | HTMLElement = document): Promise<void> {
+    // Dos copias de este archivo en la misma página (la misma base servida con dos URL) no cablean dos veces la misma raíz: cada clic se procesaría doble.
+    const duenos = ((globalThis as unknown as Record<symbol, WeakMap<object, object> | undefined>)[Symbol.for('taisho.core.init')] ??= new WeakMap());
+    if (duenos.get(root) && duenos.get(root) !== DUENO) return Promise.resolve();
+    duenos.set(root, DUENO);
     Object.assign(m, LIVIANOS);
     pedirAvisoVersiones(() => import('./pesados/key-warning'));
     if (root.getRootNode() === document) pedirAvisoLlave(() => import('./pesados/key-warning'));

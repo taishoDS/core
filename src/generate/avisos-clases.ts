@@ -2,8 +2,8 @@
 import { esModificador, escalasDe, modificadoresDeComponentes } from './naming-table';
 import { etiquetaEn } from './llave-scope';
 import { renombrar } from './naming-renames';
-import { vecino } from './resolve-extend';
-import { construirMapa, medidaDeOtroFramework } from './tailwind-map';
+import { distancia, vecino } from './resolve-extend';
+import { construirMapa, medidaDeOtroFramework, plantillaGridCols } from './tailwind-map';
 import { componerUso, datosComposicion, esModificadorPropio, type ParPropia } from './propias';
 import { validarCadena, type Envoltura } from './variantes';
 import type { ContentFile } from './compile';
@@ -12,7 +12,7 @@ import type { WarningData, WarningParams } from './avisos-tipos';
 
 type Vocabulario = ReturnType<typeof derivarVocabulario>;
 
-export type ReglaCheck = 'unknown-class' | 'missing-ts' | 'legacy-prefix' | 'unknown-var' | 'ignored-attribute' | 'other-scale' | 'missing-part' | 'missing-root-attribute';
+export type ReglaCheck = 'unknown-class' | 'missing-ts' | 'legacy-prefix' | 'unknown-var' | 'ignored-attribute' | 'other-scale' | 'missing-part' | 'missing-root-attribute' | 'dot-only-without-label' | 'scroll-area-without-name' | 'class-without-effect' | 'icon-only-without-label' | 'group-without-label' | 'carousel-without-label' | 'carousel-label-redundant' | 'invalid-without-message';
 
 export type Aviso = WarningData & {
 	file: string;
@@ -64,6 +64,8 @@ export interface Datos {
 	candidatos: string[];
 	inequivocos: Set<string>;
 	raices: string[];
+	/** Raíces `palabra-` bajo las que el sistema define nombres con número (`p-`, `top-`): `step-2` no cae en una, `p-99` sí. */
+	raicesNumericas: ReadonlySet<string>;
 	cadenasPropias: ReadonlyMap<string, readonly ParPropia[]>;
 	modificadoresPropios: ReadonlyMap<string, readonly string[]>;
 	prefijos: ReadonlyMap<string, Envoltura>;
@@ -93,6 +95,11 @@ export function datosDe(v: Vocabulario): Datos {
 		}
 	}
 	const raices = [...miembros].filter(([, n]) => n >= MIEMBROS_FAMILIA).map(([r]) => r);
+	const raicesNumericas = new Set<string>();
+	for (const n of validos) {
+		const r = /^(.+-)\d/.exec(n);
+		if (r) raicesNumericas.add(r[1]);
+	}
 	let mapa: ReturnType<typeof construirMapa> | undefined;
 	const delMapa = () => (mapa ??= construirMapa({ vigentes: new Set(v.nombresCortos.map((n) => `ts-${n}`)), esc: escalasDe(), familias: [] }));
 	let tailwind: Map<string, string> | undefined;
@@ -116,7 +123,7 @@ export function datosDe(v: Vocabulario): Datos {
 		if (otherPx === null && !equivalent) return undefined;
 		return { ...(otherPx !== null && { px: Number(nombre.slice(nombre.lastIndexOf('-') + 1)), otherPx }), ...(equivalent && { equivalent }) };
 	};
-	return { validos, candidatos, inequivocos, raices, cadenasPropias: v.cadenasPropias, modificadoresPropios: dePropias, prefijos: v.prefijos, deTailwind, sinEquivalente, escalaAjena };
+	return { validos, candidatos, inequivocos, raices, raicesNumericas, cadenasPropias: v.cadenasPropias, modificadoresPropios: dePropias, prefijos: v.prefijos, deTailwind, sinEquivalente, escalaAjena };
 }
 
 export function soloMarkup(archivo: string, contenido: string): string {
@@ -190,6 +197,32 @@ export function avisosDeArchivo(f: ContentFile, datos: Datos, vecinos: Map<strin
 				avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'warning', code: 'important-class', params: { class: token, suggestion: sucesor }, suggestion: sucesor });
 				continue;
 			}
+			const direccion = /^bg-(?:linear|gradient)-to-([rl])$/.exec(base);
+			if (direccion) {
+				const sucesor = `${variante}bg-linear-to-${direccion[1] === 'r' ? 'e' : 's'}`;
+				avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'error', code: 'physical-gradient-direction', params: { class: token, suggestion: sucesor }, suggestion: sucesor });
+				continue;
+			}
+			const giro = /^(-)?rotate-(neg-)?(\d+)$/.exec(base);
+			if (giro) {
+				const negativo = !!(giro[1] || giro[2]);
+				const destino = negativo && !(giro[1] && giro[2]) ? (giro[3] === '180' ? 'rotate-180' : `rotate-neg-${giro[3]}`) : undefined;
+				if (destino && datos.validos.has(destino)) {
+					avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'error', code: 'negative-rotate', params: { class: token, suggestion: `${variante}${destino}` }, suggestion: `${variante}${destino}` });
+					continue;
+				}
+				// cualquier otro ángulo fuera de la escala: el motivo de la tabla (`rotate-12`)
+				const motivo = datos.sinEquivalente('rotate-12');
+				if (motivo) {
+					avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'warning', code: 'class-without-equivalent', params: { class: token, reason: motivo } });
+					continue;
+				}
+			}
+			const plantilla = plantillaGridCols(base);
+			if (plantilla) {
+				avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'warning', code: 'grid-cols-undeclared', params: { class: token, ...plantilla } });
+				continue;
+			}
 			const viejo = renombrar(`ts-${base}`)?.nuevo;
 			if (viejo) {
 				const sucesor = `${variante}${viejo.slice(3)}`;
@@ -206,8 +239,11 @@ export function avisosDeArchivo(f: ContentFile, datos: Datos, vecinos: Map<strin
 				if (motivo) avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'warning', code: 'class-without-equivalent', params: { class: token, reason: motivo } });
 				continue;
 			}
-			const sugerida = (cercano ?? deTailwind) && `${variante}${cercano ?? deTailwind}`;
-			avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: palabraDeEscala && !cercano && !deTailwind && !prefijoDelDS && !esModificador(base) ? 'warning' : 'error', code: 'unknown-class', params: { class: token, ...(sugerida && { suggestion: sugerida }) }, ...(sugerida && { suggestion: sugerida }) });
+			const numerado = /^([a-z]+-)\d+$/.exec(base);
+			const propio = !!numerado && !deTailwind && !prefijoDelDS && !esModificador(base) && !datos.raicesNumericas.has(numerado[1]);
+			const parecido = cercano && (!propio || distancia(base, cercano) * 2 < numerado![1].length - 1) ? cercano : undefined;
+			const sugerida = (parecido ?? deTailwind) && `${variante}${parecido ?? deTailwind}`;
+			avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: propio || (palabraDeEscala && !cercano && !deTailwind && !prefijoDelDS && !esModificador(base)) ? 'warning' : 'error', code: 'unknown-class', params: { class: token, ...(sugerida && { suggestion: sugerida }) }, ...(sugerida && { suggestion: sugerida }) });
 		}
 	}
 	for (const m of texto.matchAll(/(?<=\s)([A-Za-z_:@[][^\s=<>"'{}]*)\s*=\s*(["'])([^"'{}$]*)\2/g)) {

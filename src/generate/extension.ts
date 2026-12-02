@@ -10,8 +10,12 @@ import { aliasDe, renombrar } from './naming-renames';
 import { CLASES_DE_TEMA, COMPONENTES, modificadoresSueltos } from './naming-table';
 import { intentarClave, NOMBRE_ESCALA, validarValor, vecino } from './resolve-extend';
 import { manifiestoDelCore, porPaquete } from './registro';
+import { COMPONENTES_DEL_CORE } from './tokens-core';
 import type { ConfigErrorData, ConfigKeyError } from './errores-config';
 import { colorLiteral, variablesLeidas } from './extension-css';
+import { concuerdaTipo, partesDe } from './valor-token';
+import type { ParDeComponente } from '../lib/theme/pares-fijados';
+import type { TipoToken, ValorToken } from '../lib/theme/theme-def';
 import { erroresDeLectura, erroresDeValor, LIMITES, parsearExtension, type GrupoParseado, type Nodo } from './extension-parser';
 import { DEFAULT_GRID_MINS, DEFAULT_STATES, type TaishoConfig, type ThemeVocabulary } from './vocabulary';
 
@@ -24,8 +28,41 @@ export interface ExtensionComponent {
     roots: string[];
     /** Bloques `@utility ts-…` en el dialecto del motor. Sólo `@utility` en el nivel superior; adentro, `@apply` a utilidades del Core o a bloques de este mismo componente. */
     css: string;
-    /** Tokens propios -> `--ts-<roots[0]>-<clave>`. Aquí sí se permiten valores literales. El tema los cambia con `themes.<t>.components['<slug>']`. */
-    tokens?: Record<string, string>;
+    /**
+     * Tokens propios -> `--ts-<roots[0]>-<clave>`. Aquí sí se permiten valores literales. El tema los cambia con `themes.<t>.components['<slug>']`.
+     * Un valor es un texto o `{ comfortable, compact }` (el compacto sale con la densidad compacta).
+     */
+    tokens?: Record<string, ValorToken>;
+    /** Qué es cada token (`color` | `length` | `duration`): el tema no puede darle un valor de otro tipo. Opcional; sin tipo, no se revisa. */
+    tipos?: Record<string, TipoToken>;
+    /** Pares de color (`fg` sobre `bg`, claves de `tokens` de tipo color): si el tema cambia una de las dos, se miden en claro y en oscuro. */
+    pares?: ParDeComponente[];
+}
+
+const TIPOS: readonly TipoToken[] = ['color', 'length', 'duration'];
+
+/** Revisa `tipos` y `pares` de un componente contra sus `tokens`. Lo usan la validación de extensiones y la prueba del registro del Core. */
+export function erroresDeMeta(slug: string, c: Pick<ExtensionComponent, 'tokens' | 'tipos' | 'pares'>): ConfigErrorData[] {
+    const out: ConfigErrorData[] = [];
+    const tokens = esObjeto(c.tokens) ? c.tokens : {};
+    const tipos = esObjeto(c.tipos) ? (c.tipos as Record<string, unknown>) : {};
+    const meta = (reason: 'type-unknown-key' | 'type-invalid' | 'type-mismatch' | 'pair-unknown-token' | 'pair-not-color' | 'pair-target' | 'pair-shape', key: string) =>
+        out.push({ code: 'ext-token-meta', params: { slug, reason, key } });
+    for (const [clave, tipo] of Object.entries(tipos)) {
+        if (!(clave in tokens)) { meta('type-unknown-key', clave); continue; }
+        if (!TIPOS.includes(tipo as TipoToken)) { meta('type-invalid', clave); continue; }
+        if (partesDe(tokens[clave]).some(([, v]) => typeof v === 'string' && !concuerdaTipo(tipo as TipoToken, v))) meta('type-mismatch', clave);
+    }
+    if (c.pares !== undefined && !Array.isArray(c.pares)) { meta('pair-shape', 'pares'); return out; }
+    for (const [i, par] of (c.pares ?? []).entries()) {
+        if (!esObjeto(par) || typeof par.fg !== 'string' || typeof par.bg !== 'string') { meta('pair-shape', String(i)); continue; }
+        for (const k of [par.fg, par.bg]) {
+            if (!(k in tokens)) meta('pair-unknown-token', k);
+            else if (tipos[k] !== 'color') meta('pair-not-color', k);
+        }
+        if (par.target !== 3 && par.target !== 4.5) meta('pair-target', `${par.fg}/${par.bg}`);
+    }
+    return out;
 }
 
 /** Lo que un paquete le declara al Core. La identidad (el nombre del paquete) la pone quien lo descubre, no el dato. */
@@ -75,7 +112,7 @@ function contextoCore(tema: ThemeToValidate): ContextoCore {
     const aplicables = new Set([...atomicas, ...aliasDe(atomicas).values()]);
     const emitidos = new Set([...aplicables, ...deComponentes, ...aliasDe(deComponentes).values()]);
     const entrada: ThemeEntry = { name: 'x', group: 'root', def: { colors: { ...temaDeFabrica().userColors, ...tema.userColors } } } as ThemeEntry;
-    const css = buildTokensCSS(resolveThemeTokens(entrada, {}, tema.userStates));
+    const css = buildTokensCSS(resolveThemeTokens(entrada, {}, tema.userStates, undefined, undefined, 'off'));
     const variables = new Set([...css.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
     const primero = (s: string) => s.split('-')[0];
     const reservadas = new Set<string>([
@@ -189,11 +226,14 @@ function validarUna(e: TaishoExtension, paquete: string, core: ContextoCore, gru
             if (clave.length > LIMITES.clave) { agregar(rutaClave.slice(0, 120), { code: 'ext-limit', params: { what: 'key-length', max: LIMITES.clave } }); continue; }
             if (!NOMBRE_ESCALA.test(clave) || prohibida(clave)) { agregar(rutaClave, { code: 'ext-name-invalid', params: { kind: 'token', name: clave } }); continue; }
             const variable = raiz === undefined ? undefined : `--ts-${raiz}-${clave}`;
-            if (typeof valor === 'string' && valor.length > LIMITES.valor) agregar(rutaClave, { code: 'ext-limit', params: { what: 'value-length', max: LIMITES.valor } });
+            const textos = partesDe(valor);
+            if (textos.some(([, v]) => typeof v === 'string' && v.length > LIMITES.valor)) agregar(rutaClave, { code: 'ext-limit', params: { what: 'value-length', max: LIMITES.valor } });
             else {
-                let seguro = true;
-                intentarClave(errores, () => validarValor(rutaClave, valor), () => { seguro = false; });
-                if (seguro && typeof valor === 'string') for (const d of erroresDeValor(valor, variable ?? clave)) agregar(rutaClave, d);
+                for (const [sufijo, v] of textos) {
+                    let seguro = true;
+                    intentarClave(errores, () => validarValor(`${rutaClave}${sufijo}`, v), () => { seguro = false; });
+                    if (seguro && typeof v === 'string') for (const d of erroresDeValor(v, variable ?? clave)) agregar(`${rutaClave}${sufijo}`, d);
+                }
             }
             if (variable === undefined) continue;
             nombres.variable.push(variable);
@@ -201,6 +241,7 @@ function validarUna(e: TaishoExtension, paquete: string, core: ContextoCore, gru
             if (variablesVistas.has(variable)) agregar(rutaClave, { code: 'ext-variable-repeated', params: { variable } });
             variablesVistas.add(variable);
         }
+        for (const d of erroresDeMeta(slug, c)) agregar(`${base}.components.${slug}`, d);
     }
 
     errores.push(...erroresDeLectura(grupos));
@@ -352,22 +393,33 @@ export function validarExtensiones(extensiones: TaishoExtensions, config: Taisho
             }
         }
     });
-    const declarados = new Map<string, Set<string>>();
-    for (const [, e] of lista) for (const [slug, c] of Object.entries(e.components ?? {})) declarados.set(slug, new Set(Object.keys(esObjeto(c?.tokens) ? c.tokens : {})));
+    const declarados = new Map<string, { claves: Set<string>; tipos: Record<string, unknown> }>();
+    for (const [slug, c] of Object.entries(COMPONENTES_DEL_CORE)) declarados.set(slug, { claves: new Set(Object.keys(c.tokens ?? {})), tipos: c.tipos ?? {} });
+    for (const [, e] of lista) for (const [slug, c] of Object.entries(e.components ?? {})) declarados.set(slug, { claves: new Set(Object.keys(esObjeto(c?.tokens) ? c.tokens : {})), tipos: esObjeto(c?.tipos) ? c.tipos : {} });
     for (const [tema, def] of Object.entries(config.themes)) {
         for (const [slug, valores] of Object.entries(def.components ?? {})) {
             const ruta = `themes.${tema}.components.${slug}`;
-            const claves = declarados.get(slug);
-            if (!claves) {
+            const decl = declarados.get(slug);
+            if (!decl) {
+                if (Object.hasOwn(manifiestoDelCore.componentes, slug)) { errores.push({ path: ruta, code: 'theme-component-no-tokens', params: { slug } }); continue; }
                 const suggestion = vecino(slug, declarados.keys());
                 errores.push({ path: ruta, code: 'theme-component-unknown', params: { slug, ...(suggestion && { suggestion }) } });
                 continue;
             }
             for (const [clave, valor] of Object.entries(valores)) {
-                if (!claves.has(clave)) {
-                    const suggestion = vecino(clave, claves);
+                if (!decl.claves.has(clave)) {
+                    const suggestion = vecino(clave, decl.claves);
                     errores.push({ path: `${ruta}.${clave}`, code: 'theme-component-token-unknown', params: { slug, key: clave, ...(suggestion && { suggestion }) } });
-                } else intentarClave(errores, () => validarValor(`${ruta}.${clave}`, valor));
+                    continue;
+                }
+                const tipo = decl.tipos[clave];
+                for (const [sufijo, v] of partesDe(valor)) {
+                    let seguro = true;
+                    intentarClave(errores, () => validarValor(`${ruta}.${clave}${sufijo}`, v), () => { seguro = false; });
+                    if (seguro && typeof v === 'string' && TIPOS.includes(tipo as TipoToken) && !concuerdaTipo(tipo as TipoToken, v)) {
+                        errores.push({ path: `${ruta}.${clave}${sufijo}`, code: 'theme-component-token-type', params: { slug, key: clave, type: tipo as TipoToken, value: v } });
+                    }
+                }
             }
         }
     }

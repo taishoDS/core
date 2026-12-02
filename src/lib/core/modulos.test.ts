@@ -85,6 +85,32 @@ describe('qué módulos nombra un contenido', () => {
 		expect(de('data-ts-date-grid')).toContain('datePicker');
 	});
 
+	it('un atributo pertenece al módulo del gancho más largo que coincide', () => {
+		const fichas = { toggle: { pesado: false, ganchos: ['data-ts-toggle'] }, toggleGroup: { pesado: false, ganchos: ['data-ts-toggle-group'] } };
+		expect(modulosDeGancho('data-ts-toggle-group', fichas)).toEqual(['toggleGroup']);
+		expect(modulosDeGancho('data-ts-toggle-group-item', fichas)).toEqual(['toggleGroup']);
+		expect(modulosDeGancho('data-ts-toggle', fichas)).toEqual(['toggle']);
+		expect(modulosDeGancho('data-ts-toggle-x', fichas)).toEqual(['toggle']);
+		expect(modulosDeGancho('data-ts-otro', fichas)).toEqual([]);
+	});
+
+	it('con un empate de gancho, el atributo carga los módulos empatados', () => {
+		const fichas = { a: { pesado: false, ganchos: ['data-ts-x'] }, b: { pesado: false, ganchos: ['data-ts-x'] } };
+		expect(modulosDeGancho('data-ts-x-y', fichas)).toEqual(['a', 'b']);
+	});
+
+	it('ningún gancho exacto lo declaran dos módulos', () => {
+		const dueños = new Map<string, string[]>();
+		for (const [n, f] of Object.entries(MODULOS)) for (const g of (f as { ganchos?: readonly string[] }).ganchos ?? []) dueños.set(g, [...(dueños.get(g) ?? []), n]);
+		expect([...dueños].filter(([, ns]) => ns.length > 1)).toEqual([]);
+	});
+
+	it('con los módulos reales: data-ts-label-* es de Pagination y data-ts-select-all, de las opciones', () => {
+		expect(modulosDeGancho('data-ts-label-previous')).toEqual(['pagination']);
+		expect(modulosDeGancho('data-ts-select-all')).toEqual(['opcion']);
+		expect(modulosDeGancho('data-ts-toggle-x')).toEqual(['toggle']);
+	});
+
 	it('commandfor, o un Modal, un Drawer o un AlertDialog, traen el respaldo de invokers', () => {
 		expect(de('<button commandfor="d" command="show-modal">')).toEqual(['invokers']);
 		expect(de('', ['modal'])).toEqual(['invokers']);

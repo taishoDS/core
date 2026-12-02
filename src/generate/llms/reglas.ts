@@ -13,7 +13,7 @@ const lista = (items: readonly string[]) => items.map((i) => `\`${i}\``).join(',
 /** Lo que el vocabulario cerrado acepta, leído del código: las palabras del ritmo, los colores de fábrica y los prefijos de variante. */
 const palabrasDeRitmo = escalasDe().ritmo.filter((p) => !/^\d/.test(p));
 const colores = ['gray', ...Object.keys(taisho.colors), ...Object.keys(defaultStates)];
-const tabla = tablaPrefijos(defaultScales.screens);
+const tabla = tablaPrefijos(defaultScales.screens, defaultScales.containers);
 const prefijosDe = (...tipos: Envoltura['tipo'][]) => [...tabla].filter(([, e]) => tipos.includes(e.tipo)).map(([k]) => k);
 const pantallas = prefijosDe('media');
 const maximos = prefijosDe('max');

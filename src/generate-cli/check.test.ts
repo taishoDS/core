@@ -15,7 +15,7 @@ process.env.LC_ALL = 'es_AR.UTF-8';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let dir: string;
 let salida: string[];
-const esAviso = (l: string) => /^\S+:\d+:\d+ {2}[a-z-]+ {2}/.test(l);
+const esAviso = (l: string) => /^\S+:\d+:\d+ {2}(error|aviso) {2}[a-z-]+ {2}/.test(l);
 
 const escribir = (rel: string, texto: string) => {
 	fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -42,9 +42,17 @@ describe('runCheck', () => {
 		await runCheck({});
 		const lineas = salida.filter(esAviso);
 		expect(lineas).toHaveLength(2);
-		expect(lineas[0]).toContain('unknown-class  "max-w-container" no existe en el DS');
-		expect(lineas[1]).toContain('unknown-class  "col-span-hero" no existe en el DS');
+		expect(lineas[0]).toContain('aviso  unknown-class  "max-w-container" no existe en el DS');
+		expect(lineas[1]).toContain('aviso  unknown-class  "col-span-hero" no existe en el DS');
 		expect(process.exitCode).toBeUndefined();
+	});
+	it('la salida de texto dice error o aviso en cada línea, los errores primero, y el resumen los separa', async () => {
+		escribir('src/a.svelte', '<div class="ts step-2 gap-bse"></div>\n');
+		await runCheck({});
+		expect(salida.filter(esAviso).map((l) => l.split('  ').slice(1, 3).join(' '))).toEqual(['error unknown-class', 'aviso unknown-class']);
+		expect(salida.at(-1)).toBe('taisho check: 1 archivo(s) revisado(s), 1 error, 1 aviso.');
+		expect(salida.join('\n')).not.toContain('\x1b[');
+		expect(process.exitCode).toBe(1);
 	});
 	it('sin config ni globs revisa el proyecto, avisa con archivo:línea y sale 1', async () => {
 		escribir('src/a.svelte', '<div class="ts-flex"></div>\n<div class="ts gap-bse"></div>\n');
@@ -53,12 +61,12 @@ describe('runCheck', () => {
 		escribir('node_modules/p/x.svelte', '<div class="ts-flex"></div>\n');
 		await runCheck({});
 		expect(process.exitCode).toBe(1);
-		expect(salida.filter(esAviso).map((l) => l.slice(0, 52))).toEqual([
-			'src/a.css:1:12  unknown-var  "var(--color-nada-500)"',
-			'src/a.svelte:1:13  legacy-prefix  "ts-flex" lleva el',
-			'src/a.svelte:2:16  unknown-class  "gap-bse" no exist',
+		expect(salida.filter(esAviso).map((l) => l.slice(0, 59))).toEqual([
+			'src/a.css:1:12  error  unknown-var  "var(--color-nada-500)"',
+			'src/a.svelte:1:13  error  legacy-prefix  "ts-flex" lleva el',
+			'src/a.svelte:2:16  error  unknown-class  "gap-bse" no exist',
 		]);
-		expect(salida.at(-1)).toBe('taisho check: 2 archivo(s) revisado(s), 3 aviso(s).');
+		expect(salida.at(-1)).toBe('taisho check: 2 archivo(s) revisado(s), 3 errores, 0 avisos.');
 	});
 
 	it('las clases y variables de un paquete con estilos (manifiesto format 3) son del vocabulario', async () => {
@@ -67,32 +75,32 @@ describe('runCheck', () => {
 		escribir('node_modules/@acme/ui/taisho.manifest.json', JSON.stringify({ format: 3, core: versionDelCore(), componentFiles: {}, extension: acme }));
 		escribir('src/a.svelte', '<div class="ts acme-card acme-glow"></div>\n<style>.x { padding: var(--ts-acme-card-pad); }</style>\n');
 		await runCheck({});
-		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 aviso(s).']);
+		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.']);
 		escribir('src/b.svelte', '<div class="ts-acme-card"></div>\n<p style="padding: var(--ts-acme-card-pda)"></p>\n');
 		salida.length = 0;
 		await runCheck({});
-		expect(salida.filter(esAviso).map((l) => l.slice(0, 56))).toEqual(['src/b.svelte:1:13  legacy-prefix  "ts-acme-card" lleva e', 'src/b.svelte:2:20  unknown-var  "var(--ts-acme-card-pda)']);
+		expect(salida.filter(esAviso).map((l) => l.slice(0, 63))).toEqual(['src/b.svelte:1:13  error  legacy-prefix  "ts-acme-card" lleva e', 'src/b.svelte:2:20  error  unknown-var  "var(--ts-acme-card-pda)']);
 	});
 
 	it('limpio: sale 0', async () => {
 		escribir('src/a.svelte', '<div class="ts flex gap-base my-own"></div>\n<style>.my-own { color: var(--color-brand-500); }</style>\n');
 		await runCheck({});
 		expect(process.exitCode).toBeUndefined();
-		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 aviso(s).']);
+		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.']);
 	});
 
 	it('la regla other-scale es opcional: sin la opción no avisa, con ella avisa como warning y no cambia el código de salida', async () => {
 		escribir('src/a.svelte', '<div class="ts p-4 w-64"></div>\n');
 		await runCheck({});
-		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 aviso(s).']);
+		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.']);
 		salida.length = 0;
 		await runCheck({ otherScale: true });
 		expect(process.exitCode).toBeUndefined();
 		expect(salida.filter(esAviso)).toEqual([
-			'src/a.svelte:1:16  other-scale  "p-4" vale 4 px en TaishoDS; el mismo número vale 16 px en otro framework. Para 16 px se escribe "p-16".',
-			'src/a.svelte:1:20  other-scale  "w-64" vale 64 px en TaishoDS; el mismo número vale 256 px en otro framework. Para 256 px se escribe "w-256".',
+			'src/a.svelte:1:16  aviso  other-scale  "p-4" vale 4 px en TaishoDS; el mismo número vale 16 px en otro framework. Para 16 px se escribe "p-16".',
+			'src/a.svelte:1:20  aviso  other-scale  "w-64" vale 64 px en TaishoDS; el mismo número vale 256 px en otro framework. Para 256 px se escribe "w-256".',
 		]);
-		expect(salida.at(-1)).toBe('taisho check: 1 archivo(s) revisado(s), 2 aviso(s).');
+		expect(salida.at(-1)).toBe('taisho check: 1 archivo(s) revisado(s), 0 errores, 2 avisos.');
 	});
 
 	it('other-scale en --format json: rule, code y params son datos, y el idioma sólo cambia el message', async () => {
@@ -108,17 +116,17 @@ describe('runCheck', () => {
 		escribir('src/a.html', '<div class="ts-flex"></div>\n');
 		escribir('otro/b.html', '<div class="ts-grid"></div>\n');
 		await runCheck({});
-		expect(salida.filter(esAviso).map((l) => l.slice(0, 22))).toEqual(['src/a.html:1:13  legac']);
+		expect(salida.filter(esAviso).map((l) => l.slice(0, 29))).toEqual(['src/a.html:1:13  error  legac']);
 		salida.length = 0;
 		await runCheck({ globs: ['otro/*.html'] });
-		expect(salida.filter(esAviso).map((l) => l.slice(0, 24))).toEqual(['otro/b.html:1:13  legacy']);
+		expect(salida.filter(esAviso).map((l) => l.slice(0, 31))).toEqual(['otro/b.html:1:13  error  legacy']);
 	});
 
 	it('el vocabulario sale del config: los colores del tema son válidos', async () => {
 		escribir('taisho.config.ts', "export default { themes: { principal: { colors: { brand: '#4F46E5', marca: '#4F46E5' } } }, fontFaces: [] };\n");
 		escribir('a.html', '<div class="ts bg-marca-500"></div>\n<div class="ts bg-otra-500"></div>\n');
 		await runCheck({});
-		expect(salida.filter(esAviso).map((l) => l.slice(0, 40))).toEqual(['a.html:2:16  unknown-class  "bg-otra-500']);
+		expect(salida.filter(esAviso).map((l) => l.slice(0, 47))).toEqual(['a.html:2:16  error  unknown-class  "bg-otra-500']);
 	});
 
 	it('sin config, el tema que el código importa suma sus colores y variables', async () => {
@@ -126,7 +134,7 @@ describe('runCheck', () => {
 		escribir('src/app.css', "@import '../tema/tokens.css';\n.x { color: var(--color-marca-500); padding: var(--ts-marca-extra); }\n");
 		escribir('src/a.html', '<div class="ts bg-marca-500"></div>\n');
 		await runCheck({});
-		expect(salida).toEqual(['taisho check: 3 archivo(s) revisado(s), 0 aviso(s).']);
+		expect(salida).toEqual(['taisho check: 3 archivo(s) revisado(s), 0 errores, 0 avisos.']);
 	});
 
 	it('un --config que no existe es un error', async () => {
@@ -142,11 +150,11 @@ describe('taisho check — el ejecutable', () => {
 		const correr = () => spawnSync(path.join(RAIZ, 'node_modules/.bin/tsx'), [path.join(RAIZ, 'src/bin/taisho.ts'), 'check', 'src/**/*.svelte'], { cwd: dir, encoding: 'utf8' });
 		const mal = correr();
 		expect(mal.status).toBe(1);
-		expect(mal.stdout).toContain('src/a.svelte:1:13  legacy-prefix  "ts-flex" lleva el prefijo viejo');
+		expect(mal.stdout).toContain('src/a.svelte:1:13  error  legacy-prefix  "ts-flex" lleva el prefijo viejo');
 		fs.writeFileSync(path.join(dir, 'src/a.svelte'), '<div class="ts flex"></div>\n');
 		const bien = correr();
 		expect(bien.status).toBe(0);
-		expect(bien.stdout).toBe('taisho check: 1 archivo(s) revisado(s), 0 aviso(s).\n');
+		expect(bien.stdout).toBe('taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.\n');
 	});
 });
 
@@ -158,7 +166,7 @@ describe('runCheck — el contrato con CI', () => {
 		await runCheck({ globs: ['src'] });
 		expect(process.exitCode).toBe(1);
 		expect(salida.filter(esAviso).map((l) => l.split('  ')[0])).toEqual(['src/b.css:1:12', 'src/lib/a.svelte:1:13']);
-		expect(salida.at(-1)).toBe('taisho check: 2 archivo(s) revisado(s), 2 aviso(s).');
+		expect(salida.at(-1)).toBe('taisho check: 2 archivo(s) revisado(s), 2 errores, 0 avisos.');
 	});
 
 	it('un argumento que no matchea nada sale 2 con un mensaje, aunque otro sí matchee', async () => {
@@ -204,7 +212,7 @@ describe('runCheck — el contrato con CI', () => {
 		escribir('src/a.svelte', '<div class="ts flex"></div>\n');
 		await runCheck({});
 		expect(process.exitCode).toBeUndefined();
-		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 aviso(s).']);
+		expect(salida).toEqual(['taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.']);
 		await runCheck({ globs: ['dist'] });
 		expect(process.exitCode).toBe(1);
 	});
@@ -215,14 +223,14 @@ describe('runCheck — el contrato con CI', () => {
 		escribir('index.html', '<div class="ts flex"></div>\n');
 		await runCheck({});
 		expect(process.exitCode).toBeUndefined();
-		expect(salida.at(-1)).toContain('1 archivo(s) revisado(s), 0 aviso(s)');
+		expect(salida.at(-1)).toContain('1 archivo(s) revisado(s), 0 errores, 0 avisos');
 	});
 
 	it('dos clases malas en la misma línea son dos avisos', async () => {
 		escribir('a.html', '<div class="ts gap-bse gap-bsee"></div>\n');
 		await runCheck({});
 		expect(salida.filter(esAviso)).toHaveLength(2);
-		expect(salida.at(-1)).toContain('2 aviso(s)');
+		expect(salida.at(-1)).toContain('2 errores, 0 avisos');
 	});
 
 	it('--format json: stdout es el JSON versionado, el resumen va a stderr', async () => {
@@ -233,7 +241,7 @@ describe('runCheck — el contrato con CI', () => {
 		vi.spyOn(console, 'error').mockImplementation((m: string) => void err.push(m));
 		await runCheck({ format: 'json' });
 		expect(process.exitCode).toBe(1);
-		expect(err).toEqual(['taisho check: 1 archivo(s) revisado(s), 1 aviso(s).']);
+		expect(err).toEqual(['taisho check: 1 archivo(s) revisado(s), 1 error, 0 avisos.']);
 		const json = JSON.parse(out.join('\n'));
 		expect(json).toEqual({
 			version: 1,
@@ -291,7 +299,7 @@ describe('taisho check — flags y códigos de salida del ejecutable', () => {
 		const r = correr('check', '--format', 'json');
 		expect(r.status).toBe(1);
 		expect(JSON.parse(r.stdout).warnings[0]).toMatchObject({ file: 'b.html', rule: 'legacy-prefix', severity: 'error' });
-		expect(r.stderr).toContain('1 archivo(s) revisado(s), 1 aviso(s).');
+		expect(r.stderr).toContain('1 archivo(s) revisado(s), 1 error, 0 avisos.');
 	});
 
 	it('--format en otro comando se rechaza como error de uso (2)', () => {

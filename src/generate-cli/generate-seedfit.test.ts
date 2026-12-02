@@ -15,7 +15,7 @@ function proyecto(tema: string): { dir: string; config: string; outDir: string }
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'taisho-cli-seedfit-'));
 	tmpDirs.push(dir);
 	const config = path.join(dir, 'taisho.config.ts');
-	fs.writeFileSync(config, `export default { themes: { principal: ${tema} }, fontFaces: [], defaultStates: ${ESTADOS}, content: ['*.html'] };\n`);
+	fs.writeFileSync(config, `export default { themes: { principal: ${tema} }, fontFaces: [], defaultStates: ${ESTADOS}, contrastMode: 'off', content: ['*.html'] };\n`);
 	fs.writeFileSync(path.join(dir, 'index.html'), '<div class="ts flex gap-base"></div>\n');
 	return { dir, config, outDir: path.join(dir, 'taisho') };
 }
@@ -62,11 +62,22 @@ describe('generate --strict con colores entre dos pasos', () => {
 		expect(process.exitCode).toBeUndefined();
 	}, 30_000);
 
-	it.each(['shift', 'keep'])("seedFit: '%s' no avisa ni informa y --strict sale con 0", async (eleccion) => {
-		await correr(`{ colors: { brand: '#767676', accent: '#2563EB' }, seedFit: { brand: '${eleccion}', accent: '${eleccion}' } }`, true);
+	it("seedFit: 'shift' no avisa ni informa y --strict sale con 0", async () => {
+		await correr("{ colors: { brand: '#767676', accent: '#2563EB' }, seedFit: { brand: 'shift', accent: 'shift' } }", true);
 		expect(texto(warnSpy)).toBe('');
 		expect(texto(infoSpy)).toBe('');
 		expect(process.exitCode).toBeUndefined();
+	}, 30_000);
+
+	it("seedFit: 'keep' en un color que llega al contrato calla, y en uno que no llega avisa (seed-keep-low-contrast) y --strict sale con 1", async () => {
+		await correr("{ colors: { brand: '#4F46E5', accent: '#2563EB' }, seedFit: { accent: 'keep' } }", true);
+		expect(texto(warnSpy)).toBe('');
+		expect(process.exitCode).toBeUndefined();
+		await correr("{ colors: { brand: '#767676' }, seedFit: { brand: 'keep' } }", true);
+		expect(texto(warnSpy)).toContain('⚠ Tema "principal": el color "brand" (#767676) tiene `seedFit: { brand: \'keep\' }` y en el modo claro queda fuera del contrato de contraste');
+		expect(texto(infoSpy)).toBe('');
+		expect(process.exitCode).toBe(1);
+		expect(texto(errorSpy)).toContain('--strict');
 	}, 30_000);
 
 	it('con un seed-exact y un seed-low-contrast, --strict cuenta sólo los avisos (los dos modos de brand, no los ℹ)', async () => {

@@ -95,6 +95,9 @@ export const blurs: Record<string, string> = {
     'xl': '48px',
 };
 
+/** Plantillas de columnas con nombre (`--ts-grid-cols-<nombre>`): el DS no trae ninguna, se suman con `extend.gridCols`. */
+export const gridCols: Record<string, string> = {};
+
 export const zIndex: Record<string, string> = {
     'base': '0',
     'raised': '1',
@@ -130,6 +133,24 @@ export const screens: Record<string, string> = {
     'md': '768px',
     'lg': '1024px',
     'xl': '1280px',
+};
+
+/**
+ * Cortes de las variantes de contenedor (`@3xs:` … `@xl:`), en px y derivados de las escalas que ya existen: no son números sueltos.
+ * Los tres chicos son una serie sobre el nivel más grande de la escala de tamaños (`sizing['256']`): × 1, × 1,5 y × 2 (256, 384 y 512 px);
+ * `2xs` (384) es además el corte del Stepper, que lo lee de acá. Para seguir la serie se multiplica el mismo nivel por otro factor (× 2,5 = 640),
+ * o se suma un corte propio con `extend.containers`. Los cuatro grandes (`sm` a `xl`) son los `screens`.
+ * Cada uno vale `@<nombre>:`; el valor de un corte de fábrica no cambia y ningún tema lo toca.
+ */
+const corteChico = (factor: number) => `${sizing['256'] * factor}px`;
+export const containers: Record<string, string> = {
+    '3xs': corteChico(1),
+    '2xs': corteChico(1.5),
+    'xs': corteChico(2),
+    'sm': screens.sm,
+    'md': screens.md,
+    'lg': screens.lg,
+    'xl': screens.xl,
 };
 
 export const contrastThreshold = '0.56';
@@ -218,6 +239,8 @@ export interface Scales {
     /** Los niveles de `--ts-sizing-N` (el nombre es el valor en px). Fija: se suman niveles con `extend.sizing`, un tema no cambia valores. */
     sizing: Record<string, number>;
     screens: Record<string, string>;
+    /** Cortes de las variantes de contenedor (`@sm:`…): fijos de fábrica, se suman con `extend.containers`; ningún tema los cambia. */
+    containers: Record<string, string>;
     radius: Record<string, string>;
     gaps: Record<string, string>;
     spaces: Record<string, string>;
@@ -227,6 +250,7 @@ export interface Scales {
     fontWeights: Record<string, string>;
     borderWidths: Record<string, string>;
     blurs: Record<string, string>;
+    gridCols: Record<string, string>;
     opacities: Record<string, string>;
     shadows: Record<string, string>;
     /** Duraciones de transición (`motion.durations`). Los loops no se amplían. */
@@ -235,5 +259,5 @@ export interface Scales {
 }
 
 export const defaultScales: Scales = {
-    sizing, screens, radius, gaps, spaces, fontSizes, lineHeights, letterSpacing, fontWeights, borderWidths, blurs, opacities, shadows, durations, easings,
+    sizing, screens, containers, radius, gaps, spaces, fontSizes, lineHeights, letterSpacing, fontWeights, borderWidths, blurs, gridCols, opacities, shadows, durations, easings,
 };

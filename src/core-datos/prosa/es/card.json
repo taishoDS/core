@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Si toda la card es clicable, conviene hacerla un `<a class=\"ts card is-link\" href>` en vez de meter un botón invisible.",
-      "Se mantiene la misma estructura en todas las cards de una grilla."
+      "Se mantiene la misma estructura en todas las cards de una grilla.",
+      "Para que lo de adentro responda a su ancho (una utilidad `@md:`), se le pone `cq`; ojo, así deja de tomar su ancho del contenido: en una fila `flex` sin ancho o con `inline-block` se achica al relleno, y se le da ancho (`flex-1`, `w-full`)."
     ],
     "donts": [
       "No se anidan cards dentro de cards: la jerarquía se pierde.",

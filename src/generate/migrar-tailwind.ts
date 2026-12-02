@@ -1,6 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { screens as screensDelCore } from '../config/scales';
-import type { MapaTailwind } from './tailwind-map';
+import { screens as screensDelCore, containers as containersDelCore } from '../config/scales';
+import { plantillaGridCols, type MapaTailwind } from './tailwind-map';
 import type { MotivoTailwind, NotaTailwind } from './avisos-tipos';
 import { tablaPrefijos, validarCadena } from './variantes';
 
@@ -28,6 +28,7 @@ export interface ResultadoTailwind {
 export interface OpcionesTailwind {
     mapa: MapaTailwind;
     screens?: Record<string, string>;
+    containers?: Record<string, string>;
     esComponente?: (base: string) => boolean;
 }
 
@@ -60,13 +61,24 @@ export function partir(clase: string): string[] {
     return partes;
 }
 
+/** Los cortes de contenedor de Tailwind (`@3xs:` … `@7xl:`), en px. Se traducen por valor: el nombre del Core no es el de Tailwind. */
+const CONTENEDORES_TAILWIND: Record<string, number> = {
+    '3xs': 256, '2xs': 288, 'xs': 320, 'sm': 384, 'md': 448, 'lg': 512, 'xl': 576,
+    '2xl': 672, '3xl': 768, '4xl': 896, '5xl': 1024, '6xl': 1152, '7xl': 1280,
+};
+
 const MARCADOR = /^(group|peer)(\/[a-z][a-z0-9-]*)?$/;
 
 export function crearTraductorTailwind(opciones: OpcionesTailwind): (clase: string) => Convertida | NoConvertida {
     const { mapa, esComponente } = opciones;
-    const tabla = tablaPrefijos(opciones.screens ?? screensDelCore);
+    const containers = opciones.containers ?? containersDelCore;
+    const tabla = tablaPrefijos(opciones.screens ?? screensDelCore, containers);
     const filas = new Map(mapa.filas.map((f) => [f.tailwind, f]));
     const prefijosColor = new Map(mapa.colores.prefijos.map((p) => [p.tailwind, p]));
+    // Los prefijos de color salen de la tabla del mapa (bg, text, border, ring, from, via, to…): una sola fuente.
+    const prefijosAlt = [...prefijosColor.keys()].sort((a, b) => b.length - a.length).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const colorBase = new RegExp(`^(${prefijosAlt})-(.+)-(\\d+)$`);
+    const colorMotivo = new RegExp(`^(?:${prefijosAlt})-(.+)-(\\d+)(\\/\\d+)?$`);
     const familias = new Set(mapa.colores.familiasCompartidas);
     const escalones = new Set(mapa.colores.escalonesCompartidos);
     const motivos = new Map(mapa.sinEquivalente.flatMap((g) => g.clases.map((c): [string, string] => [c, g.motivo])));
@@ -77,7 +89,7 @@ export function crearTraductorTailwind(opciones: OpcionesTailwind): (clase: stri
     function base(b: string): { scope: string; exacta: boolean; notas: NotaTailwind[] } | undefined {
         const fila = filas.get(b);
         if (fila) return { scope: fila.scope, exacta: fila.exacta, notas: nota(fila.nota) };
-        const c = /^(bg|text|border|ring)-(.+)-(\d+)$/.exec(b);
+        const c = colorBase.exec(b);
         if (c && familias.has(c[2]) && escalones.has(c[3])) {
             const p = prefijosColor.get(c[1]) as { taisho: string; nota?: string };
             return { scope: `${p.taisho}-${c[2]}-${c[3]}`, exacta: false, notas: [...nota(mapa.colores.nota), ...nota(p.nota)] };
@@ -86,10 +98,12 @@ export function crearTraductorTailwind(opciones: OpcionesTailwind): (clase: stri
     }
 
     function motivoSin(b: string): MotivoTailwind {
-        const c = /^(?:bg|text|border|ring)-(.+)-(\d+)(\/\d+)?$/.exec(b);
+        const c = colorMotivo.exec(b);
         if (c && c[3]) return { code: 'opacity-modifier', params: { class: b, opacity: c[3] } };
         if (c && mapa.colores.familiasSoloTailwind.includes(c[1])) return { code: 'color-family-missing', params: { family: c[1] } };
         if (c && familias.has(c[1])) return { code: 'color-step-missing', params: { step: c[2], family: c[1], steps: [...mapa.colores.escalonesCompartidos] } };
+        const plantilla = plantillaGridCols(b);
+        if (plantilla) return { code: 'grid-cols-template', params: { class: b, ...plantilla } };
         if (b.includes('[')) return { code: 'arbitrary-value', params: { class: b } };
         const propio = motivos.get(b) ?? motivosPrefijo.find(([prefijo]) => b.startsWith(prefijo))?.[1];
         return propio ? { code: 'no-equivalent', params: { class: b, reason: propio } } : { code: 'not-in-map', params: { class: b } };
@@ -97,6 +111,12 @@ export function crearTraductorTailwind(opciones: OpcionesTailwind): (clase: stri
 
     function variante(v: string): { prefijo: string } | { motivo: MotivoTailwind } {
         if (v.includes('[')) return { motivo: { code: 'arbitrary-variant', params: { variant: v } } };
+        const deContenedor = /^@(.+)$/.exec(v);
+        if (deContenedor && deContenedor[1] in CONTENEDORES_TAILWIND) {
+            const px = CONTENEDORES_TAILWIND[deContenedor[1]];
+            const destino = Object.entries(containers).find(([, valor]) => parseFloat(valor) === px);
+            return destino ? { prefijo: `@${destino[0]}:` } : { motivo: { code: 'container-missing', params: { variant: v, px } } };
+        }
         for (const [re, code] of SIN_VARIANTE) if (re.test(v)) return { motivo: { code, params: {} } };
         if (/^data-ts-/.test(v)) return { motivo: { code: 'data-ts-variant', params: {} } };
         const prefijo = `${v}:`;

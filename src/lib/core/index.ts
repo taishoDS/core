@@ -2,6 +2,7 @@
 import { ficha as accordion } from './accordion';
 import { ficha as alertDialog } from './alert-dialog';
 import { ficha as avatar } from './avatar';
+import { ficha as carousel } from './carousel';
 import { ficha as clear } from './clear';
 import { ficha as clipboard } from './clipboard';
 import { ficha as commandPalette } from './command-palette';
@@ -23,12 +24,15 @@ import { ficha as select } from './select';
 import { ficha as sidebar } from './sidebar';
 import { ficha as slider } from './slider';
 import { ficha as spotlight } from './spotlight';
+import { ficha as stepper } from './stepper';
+import { ficha as sticky } from './sticky';
 import { ficha as table } from './table';
 import { ficha as tabs } from './tabs';
 import { ficha as button } from './button';
 import { ficha as campo } from './campo';
 import { ficha as avisos } from './toast';
 import { ficha as toggle } from './toggle';
+import { ficha as toggleGroup } from './toggle-group';
 import { iniciar } from './nucleo';
 import { m } from './registro';
 
@@ -51,6 +55,7 @@ const TODOS = {
     alertDialog,
     avatar,
     button,
+    carousel,
     clear,
     clipboard,
     commandPalette,
@@ -72,11 +77,14 @@ const TODOS = {
     sidebar,
     slider,
     spotlight,
+    stepper,
+    sticky,
     table,
     tabs,
     campo,
     toast: avisos,
     toggle,
+    toggleGroup,
 };
 
 export function init(root: Document | HTMLElement = document): Promise<void> {

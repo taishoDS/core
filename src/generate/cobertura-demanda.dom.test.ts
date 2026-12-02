@@ -42,7 +42,7 @@ const DISPARADORES = [
 	'[commandfor]',
 ].join(', ');
 
-const CLICKS_EXTRA = ['[data-ts-number] button', '[data-ts-toast-trigger]', '[data-ts-tabs-tab]', '[data-ts-segmented-option]', '[data-ts-page-item]', '[data-ts-page-next]', '[data-ts-page-prev]', '[data-ts-copy]', '[data-ts-dismiss]', '[data-ts-clear]', '[data-ts-th]'].join(', ');
+const CLICKS_EXTRA = ['[data-ts-number] button', '[data-ts-toast-trigger]', '[data-ts-tabs-tab]', '[data-ts-segmented-option]', '[data-ts-toggle-group-item]', '[data-ts-page-item]', '[data-ts-page-next]', '[data-ts-page-prev]', '[data-ts-copy]', '[data-ts-dismiss]', '[data-ts-clear]', '[data-ts-th]'].join(', ');
 
 beforeAll(() => {
 	HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true; };
@@ -164,8 +164,8 @@ function abrirTodo(html: string, arrancar: () => void, mirar: () => void, conCli
 
 
 describe('Cobertura a demanda: el DOM que arma el JS del Core no deja clases sin regla', () => {
-	it('hay 56 catálogos', () => {
-		expect(slugs).toHaveLength(56);
+	it('hay 59 catálogos', () => {
+		expect(slugs).toHaveLength(59);
 	});
 
 	describe.each([['scope', true]] as const)('modo %s', (_nombre, scope) => {
@@ -241,6 +241,7 @@ describe('Cobertura a demanda: el DOM que arma el JS del Core no deja clases sin
 
 		const SIN_DOM: Partial<Record<NombreModulo, string>> = {
 			invalid: 'es sólo una función que la app llama; no atiende ningún gesto ni deja ficha en el pegamento',
+			sticky: 'publica --ts-sticky-offset sobre <html>, fuera del <body> que mide este recorrido; ningún catálogo trae is-sticky, lo cubre sticky.dom.test.ts',
 		};
 
 		it('quitar cualquier módulo de la selección cambia el recorrido de algún catálogo', () => {
@@ -262,6 +263,7 @@ describe('Cobertura a demanda: el DOM que arma el JS del Core no deja clases sin
 			const elegidos = new Set<NombreModulo>();
 			for (const slug of slugs) for (const n of seleccion(`${slug}.html`, htmlDe(slug))) elegidos.add(n);
 			for (const n of modulosDeArchivo([], [], 'markInvalid(campo, "x")')) elegidos.add(n);
+			for (const n of modulosDeArchivo([], [], '<header class="nav-bar-root is-sticky"></header>')) elegidos.add(n);
 			expect((Object.keys(MODULOS) as NombreModulo[]).filter((n) => !elegidos.has(n))).toEqual([]);
 		});
 

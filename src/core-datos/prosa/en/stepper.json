@@ -1,0 +1,32 @@
+{
+  "nombre": "Stepper",
+  "guia": {
+    "what": "Shows which step of an ordered process someone is on: which ones are done, which one is current, which one has an error, and which one is being validated. By default it’s an indicator; when navigable, it lets people go back to a step already reached or a step with an error.",
+    "whenUse": [
+      "A sign-up, a checkout, or a setup in steps with a fixed order.",
+      "It helps to know how much is left and where an error is.",
+      "A process that moves on its own and is followed at a glance (a deployment: Queued, Building, Ready), vertical with descriptions."
+    ],
+    "whenAvoid": [
+      "The sections have no order and can be visited in any order → `tabs`.",
+      "Only the amount of progress matters, without named steps → `progress`.",
+      "It’s the location within a page hierarchy → `breadcrumbs`."
+    ],
+    "dos": [
+      "One- or two-word labels, and few steps (3 to 6): in a narrow container only the marks and the summary remain.",
+      "When the step changes, focus goes to the heading of the content being shown (with `tabindex=\"-1\"`), after checking the change wasn’t canceled: the component doesn’t move it.",
+      "The error message goes in the step’s description (`stepper-description` with `aria-describedby`), not only in the color.",
+      "Give the root a width: it compresses based on its container’s width, so inside a flex row or a container that shrinks to its content it needs `ts w-full` or `flex-1`."
+    ],
+    "donts": [
+      "Don’t put triggers on steps not reached yet. They’re text, not disabled buttons. The current step keeps its own (Core sets `aria-disabled` on it) so focus isn’t lost.",
+      "Don’t use it as a menu for a page with unrelated sections → `tabs`."
+    ],
+    "related": [
+      "tabs",
+      "progress",
+      "breadcrumbs"
+    ]
+  },
+  "nucleo": "The indicator and steps with links work without JavaScript. With `<button data-ts-stepper-trigger>`, Core handles choosing another step, the summary, the live region, and compressing to the width. A click on the trigger of a step that isn’t the current one emits `ts:change` (`{ component: 'stepper', value, index }`, cancelable) before changing anything. If nothing stops it, it moves `is-active` and `aria-current=\"step\"` (on the trigger, or on the `<li>` if there’s none) to that step, and the new current step’s trigger gets `aria-disabled=\"true\"`: it stays, so focus isn’t lost, but it doesn’t activate or, if it’s a link, navigate. It doesn’t touch `is-complete` or `is-invalid`, which belong to the app, and it doesn’t move focus: the app moves it to the heading of the step it shows. If the app changes `is-active` in code, `aria-current`, the trigger, and the summary follow it (without `ts:change`), and when a step’s `is-complete`, `is-invalid`, `is-loading`, or `is-disabled` changes, Core rewrites its hidden text, `aria-busy`, and the error’s `aria-describedby`, and the live region announces it (“Plan: error. We couldn’t process the payment.”). While a trigger has focus, the summary says “Go to: Plan”. It measures whether the row fits its container, on init and whenever its width changes: if it doesn’t fit it sets `is-compressed` (the marks and the summary stay), and if it still doesn’t fit, `is-minimal` (the summary and the step bar); vertical never compresses. Without JavaScript, the root compresses below a 384 px container."
+}

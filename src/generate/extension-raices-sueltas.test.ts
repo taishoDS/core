@@ -146,7 +146,7 @@ describe('raíces sueltas: en la compilación', () => {
     it('entran a demanda por clase usada, con variantes, y sin arrastrar componentes', () => {
         expect(aDemanda('ts flex', ext).css).not.toContain('acme');
         const r = aDemanda('ts md:acme-glow hover:acme-glow', ext);
-        expect(r.css).toContain('@media (width >= 48rem) {\n  :where(.ts).md\\:acme-glow {\n  box-shadow: var(--ts-shadow-md);');
+        expect(r.css).toContain('@media (width >= 768px) {\n  :where(.ts).md\\:acme-glow {\n  box-shadow: var(--ts-shadow-md);');
         expect(r.css).toContain('@media (hover: hover) {\n  :where(.ts).hover\\:acme-glow:hover {\n  box-shadow: var(--ts-shadow-md);');
         expect(r.css).not.toContain(':where(.ts).acme-card');
         expect(aDemanda('ts acme-glow', ext).css).toContain(':where(.ts).acme-glow {\n  box-shadow: var(--ts-shadow-md);');

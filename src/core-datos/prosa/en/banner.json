@@ -15,7 +15,8 @@
     "dos": [
       "One banner at a time. If two compete, neither gets read.",
       "Put the way out in the banner itself—what happened and what to do about it.",
-      "If it’s `is-sticky`, make it dismissible—a fixed banner that won’t go away gets in the way."
+      "If it’s `is-sticky`, make it dismissible—a fixed banner that won’t go away gets in the way.",
+      "If it’s `is-sticky`, add `scroll-pt-sticky` on `<html>`. The banner publishes its height in `--ts-sticky-offset`, and focus isn’t covered."
     ],
     "donts": [
       "Don’t use it as a permanent ad. People stop seeing it, and it covers content.",

@@ -10730,6 +10730,235 @@
       "nota": "quita también el contorno del foco (`:focus-visible`): sin otro indicador de foco, el teclado queda sin referencia"
     },
     {
+      "tailwind": "rotate-0",
+      "taisho": "ts-rotate-0",
+      "scope": "rotate-0",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "rotate-45",
+      "taisho": "ts-rotate-45",
+      "scope": "rotate-45",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "rotate-90",
+      "taisho": "ts-rotate-90",
+      "scope": "rotate-90",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "rotate-180",
+      "taisho": "ts-rotate-180",
+      "scope": "rotate-180",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "-rotate-45",
+      "taisho": "ts-rotate-neg-45",
+      "scope": "rotate-neg-45",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "-rotate-90",
+      "taisho": "ts-rotate-neg-90",
+      "scope": "rotate-neg-90",
+      "familia": "transformación",
+      "exacta": true
+    },
+    {
+      "tailwind": "-rotate-180",
+      "taisho": "ts-rotate-180",
+      "scope": "rotate-180",
+      "familia": "transformación",
+      "exacta": false,
+      "nota": "-180° y 180° dan el mismo giro"
+    },
+    {
+      "tailwind": "from-transparent",
+      "taisho": "ts-from-transparent",
+      "scope": "from-transparent",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "from-white",
+      "taisho": "ts-from-white",
+      "scope": "from-white",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "from-black",
+      "taisho": "ts-from-black",
+      "scope": "from-black",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "via-transparent",
+      "taisho": "ts-via-transparent",
+      "scope": "via-transparent",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "via-white",
+      "taisho": "ts-via-white",
+      "scope": "via-white",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "via-black",
+      "taisho": "ts-via-black",
+      "scope": "via-black",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "to-transparent",
+      "taisho": "ts-to-transparent",
+      "scope": "to-transparent",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "to-white",
+      "taisho": "ts-to-white",
+      "scope": "to-white",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "to-black",
+      "taisho": "ts-to-black",
+      "scope": "to-black",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "divide-x",
+      "taisho": "ts-divide-x",
+      "scope": "divide-x",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho (1px) y toma el color de `divide-<color>`, que no existe en el DS"
+    },
+    {
+      "tailwind": "divide-y",
+      "taisho": "ts-divide-y",
+      "scope": "divide-y",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho (1px) y toma el color de `divide-<color>`, que no existe en el DS"
+    },
+    {
+      "tailwind": "divide-dashed",
+      "taisho": "ts-divide-dashed",
+      "scope": "divide-dashed",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "el estilo del trazo de los divisores: va en el contenedor, junto a `divide-x` o `divide-y`"
+    },
+    {
+      "tailwind": "divide-dotted",
+      "taisho": "ts-divide-dotted",
+      "scope": "divide-dotted",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "el estilo del trazo de los divisores: va en el contenedor, junto a `divide-x` o `divide-y`"
+    },
+    {
+      "tailwind": "border-solid",
+      "taisho": "ts-border-solid",
+      "scope": "border-solid",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden"
+    },
+    {
+      "tailwind": "border-dashed",
+      "taisho": "ts-border-dashed",
+      "scope": "border-dashed",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden"
+    },
+    {
+      "tailwind": "border-dotted",
+      "taisho": "ts-border-dotted",
+      "scope": "border-dotted",
+      "familia": "borde",
+      "exacta": false,
+      "nota": "va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden"
+    },
+    {
+      "tailwind": "bg-linear-to-t",
+      "taisho": "ts-bg-linear-to-t",
+      "scope": "bg-linear-to-t",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "bg-gradient-to-t",
+      "taisho": "ts-bg-linear-to-t",
+      "scope": "bg-linear-to-t",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "bg-linear-to-b",
+      "taisho": "ts-bg-linear-to-b",
+      "scope": "bg-linear-to-b",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "bg-gradient-to-b",
+      "taisho": "ts-bg-linear-to-b",
+      "scope": "bg-linear-to-b",
+      "familia": "gradiente",
+      "exacta": true
+    },
+    {
+      "tailwind": "bg-linear-to-r",
+      "taisho": "ts-bg-linear-to-e",
+      "scope": "bg-linear-to-e",
+      "familia": "gradiente",
+      "exacta": true,
+      "nota": "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos"
+    },
+    {
+      "tailwind": "bg-gradient-to-r",
+      "taisho": "ts-bg-linear-to-e",
+      "scope": "bg-linear-to-e",
+      "familia": "gradiente",
+      "exacta": true,
+      "nota": "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos"
+    },
+    {
+      "tailwind": "bg-linear-to-l",
+      "taisho": "ts-bg-linear-to-s",
+      "scope": "bg-linear-to-s",
+      "familia": "gradiente",
+      "exacta": true,
+      "nota": "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos"
+    },
+    {
+      "tailwind": "bg-gradient-to-l",
+      "taisho": "ts-bg-linear-to-s",
+      "scope": "bg-linear-to-s",
+      "familia": "gradiente",
+      "exacta": true,
+      "nota": "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos"
+    },
+    {
       "tailwind": "whitespace-normal",
       "taisho": "ts-whitespace-normal",
       "scope": "whitespace-normal",
@@ -11363,6 +11592,21 @@
         "tailwind": "border",
         "taisho": "border",
         "nota": "además del color dibuja el borde: 1px sólido (`border-gray-200` de Tailwind sólo pinta el color y necesita `border` para verse)"
+      },
+      {
+        "tailwind": "from",
+        "taisho": "from",
+        "nota": "parada inicial del gradiente: hace falta `bg-linear-to-*` para que se vea"
+      },
+      {
+        "tailwind": "via",
+        "taisho": "via",
+        "nota": "parada intermedia del gradiente: hace falta `bg-linear-to-*` para que se vea"
+      },
+      {
+        "tailwind": "to",
+        "taisho": "to",
+        "nota": "parada final del gradiente: hace falta `bg-linear-to-*` para que se vea"
       },
       {
         "tailwind": "ring",
@@ -12125,7 +12369,15 @@
         "w-[calc(100%-2rem)]",
         "bg-[#1da1f2]"
       ],
-      "motivo": "valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (taisho.user.ts) o una utilidad propia en `utilities`"
+      "motivo": "valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (`extend`) o una utilidad propia en `utilities`"
+    },
+    {
+      "clases": [
+        "grid-cols-[minmax(0,2fr)_7rem_7rem]",
+        "grid-cols-subgrid",
+        "grid-cols-none"
+      ],
+      "motivo": "una plantilla de columnas propia no viene de fábrica: se declara en `extend.gridCols` (`{ 'form-row': 'minmax(0,2fr) 7rem 7rem' }`, con `_` pasado a espacios) y se usa como `grid-cols-form-row`; `subgrid` y `none` se declaran igual (`{ subgrid: 'subgrid' }`) y la clase queda con el mismo nombre"
     },
     {
       "clases": [
@@ -12156,26 +12408,25 @@
     },
     {
       "clases": [
-        "rotate-0",
         "rotate-1",
         "rotate-2",
         "rotate-3",
         "rotate-6",
         "rotate-12",
-        "rotate-45",
-        "rotate-90"
+        "-rotate-1",
+        "-rotate-2",
+        "-rotate-3",
+        "-rotate-6",
+        "-rotate-12"
       ],
-      "motivo": "sólo existe `rotate-180`: no hay otros giros; para otro ángulo, una utilidad propia en `utilities`"
+      "motivo": "el giro tiene pasos fijos: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45` y `rotate-neg-90`; para otro ángulo, `rotate-var` con `--ts-rotate: 30deg`"
     },
     {
       "clases": [
-        "border-solid",
-        "border-dashed",
-        "border-dotted",
         "border-double",
         "border-hidden"
       ],
-      "motivo": "el estilo del borde no es una clase aparte: los bordes de TaishoDS son sólidos; para guiones o puntos, una utilidad propia en `utilities`"
+      "motivo": "el estilo del borde es `border-solid`, `border-dashed` o `border-dotted`; para otro, una utilidad propia en `utilities`"
     },
     {
       "clases": [
@@ -12190,10 +12441,17 @@
     },
     {
       "clases": [
-        "bg-gradient-to-*",
-        "bg-linear-*"
+        "bg-gradient-to-tr",
+        "bg-gradient-to-tl",
+        "bg-gradient-to-br",
+        "bg-gradient-to-bl",
+        "bg-linear-45",
+        "bg-linear-90",
+        "bg-linear-180",
+        "bg-radial",
+        "bg-conic"
       ],
-      "motivo": "no hay gradientes: el fondo es un color de la escala; para un gradiente, una utilidad propia en `utilities`"
+      "motivo": "los gradientes son lineales hacia arriba, abajo, el inicio o el fin (`bg-linear-to-t|b|s|e`) con paradas de color (`from-*`, `via-*`, `to-*`): no hay diagonales, ángulos, radiales ni cónicos; para eso, una utilidad propia en `utilities`"
     },
     {
       "clases": [
@@ -12241,12 +12499,14 @@
     "unidades": "In Tailwind, the number in a size class is a 4px step (w-64 = 16rem = 256px at 1rem = 16px). In TaishoDS it’s the value in px (ts-w-64 = 64px). That’s why the table is built from the px value, not the number, and the note on each size row shows both.",
     "coloresNota": "The name matches, the color doesn’t. The TaishoDS palette comes from your theme’s seeds (OKLCH), not from Tailwind’s. Check the result by eye.",
     "notas": {
+      "-180° y 180° dan el mismo giro": "-180° and 180° are the same turn",
       "1 sin unidad": "1, unitless",
       "1.25 sin unidad": "1.25, unitless",
       "Tailwind fija también el interlineado; en TaishoDS es `ts-leading-*` o el compuesto `ts-type-copy-N`": "Tailwind also sets the line height; in TaishoDS that’s `ts-leading-*` or the composite `ts-type-copy-N`",
       "a end: sigue el sentido de lectura (RTL); `text-right` es físico y el valor calculado es otro (`right` / `end`)": "to end—follows the reading direction (RTL); `text-right` is physical and the computed value differs (`right` / `end`)",
       "a start: sigue el sentido de lectura (RTL); `text-left` es físico y el valor calculado es otro (`left` / `start`)": "to start—follows the reading direction (RTL); `text-left` is physical and the computed value differs (`left` / `start`)",
       "el ancho tiene nombre: `border-1` es 1px (Tailwind dice `border`)": "the width has a name—`border-1` is 1px (Tailwind just says `border`)",
+      "el estilo del trazo de los divisores: va en el contenedor, junto a `divide-x` o `divide-y`": "the stroke style of the dividers: it goes on the container, next to `divide-x` or `divide-y`",
       "el mismo resultado visual (una píldora o un círculo), otro valor: Tailwind usa `calc(infinity * 1px)` y TaishoDS 9999px": "same visual result (a pill or a circle), different value—Tailwind uses `calc(infinity * 1px)` and TaishoDS 9999px",
       "el nombre cambia: 100ms es instant": "renamed—100ms is instant",
       "el nombre cambia: 150ms es fast": "renamed—150ms is fast",
@@ -12278,9 +12538,12 @@
       "misma intención, otra implementación: anima el fondo, el color, la sombra y el transform con la duración `fast` del tema, no todas las propiedades": "same intent, different implementation—it animates the background, color, shadow, and transform with the theme’s `fast` duration, not every property",
       "misma intención, otra implementación: es un `box-shadow` que pisa a `shadow-*` (Tailwind los suma)": "same intent, different implementation—it’s a `box-shadow` that overrides `shadow-*` (Tailwind adds them together)",
       "misma intención, otra sombra: la de TaishoDS incluye el anillo de 1px del material": "same intent, different shadow—the TaishoDS one includes the material’s 1px ring",
+      "misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho (1px) y toma el color de `divide-<color>`, que no existe en el DS": "same intent, different value: it draws 1px in `gray-200` between the children; Tailwind’s `divide-x` sets the width (1px) and takes its color from `divide-<color>`, which doesn’t exist here",
       "mismo efecto (deshace `sr-only`, p. ej. con `focus:`), otra implementación: Tailwind restablece con `clip-path: none`, TaishoDS con `clip: auto`": "same effect (undoes `sr-only`, e.g. with `focus:`), different implementation—Tailwind resets with `clip-path: none`, TaishoDS with `clip: auto`",
       "mismo efecto (fuera de la vista, legible por un lector de pantalla), otra implementación: Tailwind recorta con `clip-path`, TaishoDS con `clip` y sin borde": "same effect (off-screen, readable by a screen reader), different implementation—Tailwind clips with `clip-path`, TaishoDS with `clip` and no border",
-      "quita también el contorno del foco (`:focus-visible`): sin otro indicador de foco, el teclado queda sin referencia": "it also removes the focus outline (`:focus-visible`): without another focus indicator, keyboard users lose their place"
+      "quita también el contorno del foco (`:focus-visible`): sin otro indicador de foco, el teclado queda sin referencia": "it also removes the focus outline (`:focus-visible`): without another focus indicator, keyboard users lose their place",
+      "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos": "logical direction—it points to the start or the end of reading and flips in RTL; Tailwind’s `to-r` and `to-l` are physical",
+      "va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden": "goes with a border (`border-N` or `border-t-<family>-<n>`): it draws the style on the sides that border draws, not on the others; in any order"
     },
     "motivos": {
       "1000ms no está en la escala de duraciones": "1000ms isn’t on the duration scale",
@@ -12306,7 +12569,8 @@
       "el ancho `border-N` (1 a 4) dibuja los cuatro lados y `border-none` lo quita: no hay `border-0` ni `border-8`, ni un lado o un eje sin número; el de un solo lado (`border-t-N`) sólo fija el ancho y el trazo lo dibuja `border-t-<familia>-<n>`": "the `border-N` width (1 to 4) draws all four sides and `border-none` removes it: there’s no `border-0` or `border-8`, and no side or axis without a number; the single-side one (`border-t-N`) only sets the width, and `border-t-<family>-<n>` draws the line",
       "el anillo va de 1 a 4 (`ring-1`…`ring-4`): no hay `ring` sin número, `ring-0`, `ring-8` ni `ring-inset`; el anillo de foco lo pone el reset (`:focus-visible`) y cada componente": "the ring goes from 1 to 4 (`ring-1`…`ring-4`): there’s no `ring` without a number, `ring-0`, `ring-8`, or `ring-inset`. The focus ring comes from the reset (`:focus-visible`) and each component",
       "el corte 2xl no está en las pantallas del Core; se agrega con extend.screens": "the 2xl breakpoint isn’t one of Core’s screens; add it with extend.screens",
-      "el estilo del borde no es una clase aparte: los bordes de TaishoDS son sólidos; para guiones o puntos, una utilidad propia en `utilities`": "border style isn’t a separate class—TaishoDS borders are solid; for dashes or dots, your own utility in `utilities`",
+      "el estilo del borde es `border-solid`, `border-dashed` o `border-dotted`; para otro, una utilidad propia en `utilities`": "the border style is `border-solid`, `border-dashed`, or `border-dotted`; for another one, your own utility in `utilities`",
+      "el giro tiene pasos fijos: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45` y `rotate-neg-90`; para otro ángulo, `rotate-var` con `--ts-rotate: 30deg`": "rotation has fixed steps: `rotate-0`, `rotate-45`, `rotate-90`, `rotate-180`, `rotate-neg-45`, and `rotate-neg-90`; for another angle, `rotate-var` with `--ts-rotate: 30deg`",
       "esa curva de easing no está en la escala": "that easing curve isn’t on the scale",
       "esa sombra no existe en la escala de TaishoDS (sm, md, lg, xl)": "that shadow isn’t on the TaishoDS scale (sm, md, lg, xl)",
       "inset-x: no hay clase en px ni paso de ritmo para este prefijo": "inset-x: no px class or rhythm step for this prefix",
@@ -12315,10 +12579,10 @@
       "interlineado de 12px no está en la escala": "a 12px line height isn’t on the scale",
       "interlineado sin unidad: sólo existen `none` y `tight`": "unitless line height—only `none` and `tight` exist",
       "la clase de TaishoDS no está emitida (su vocabulario es más corto que el de Tailwind)": "the TaishoDS class isn’t emitted (its vocabulary is smaller than Tailwind’s)",
+      "los gradientes son lineales hacia arriba, abajo, el inicio o el fin (`bg-linear-to-t|b|s|e`) con paradas de color (`from-*`, `via-*`, `to-*`): no hay diagonales, ángulos, radiales ni cónicos; para eso, una utilidad propia en `utilities`": "gradients are linear toward the top, bottom, start, or end (`bg-linear-to-t|b|s|e`) with color stops (`from-*`, `via-*`, `to-*`): there are no diagonals, angles, radial, or conic gradients; for those, your own utility in `utilities`",
       "no existen; se reemplazan por `gap-*` en el contenedor flex/grid": "they don’t exist; use `gap-*` on the flex/grid container instead",
       "no hay `outline-hidden`: para quitar el contorno, `outline-none`": "there’s no `outline-hidden`: to remove the outline, use `outline-none`",
       "no hay filtros de color: sólo `blur-*` y `backdrop-blur-*`; para otro filtro, una utilidad propia en `utilities`": "there are no color filters, only `blur-*` and `backdrop-blur-*`; for another filter, your own utility in `utilities`",
-      "no hay gradientes: el fondo es un color de la escala; para un gradiente, una utilidad propia en `utilities`": "there are no gradients—the background is a color from the scale; for a gradient, your own utility in `utilities`",
       "no hay rangos: cada pantalla tiene su variante «desde» (`md:`) y su variante «hasta» (`max-md:`), pero no las dos a la vez en una clase": "no ranges. Each screen has its “from” variant (`md:`) and its “up to” variant (`max-md:`), but not both in one class",
       "no hay una `transition` sola: se elige la propiedad (`transition-colors`, `transition-opacity`, `transition-shadow`, `transition-transform`, `transition-all`); `duration-*` y `ease-*` fijan la duración y la curva, y los componentes ya traen su transición; para otra propiedad, una utilidad propia en `utilities`": "there’s no bare `transition`—pick the property (`transition-colors`, `transition-opacity`, `transition-shadow`, `transition-transform`, `transition-all`). `duration-*` and `ease-*` set the duration and the curve, and components already ship their own transition; for another property, your own utility in `utilities`",
       "no hay variante `dark:`: el oscuro sale del tema (`light-dark()`, `createTheme`), no de una clase por elemento": "there’s no `dark:` variant. Dark mode comes from the theme (`light-dark()`, `createTheme`), not from a class on each element",
@@ -12333,8 +12597,8 @@
       "opacidad 65 no está en la escala (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)": "opacity 65 isn’t on the scale (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)",
       "opacidad 85 no está en la escala (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)": "opacity 85 isn’t on the scale (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)",
       "opacidad 95 no está en la escala (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)": "opacity 95 isn’t on the scale (0, 30, 40, 50, 60, 70, 75, 80, 90, 100)",
-      "sólo existe `rotate-180`: no hay otros giros; para otro ángulo, una utilidad propia en `utilities`": "only `rotate-180` exists, there are no other rotations; for another angle, your own utility in `utilities`",
-      "valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (taisho.user.ts) o una utilidad propia en `utilities`": "arbitrary values—the vocabulary is closed. The way out is a token in your config (taisho.config.ts) or your own utility in `utilities`",
+      "una plantilla de columnas propia no viene de fábrica: se declara en `extend.gridCols` (`{ 'form-row': 'minmax(0,2fr) 7rem 7rem' }`, con `_` pasado a espacios) y se usa como `grid-cols-form-row`; `subgrid` y `none` se declaran igual (`{ subgrid: 'subgrid' }`) y la clase queda con el mismo nombre": "a custom column template doesn’t ship: declare it in `extend.gridCols` (`{ 'form-row': 'minmax(0,2fr) 7rem 7rem' }`, with `_` turned into spaces) and use it as `grid-cols-form-row`; `subgrid` and `none` are declared the same way (`{ subgrid: 'subgrid' }`) and the class keeps its name",
+      "valores arbitrarios: el vocabulario es cerrado. La escotilla es un token del config (`extend`) o una utilidad propia en `utilities`": "arbitrary values—the vocabulary is closed. The way out is a token in your config (`extend`) or your own utility in `utilities`",
       "variantes fuera de la lista cerrada: las de estado que existen son hover, focus, focus-visible, active, disabled, checked, invalid, group-*, peer-*, aria-<estado>, data-<nombre> (sólo presencia) y print; para lo demás, una clase propia en tu CSS": "variants outside the closed list. The state variants that exist are hover, focus, focus-visible, active, disabled, checked, invalid, group-*, peer-*, aria-<state>, data-<name> (presence only), and print; for anything else, your own class in your CSS"
     },
     "familias": {
@@ -12344,6 +12608,7 @@
       "color": "color",
       "display": "display",
       "flex": "flex",
+      "gradiente": "gradient",
       "grid": "grid",
       "interacción": "interaction",
       "interlineado": "line height",
@@ -12360,6 +12625,7 @@
       "texto": "text",
       "texto y utilidades": "text and utilities",
       "tracking": "tracking",
+      "transformación": "transform",
       "visibilidad": "visibility",
       "z-index": "z-index"
     }

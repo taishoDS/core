@@ -12,6 +12,10 @@
     "html": "<span class=\"ts badge size-md fill-subtle variant-warning\"\n  ><span data-badge-dot=\"\" aria-hidden=\"true\"></span> Queued\n</span>"
   },
   {
+    "titulo": "Deployment status: dot only, with an accessible name",
+    "html": "<span\n  class=\"ts badge size-md fill-subtle variant-success is-dot-only\"\n  role=\"img\"\n  aria-label=\"Ready\"\n  title=\"Ready\"\n  ><span data-badge-dot=\"\" aria-hidden=\"true\"></span>\n</span>"
+  },
+  {
     "titulo": "Deployment status: failed, solid fill",
     "html": "<span class=\"ts badge size-md fill-solid variant-danger\"> Failed </span>"
   }

@@ -13,6 +13,8 @@
     ],
     "dos": [
       "Start with `grid-cols-1` and add columns as the width grows (`sm:grid-cols-2`, `lg:grid-cols-3`). It adjusts on its own.",
+      "For unequal columns (a form row with one wide field and two short ones), declare a template in `extend.gridCols` and use it as `grid-cols-form-row`. See the theming guide.",
+      "A named template (`extend.gridCols`) is used with plain HTML: `<div class=\"ts grid-container has-template\" data-ts-template=\"1\" data-ts-template-md=\"form-row\">` (`data-ts-template`, and `-sm`, `-md`, `-lg` per screen). The value is the name of a declared template or a column count (1 to 12): here, one column and from `md` the template. Each screen takes its own and, if it has none, the one below. With `has-template` the counts go through the attribute and not through a `grid-cols-3` class: the class sits in the utilities layer and beats the template on every screen. It beats the `grid-cols-form-row` class when the name arrives as data (a prop or a component that receives it) and the full class can't be written; if the name is built at runtime, `safelist: ['grid-cols-*']` requests the rules for all of them. To measure the screens against the container's width (a form inside a panel) instead of the window's, add `is-container-query` (`sm`, `md` and `lg` become `@sm`, `@md` and `@lg`) and give the measured element the `cq` class; count-based columns use `@sm:grid-cols-2`, `@md:grid-cols-3`…",
       "Keep cells at an even height when the grid reads as a whole."
     ],
     "donts": [

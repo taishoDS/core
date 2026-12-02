@@ -14,7 +14,7 @@ const entry = (def: ThemeEntry['def']): ThemeEntry => ({ name: 't', group: 'root
 const COLORES = { brand: '#3b82f6', accent: '#f59e0b' };
 const sinNeutro = entry({ colors: COLORES });
 const conTinte = entry({ colors: COLORES, neutral: { tint: { c: 0.4, h: 145 } } });
-const cssDe = (e: ThemeEntry) => buildTokensCSS(resolveThemeTokens(e, userFonts, defaultStates));
+const cssDe = (e: ThemeEntry) => buildTokensCSS(resolveThemeTokens(e, userFonts, defaultStates, undefined, undefined, 'off'));
 
 const OKLCH = /oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g;
 const bloqueP3 = (css: string) => { const desde = css.indexOf('@media (color-gamut: p3)'); return css.slice(desde, css.indexOf('\n@supports not', desde)); };
@@ -61,7 +61,7 @@ describe('bloque P3 de los tokens', () => {
   });
 
   it('el modelo trae `p3` sólo en los pasos que difieren', () => {
-    const m = resolveThemeTokens(sinNeutro, userFonts, defaultStates);
+    const m = resolveThemeTokens(sinNeutro, userFonts, defaultStates, undefined, undefined, 'off');
     expect(m.colors.brand['400'].p3).toBeDefined();
     expect(m.colors.brand['500-contrast'].p3).toBeUndefined();
     expect(m.colors.gray['500'].p3).toBeUndefined();
@@ -70,7 +70,7 @@ describe('bloque P3 de los tokens', () => {
 
 describe('P3 en runtime (buildThemeCss)', () => {
   const def = { colors: COLORES };
-  const css = buildThemeCss(def);
+  const css = buildThemeCss(def, { contrastMode: 'off' });
 
   it('emite el mismo bloque que el build: mismos nombres y valores', () => {
     const idx = css.indexOf('@media (color-gamut:p3)');
@@ -84,7 +84,7 @@ describe('P3 en runtime (buildThemeCss)', () => {
   });
 
   it('con neutros teñidos también', () => {
-    expect(buildThemeCss({ colors: COLORES, neutral: { tint: { c: 0.4, h: 145 } } })).toMatch(/@media \(color-gamut:p3\)\{:root\{[^}]*--color-gray-/);
+    expect(buildThemeCss({ colors: COLORES, neutral: { tint: { c: 0.4, h: 145 } } }, { contrastMode: 'off' })).toMatch(/@media \(color-gamut:p3\)\{:root\{[^}]*--color-gray-/);
   });
 });
 
@@ -108,7 +108,7 @@ describe('pruneTheme y el bloque P3', () => {
 });
 
 describe('DTCG y P3', () => {
-  const dtcg = JSON.parse(buildTokensDTCG(sinNeutro, resolveThemeTokens(sinNeutro, userFonts, defaultStates)));
+  const dtcg = JSON.parse(buildTokensDTCG(sinNeutro, resolveThemeTokens(sinNeutro, userFonts, defaultStates, undefined, undefined, 'off')));
   const ext = (nodo: { $extensions?: Record<string, Record<string, string>> } | undefined, k: string): Record<string, string> => nodo?.$extensions?.[k] ?? {};
 
   it('`hex` es el sRGB exacto y `com.taishods.p3` va sólo donde P3 difiere', () => {
@@ -123,10 +123,10 @@ describe('DTCG y P3', () => {
 
 describe('avisos de un color entre dos pasos', () => {
   const corrida = entry({ colors: { brand: 'oklch(0.55 0.15 140)' } });
-  const aviso = (e: ThemeEntry, codigo: string) => resolveThemeTokens(e, userFonts, defaultStates).warnings.filter((x) => x.code === codigo);
+  const aviso = (e: ThemeEntry, codigo: string) => resolveThemeTokens(e, userFonts, defaultStates, undefined, undefined, 'off').warnings.filter((x) => x.code === codigo);
 
   it('un color que no llega a AA se adapta y lo avisa, con familia, paso, cuánto se adaptó y los dos contrastes', () => {
-    const datos = resolveThemeTokens(corrida, userFonts, defaultStates).warnings;
+    const datos = resolveThemeTokens(corrida, userFonts, defaultStates, undefined, undefined, 'off').warnings;
     expect(datos.length).toBeGreaterThan(0);
     expect(datos.every((x) => x.code === 'seed-low-contrast')).toBe(true);
     const a = datos.map((x) => warningText(x, 'es')).find((x) => x.includes('modo claro'))!;
@@ -137,7 +137,7 @@ describe('avisos de un color entre dos pasos', () => {
   });
 
   it('una semilla que encaja no avisa', () => {
-    expect(resolveThemeTokens(sinNeutro, userFonts, defaultStates).warnings).toEqual([]);
+    expect(resolveThemeTokens(sinNeutro, userFonts, defaultStates, undefined, undefined, 'off').warnings).toEqual([]);
   });
 
   it('un color que llega a AA con las dos medidas queda exacto y se informa con seed-exact', () => {
@@ -151,22 +151,23 @@ describe('avisos de un color entre dos pasos', () => {
 
   it("un estado con el valor de fábrica no avisa: lo escribe `taisho init` en la config", () => {
     const fabrica = entry({ colors: { brand: '#4F46E5' }, states: { info: '#2563EB', danger: '#D42424' } });
-    expect(resolveThemeTokens(fabrica, userFonts, defaultStates).warnings).toEqual([]);
+    expect(resolveThemeTokens(fabrica, userFonts, defaultStates, undefined, undefined, 'off').warnings).toEqual([]);
   });
 
   it('el valor de fábrica se reconoce escrito en minúsculas, y #abc es #aabbcc', () => {
     expect(mismaSemilla('#abc', '#aabbcc')).toBe(true);
     expect(mismaSemilla('#abc', '#aabbcd')).toBe(false);
     for (const info of ['#2563eb', '#2563EB']) {
-      expect(resolveThemeTokens(entry({ colors: { brand: '#4F46E5' }, states: { info, danger: '#d42424' } }), userFonts, defaultStates).warnings, info).toEqual([]);
+      expect(resolveThemeTokens(entry({ colors: { brand: '#4F46E5' }, states: { info, danger: '#d42424' } }), userFonts, defaultStates, undefined, undefined, 'off').warnings, info).toEqual([]);
     }
   });
 
-  it("`seedFit: 'shift'` corre sin avisar y `'keep'` deja el color exacto sin avisar", () => {
-    for (const eleccion of ['shift', 'keep'] as const) {
-      expect(resolveThemeTokens(entry({ colors: { brand: '#767676' }, seedFit: { brand: eleccion } }), userFonts, defaultStates).warnings).toEqual([]);
-    }
-    const css = (e: ThemeEntry) => buildTokensCSS(resolveThemeTokens(e, userFonts, defaultStates));
+  it("`seedFit: 'shift'` corre sin avisar y `'keep'` deja el color exacto y avisa si no llega al contrato (seed-keep-low-contrast)", () => {
+    const avisos = (eleccion: 'shift' | 'keep') => resolveThemeTokens(entry({ colors: { brand: '#767676' }, seedFit: { brand: eleccion } }), userFonts, defaultStates, undefined, undefined, 'off').warnings;
+    expect(avisos('shift')).toEqual([]);
+    expect(avisos('keep').map((a) => a.code)).toEqual(['seed-keep-low-contrast', 'seed-keep-low-contrast']);
+    expect(resolveThemeTokens(entry({ colors: { brand: '#4F46E5', accent: '#2563EB' }, seedFit: { accent: 'keep' } }), userFonts, defaultStates, undefined, undefined, 'off').warnings).toEqual([]);
+    const css = (e: ThemeEntry) => buildTokensCSS(resolveThemeTokens(e, userFonts, defaultStates, undefined, undefined, 'off'));
     const corrido = css(entry({ colors: { brand: '#767676' }, seedFit: { brand: 'shift' } }));
     const exacto = css(entry({ colors: { brand: '#767676' }, seedFit: { brand: 'keep' } }));
     expect(corrido).not.toBe(exacto);

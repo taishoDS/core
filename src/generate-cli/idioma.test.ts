@@ -64,19 +64,19 @@ describe('idioma del sistema', () => {
 describe('taisho en los dos idiomas — el ejecutable', { timeout: 60_000 }, () => {
 	it('sin config manda el sistema', () => {
 		limpio();
-		expect(correr('es_AR.UTF-8', 'check').stdout).toBe('taisho check: 1 archivo(s) revisado(s), 0 aviso(s).\n');
-		expect(correr('en_US.UTF-8', 'check').stdout).toBe('taisho check: 1 file checked, 0 warnings.\n');
-		expect(correr('C', 'check').stdout).toBe('taisho check: 1 file checked, 0 warnings.\n');
+		expect(correr('es_AR.UTF-8', 'check').stdout).toBe('taisho check: 1 archivo(s) revisado(s), 0 errores, 0 avisos.\n');
+		expect(correr('en_US.UTF-8', 'check').stdout).toBe('taisho check: 1 file checked, 0 errors, 0 warnings.\n');
+		expect(correr('C', 'check').stdout).toBe('taisho check: 1 file checked, 0 errors, 0 warnings.\n');
 	});
 
 	it('el lang de la config manda sobre el sistema, y --lang sobre los dos', () => {
 		limpio();
 		config('es');
-		expect(correr('en_US.UTF-8', 'check').stdout).toBe('taisho check: 2 archivo(s) revisado(s), 0 aviso(s).\n');
-		expect(correr('en_US.UTF-8', 'check', '--lang', 'en').stdout).toBe('taisho check: 2 files checked, 0 warnings.\n');
+		expect(correr('en_US.UTF-8', 'check').stdout).toBe('taisho check: 2 archivo(s) revisado(s), 0 errores, 0 avisos.\n');
+		expect(correr('en_US.UTF-8', 'check', '--lang', 'en').stdout).toBe('taisho check: 2 files checked, 0 errors, 0 warnings.\n');
 		config('en');
-		expect(correr('es_AR.UTF-8', 'check').stdout).toBe('taisho check: 2 files checked, 0 warnings.\n');
-		expect(correr('es_AR.UTF-8', 'check', '--lang=es').stdout).toBe('taisho check: 2 archivo(s) revisado(s), 0 aviso(s).\n');
+		expect(correr('es_AR.UTF-8', 'check').stdout).toBe('taisho check: 2 files checked, 0 errors, 0 warnings.\n');
+		expect(correr('es_AR.UTF-8', 'check', '--lang=es').stdout).toBe('taisho check: 2 archivo(s) revisado(s), 0 errores, 0 avisos.\n');
 	});
 
 	it('los errores de uso, en inglés y con el mismo código de salida (2) en todos los comandos', () => {

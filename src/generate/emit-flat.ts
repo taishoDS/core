@@ -235,6 +235,18 @@ function podarAspectos(css: string, usadas: ReadonlySet<string>): string {
         usadas.has(`aspect-${a}/${b}`) || usadas.has(`${a}/${b}`) || (a === '16' && b === '9' && usadas.has('CardMedia')) ? regla : '');
 }
 
+/**
+ * Las reglas `&[data-ts-template…="<nombre>"]` del `grid-container` (`extend.gridCols`): a demanda sólo entran las de los nombres que el proyecto escribe
+ * (o cuya clase `grid-cols-<nombre>` usa o pone en el `safelist`, que es la forma de pedirlos cuando el nombre llega armado en runtime). Las de una
+ * cantidad (`="3"`, para un `cols` que mezcla números y nombres) entran sólo si quedó alguna regla de nombre y el proyecto escribe esa cantidad.
+ */
+export function podarPlantillas(css: string, usadas: ReadonlySet<string>): string {
+    const sinNombres = css.replace(/^ {2}&\[data-ts-template(?:-(?:sm|md|lg))?="([a-z0-9-]+)"\][^\n]*\n/gm, (regla, valor: string) =>
+        /^\d+$/.test(valor) ? regla : usadas.has(valor) || usadas.has(`grid-cols-${valor}`) ? regla : '');
+    const hayNombres = /^ {2}&\[data-ts-template(?:-(?:sm|md|lg))?="[a-z0-9]*[a-z][a-z0-9-]*"\]/m.test(sinNombres);
+    return sinNombres.replace(/^ {2}&\[data-ts-template(?:-(?:sm|md|lg))?="(\d+)"\][^\n]*\n/gm, (regla, n: string) => (hayNombres && usadas.has(n) ? regla : ''));
+}
+
 export function podarExtras(nombre: string, css: string, usadas: ReadonlySet<string>): string {
     let out = nombre === 'ts-card-media' ? podarAspectos(css, usadas) : css;
     for (const { claves, reglas } of EXTRAS[nombre] ?? []) {
@@ -347,7 +359,8 @@ export interface Par {
 }
 
 export function pares(tokens: readonly string[], completo: boolean): Par[] {
-    const nombre = /(?:ts-[a-z0-9-]+|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b/y;
+    // Con la fracción (`md:w-1/2`): sin ella el escaneo del CSS completo se quedaba con `md:w-1`.
+    const nombre = /(?:ts-[a-z0-9-]+|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)(?:\/[0-9]+)?\b/y;
     const out: Par[] = [];
     for (const token of tokens) {
         const segmentos = token.split(':');
@@ -454,7 +467,7 @@ export function prepararFlat({
         ...Object.keys(planas),
     ]);
     const delBloque = new Map(nombresBase.map((n) => [normal(n), n]));
-    const tabla = tablaPrefijos(scales.screens);
+    const tabla = tablaPrefijos(scales.screens, scales.containers);
 
     const reglas = new Map<UtilityBlock, { css: string; declaraciones: number }>();
     const reglaDe = (b: UtilityBlock) => {
@@ -536,7 +549,7 @@ export function seleccionarFlat(
     let util = sueltos;
 
     const entran = bloquesQueEntran(p, { usadas, forzadas });
-    const reglas = entran.map((b) => ({ nombre: b.name, ...reglaDe(b), ...(usadas && b.name === 'ts-button' && { css: podarTonos(reglaDe(b).css, usadas) }), ...(usadas && b.name === 'ts-icon' && { css: podarIconos(reglaDe(b).css, usadas) }), ...(usadas && b.name in EXTRAS && { css: podarExtras(b.name, reglaDe(b).css, usadas) }) }));
+    const reglas = entran.map((b) => ({ nombre: b.name, ...reglaDe(b), ...(usadas && b.name === 'ts-button' && { css: podarTonos(reglaDe(b).css, usadas) }), ...(usadas && b.name === 'ts-icon' && { css: podarIconos(reglaDe(b).css, usadas) }), ...(usadas && b.name in EXTRAS && { css: podarExtras(b.name, reglaDe(b).css, usadas) }), ...(usadas && b.name === 'ts-grid-container' && { css: podarPlantillas(reglaDe(b).css, usadas) }) }));
     reglas.sort((a, b) => b.declaraciones - a.declaraciones);
     const lugares1 = reglas.flatMap((r, i) => (r.declaraciones === 1 && !propia(r.nombre) ? [i] : []));
     const atomicas1 = lugares1.map((i) => reglas[i]).sort((a, b) => compararUtilidades(a.nombre, b.nombre));
@@ -712,7 +725,9 @@ export function seleccionarFlat(
 
     const capa = (nombre: string, cuerpo: string) => (cuerpo.trim() ? `@layer ${nombre} {\n${cuerpo}}\n` : '');
     out += capa('components', deComponentes.join('\n') + '\n');
-    out += capa('utilities', sueltos + propiedadesDeCanales(util) + util.slice(sueltos.length));
+    // El registro mira las cinco capas: una variable declarada por un componente (`file-upload-zone`) o por una variante (`hover:border-dashed`) también tiene que dejar de heredar. Se escribe una sola vez.
+    const registro = propiedadesDeCanales([deComponentes.join('\n'), util, deEstados.join('\n'), deUtilidadesConEstado, deImpresion].join('\n'));
+    out += capa('utilities', sueltos + registro + util.slice(sueltos.length));
     out += capa('states', deEstados.join('\n') + '\n');
     out += capa('utility-states', deUtilidadesConEstado);
     out += capa('print', deImpresion);

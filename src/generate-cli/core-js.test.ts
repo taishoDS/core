@@ -53,7 +53,10 @@ describe('taisho.core.js del Modo compilado', () => {
 		expect(js).not.toContain('hour-cycle');
 		expect(js).not.toContain('listbox-tag-template');
 		expect(js).not.toContain('toast-container');
-		expect(await gz(js)).toBeLessThan(5150);
+		// Tope 5.300 B (era 5.150 B, 2026-11-14). 2026-11-30 mide 5.236 B: subió por el pegajoso acumulado (sticky.ts), el
+		// respaldo de posición por JS (anclado.ts, Menu y Popover) y los arreglos de foco de la 0.18. El peso se mide y se
+		// informa; sólo bloquea el desperdicio.
+		expect(await gz(js)).toBeLessThan(5300);
 	});
 
 	it('sin content escribe el JS completo: taisho.core.js, los trozos pesados y el aviso de la llave, todos del mismo prefijo', async () => {

@@ -1,6 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { describe, it, expect } from 'vitest';
-import { computeFloatingCoords, resolveFloatingPlacement } from './floating';
+import { computeFloatingCoords, resolveFloatingPlacement, floatingMaxHeight } from './floating';
 
 const VP = { width: 1000, height: 800 };
 const trigger = { left: 100, right: 200, top: 100, bottom: 130, width: 100, height: 30 };
@@ -112,5 +112,21 @@ describe('resolveFloatingPlacement', () => {
   it('conserva el align al voltear', () => {
     const rect = { top: -10, bottom: 100, left: 50, right: 100 };
     expect(resolveFloatingPlacement('top-start', rect, VP)).toBe('bottom-start');
+  });
+});
+
+describe('floatingMaxHeight — el alto que le queda al panel', () => {
+  const t = { top: 300, bottom: 330 };
+  it('abajo: de la base del trigger al borde, menos separación y margen', () => {
+    expect(floatingMaxHeight(t, 'bottom-start', 800)).toBe(800 - 330 - 6 - 8);
+  });
+  it('arriba: del borde de arriba al trigger, menos separación y margen', () => {
+    expect(floatingMaxHeight(t, 'top', 800)).toBe(300 - 6 - 8);
+  });
+  it('de costado: toda la ventana menos los dos márgenes', () => {
+    expect(floatingMaxHeight(t, 'right-start', 800)).toBe(800 - 16);
+  });
+  it('nunca baja de 64 px', () => {
+    expect(floatingMaxHeight({ top: 10, bottom: 40 }, 'top', 800)).toBe(64);
   });
 });

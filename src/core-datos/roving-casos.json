@@ -1,0 +1,226 @@
+[
+ {
+  "nombre": "sin opciones: las cuatro flechas, con vuelta",
+  "total": 3,
+  "actual": 2,
+  "tecla": "ArrowRight",
+  "opciones": {},
+  "esperado": 0
+ },
+ {
+  "nombre": "sin opciones: abajo avanza",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowDown",
+  "opciones": {},
+  "esperado": 1
+ },
+ {
+  "nombre": "sin opciones: izquierda da la vuelta",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowLeft",
+  "opciones": {},
+  "esperado": 2
+ },
+ {
+  "nombre": "sin opciones: arriba retrocede",
+  "total": 3,
+  "actual": 1,
+  "tecla": "ArrowUp",
+  "opciones": {},
+  "esperado": 0
+ },
+ {
+  "nombre": "horizontal ignora ↓",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowDown",
+  "opciones": {
+   "orientation": "horizontal"
+  },
+  "esperado": null
+ },
+ {
+  "nombre": "horizontal ignora ↑",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowUp",
+  "opciones": {
+   "orientation": "horizontal"
+  },
+  "esperado": null
+ },
+ {
+  "nombre": "vertical ignora →",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowRight",
+  "opciones": {
+   "orientation": "vertical"
+  },
+  "esperado": null
+ },
+ {
+  "nombre": "vertical ignora ←",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowLeft",
+  "opciones": {
+   "orientation": "vertical"
+  },
+  "esperado": null
+ },
+ {
+  "nombre": "horizontal: → avanza",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowRight",
+  "opciones": {
+   "orientation": "horizontal"
+  },
+  "esperado": 1
+ },
+ {
+  "nombre": "vertical: ↓ avanza",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowDown",
+  "opciones": {
+   "orientation": "vertical"
+  },
+  "esperado": 1
+ },
+ {
+  "nombre": "rtl: → retrocede",
+  "total": 3,
+  "actual": 1,
+  "tecla": "ArrowRight",
+  "opciones": {
+   "orientation": "horizontal",
+   "rtl": true
+  },
+  "esperado": 0
+ },
+ {
+  "nombre": "rtl: ← avanza",
+  "total": 3,
+  "actual": 1,
+  "tecla": "ArrowLeft",
+  "opciones": {
+   "orientation": "horizontal",
+   "rtl": true
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "rtl no invierte ↓",
+  "total": 3,
+  "actual": 1,
+  "tecla": "ArrowDown",
+  "opciones": {
+   "orientation": "vertical",
+   "rtl": true
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "Home en rtl vertical",
+  "total": 3,
+  "actual": 2,
+  "tecla": "Home",
+  "opciones": {
+   "orientation": "vertical",
+   "rtl": true
+  },
+  "esperado": 0
+ },
+ {
+  "nombre": "End en rtl horizontal",
+  "total": 3,
+  "actual": 0,
+  "tecla": "End",
+  "opciones": {
+   "orientation": "horizontal",
+   "rtl": true
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "tecla ajena no navega",
+  "total": 3,
+  "actual": 0,
+  "tecla": "PageDown",
+  "opciones": {},
+  "esperado": null
+ },
+ {
+  "nombre": "grupo vacío no navega",
+  "total": 0,
+  "actual": 0,
+  "tecla": "ArrowRight",
+  "opciones": {},
+  "esperado": null
+ },
+ {
+  "nombre": "wrap false: frena en el último",
+  "total": 3,
+  "actual": 2,
+  "tecla": "ArrowRight",
+  "opciones": {
+   "wrap": false
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "wrap false: frena en el primero",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowLeft",
+  "opciones": {
+   "wrap": false
+  },
+  "esperado": 0
+ },
+ {
+  "nombre": "wrap false: avanza dentro del rango",
+  "total": 3,
+  "actual": 0,
+  "tecla": "ArrowRight",
+  "opciones": {
+   "wrap": false
+  },
+  "esperado": 1
+ },
+ {
+  "nombre": "wrap false en rtl: ← frena en el último",
+  "total": 3,
+  "actual": 2,
+  "tecla": "ArrowLeft",
+  "opciones": {
+   "wrap": false,
+   "rtl": true
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "wrap false: Home y End siguen siendo los extremos",
+  "total": 3,
+  "actual": 1,
+  "tecla": "End",
+  "opciones": {
+   "wrap": false
+  },
+  "esperado": 2
+ },
+ {
+  "nombre": "wrap true explícito da la vuelta",
+  "total": 3,
+  "actual": 2,
+  "tecla": "ArrowDown",
+  "opciones": {
+   "wrap": true
+  },
+  "esperado": 0
+ }
+]

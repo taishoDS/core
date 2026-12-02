@@ -326,8 +326,8 @@ describe('regla 8: tokens', () => {
     it('en el tema, un componente sin la extensión instalada', () => {
         const [e] = lanza(tema({ 'acme-card': { pad: '1px' } }), {});
         expect(e).toEqual({ path: 'themes.taisho.components.acme-card', code: 'theme-component-unknown', params: { slug: 'acme-card' } });
-        expect(es(e)).toBe('taisho config: themes.taisho.components.acme-card no es un componente de ninguna extensión instalada ("acme-card").');
-        expect(en(e)).toBe('taisho config: themes.taisho.components.acme-card isn\'t a component of any installed extension ("acme-card").');
+        expect(es(e)).toBe('taisho config: themes.taisho.components.acme-card no es un componente con tokens del Core ni de una extensión instalada ("acme-card").');
+        expect(en(e)).toBe('taisho config: themes.taisho.components.acme-card isn\'t a Core component with tokens nor one from an installed extension ("acme-card").');
     });
     it('en el tema, un componente cercano a uno instalado: sugerencia', () => {
         const [e] = lanza(tema({ 'acme-crad': { pad: '1px' } }), { [P]: acme });

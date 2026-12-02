@@ -14,7 +14,8 @@
     ],
     "dos": [
       "El lado se elige con intención (`side-left`, `side-right`…): navegación al inicio, detalles y filtros al final (respeta RTL).",
-      "Conviene darle un encabezado con título y un cierre explícito, además del Escape."
+      "Conviene darle un encabezado con título y un cierre explícito, además del Escape.",
+      "El cuerpo es contenedor de consultas de fábrica: una utilidad `@2xs:` (o `@3xs:`) de adentro mide el ancho del cuerpo sin el relleno, no el de la ventana, sin la clase `cq`. Un Drawer lateral con `size-sm` mide 272 px y alcanza `@3xs`; con `size-md`, 336 px y alcanza `@3xs`; con `size-lg`, 464 px y alcanza `@2xs` (`@xs` y más no llegan); en una ventana angosta mide menos. Arriba y abajo el cuerpo mide el ancho de la ventana menos 48 px. Ejemplo: `<div class=\"ts grid grid-cols-1 @2xs:grid-cols-2 gap-base\">` pasa a dos columnas con `size-lg`."
     ],
     "donts": [
       "La tarea principal de la página no va en un cajón: si es el trabajo central, va en la página.",

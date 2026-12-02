@@ -1,0 +1,58 @@
+{
+  "nombre": "Carousel",
+  "guia": {
+    "what": "Una fila de diapositivas que se recorre de a una (o de a varias): botones anterior y siguiente, un punto por página y, si se pide, rotación automática con botón de pausa. Se desplaza con scroll-snap nativo, así que también se mueve con el dedo, la rueda o el teclado sobre el riel.",
+    "whenUse": [
+      "Varios elementos del mismo peso compiten por el mismo lugar y alcanza con ver uno por vez: novedades, plantillas de proyecto, capturas de un despliegue.",
+      "El orden importa poco y se puede saltar a cualquiera con los puntos.",
+      "En pantallas angostas una fila de tarjetas tiene que entrar sin achicarse: dos por vista cuando el carrusel tiene lugar (`@xs:w-1/2`, desde 512 px de ancho propio) y una en una columna angosta."
+    ],
+    "whenAvoid": [
+      "El contenido es importante y nadie debería perdérselo: lo que no está a la vista casi no se mira → `card` en una `grid`.",
+      "Son secciones distintas de una misma cosa (Resumen, Actividad, Ajustes) → `tabs`.",
+      "Son pasos con un orden que hay que seguir → `stepper`.",
+      "Es una lista larga de datos para comparar → `table` o `pagination`."
+    ],
+    "dos": [
+      "El `aria-label` dice qué muestra («Novedades», «Proyectos del equipo»), sin la palabra «carrusel»: el rol ya la anuncia.",
+      "La rotación automática se reserva para avisos breves y con un intervalo largo (5 segundos o más): da tiempo a leer y el botón de pausa queda primero.",
+      "Cada diapositiva tiene sentido sola: quien llega a la tercera no vio las dos anteriores."
+    ],
+    "donts": [
+      "No se esconde una acción principal en una diapositiva que no está a la vista.",
+      "No se pone rotación automática en un carrusel con formularios o enlaces que la persona tiene que usar.",
+      "No se superponen los controles sobre las diapositivas: tapan el contenido y el foco."
+    ],
+    "related": [
+      "card",
+      "grid",
+      "tabs",
+      "stepper",
+      "table",
+      "pagination"
+    ]
+  },
+  "teclado": [
+    {
+      "keys": "Tab",
+      "action": "Recorre el botón de rotación (primero), anterior, siguiente, el riel y la lista de puntos, que es una sola parada. Con el foco de teclado adentro, la rotación se detiene y no vuelve sola."
+    },
+    {
+      "keys": "Enter / Espacio",
+      "action": "Sobre el botón de rotación, la inicia o la detiene. Sobre anterior o siguiente, cambia de diapositiva y el foco queda en el botón (en un extremo no pasa nada)."
+    },
+    {
+      "keys": "→ ←",
+      "action": "Sobre un punto: van al punto siguiente y al anterior, y lo eligen (la diapositiva sigue al foco, como en Tabs). Frenan en los extremos; con bucle dan la vuelta. En una página RTL se invierten: ← avanza y → retrocede."
+    },
+    {
+      "keys": "Home / End",
+      "action": "Sobre un punto: primera y última página."
+    },
+    {
+      "keys": "→ ← sobre el riel",
+      "action": "El riel es parada de Tab y se desplaza con las flechas del navegador; la diapositiva que queda a la vista pasa a ser la actual."
+    }
+  ],
+  "nucleo": "La diapositiva actual, los puntos, los extremos y la rotación automática son estado: sin JS el riel es una fila con scroll-snap que se desplaza, sin botones ni puntos. Muestra los controles y los puntos, clona el punto modelo hasta las páginas (una por grupo de diapositivas a la vista) y nombra cada diapositiva «2 de 5» si no trae `aria-label`. La actual la mide un `IntersectionObserver`; un `ResizeObserver` recalcula las páginas al cambiar el ancho, y si los puntos no entran pasan a un contador «3 / 12». En los extremos, anterior y siguiente quedan con `aria-disabled` (salvo con `data-ts-carousel-loop`) y el foco no se mueve. Al llegar a una diapositiva, la región `role=\"status\"` (`data-ts-carousel-status`) dice «Diapositiva 3 de 5» o el nombre propio de la diapositiva; mientras gira no habla. Con rotación automática, el botón de pausa cambia de nombre e ícono sin reemplazarse, y el punto actual se llena durante el intervalo (sin barra con movimiento reducido)."
+}

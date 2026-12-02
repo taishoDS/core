@@ -13,7 +13,8 @@
     ],
     "dos": [
       "Pocos ítems y siempre los mismos: la barra es el mapa estable del sitio.",
-      "Se marca el ítem activo para que se sepa dónde está parado el usuario."
+      "Se marca el ítem activo para que se sepa dónde está parado el usuario.",
+      "Si es `is-sticky`, se agrega `scroll-pt-sticky` en `<html>`: la barra publica su alto en `--ts-sticky-offset` y el foco con Shift+Tab no queda tapado."
     ],
     "donts": [
       "No se mete ahí toda la navegación de un panel: no entra y se rompe en mobile.",

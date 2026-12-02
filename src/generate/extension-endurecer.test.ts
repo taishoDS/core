@@ -1,5 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { defineExtension, validateExtension, type ExtensionComponent, type TaishoExtension } from './extension';
 import { configErrorLine } from './mensajes-errores';
 import { ConfigError, type ConfigKeyError } from './errores-config';
@@ -9,6 +9,9 @@ import { buildFlatCSS, expandApply, parseUtilities, quitarUtilities } from './em
 import { diccionarioConAlias } from './naming-renames';
 import { erroresDeValor, LIMITES, parsearCss } from './extension-parser';
 import { acme, configMinima } from './extension-acme.fixture';
+
+// Lo que se prueba es la extensión: el registro de tokens del Core (Carousel…) queda afuera, como en `tokens-core.test.ts`.
+vi.mock('./tokens-core', () => ({ COMPONENTES_DEL_CORE: {} }));
 
 const P = '@acme/ui';
 const RUTA = `extensions["${P}"]`;
@@ -507,7 +510,7 @@ describe('mapas sin prototipo en la fusión', () => {
         const m = manifiestoDe({ [P]: acme });
         expect(Object.getPrototypeOf(m.componentes)).toBeNull();
         expect(m.componentes['acme-card']).toBeDefined();
-        const [t] = tokensDeExtensiones({ [P]: acme });
+        const t = tokensDeExtensiones({ [P]: acme }).find((x) => !x.delCore)!;
         expect(Object.getPrototypeOf(t.tokens)).toBeNull();
         expect(Object.keys(t.tokens)).toEqual(['pad', 'hover', 'accent']);
     });

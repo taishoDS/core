@@ -1,0 +1,32 @@
+{
+  "nombre": "Stepper",
+  "guia": {
+    "what": "Muestra en qué paso de un proceso ordenado está la persona: cuáles están hechos, cuál es el actual, cuál tiene error y cuál se está validando. Por defecto es un indicador; navegable, permite volver a un paso ya alcanzado o con error.",
+    "whenUse": [
+      "Un alta, una compra o una configuración en pasos con un orden fijo.",
+      "Conviene saber cuánto falta y dónde quedó un error.",
+      "Un proceso que avanza solo y se sigue de un vistazo (un despliegue: En cola, Construyendo, Listo), en vertical con descripción."
+    ],
+    "whenAvoid": [
+      "Las secciones no tienen orden y se visitan en cualquiera → `tabs`.",
+      "Sólo importa el avance como cantidad, sin pasos con nombre → `progress`.",
+      "Es la ubicación dentro de una jerarquía de páginas → `breadcrumbs`."
+    ],
+    "dos": [
+      "Rótulos de una o dos palabras, y pocos pasos (de 3 a 6): en un contenedor angosto quedan las marcas y el resumen.",
+      "Al cambiar de paso, el foco va al encabezado del contenido que se muestra (con `tabindex=\"-1\"`), después de comprobar que el cambio no se canceló: el componente no lo mueve.",
+      "El mensaje de error va en la descripción del paso (`stepper-description` con `aria-describedby`), no sólo en el color.",
+      "Darle ancho a la raíz: se comprime según el ancho de su contenedor, así que dentro de una fila flex o de un contenedor que se ajusta al contenido necesita `ts w-full` o `flex-1`."
+    ],
+    "donts": [
+      "No se ponen disparadores en los pasos que todavía no se alcanzaron: son texto, no botones deshabilitados. El actual conserva el suyo (el Core le pone `aria-disabled`) para que el foco no se pierda.",
+      "No se usa como menú de una página con secciones sueltas → `tabs`."
+    ],
+    "related": [
+      "tabs",
+      "progress",
+      "breadcrumbs"
+    ]
+  },
+  "nucleo": "El indicador y los pasos con enlace funcionan sin JavaScript. Con `<button data-ts-stepper-trigger>`, elegir otro paso, el resumen, la región viva y la compresión según el ancho los lleva el Core. Un clic en el disparador de un paso que no es el actual emite `ts:change` (`{ component: 'stepper', value, index }`, cancelable) antes de cambiar nada; si nadie lo frena, mueve `is-active` y `aria-current=\"step\"` (en el disparador, o en el `<li>` si no hay) a ese paso, y el disparador del nuevo actual pasa a `aria-disabled=\"true\"`: queda, para que el foco no se pierda, pero no se activa ni, si es un enlace, navega. No toca `is-complete` ni `is-invalid`, que son de la app, y no mueve el foco: la app lo lleva al encabezado del paso que muestra. Si la app cambia `is-active` por código, `aria-current`, el disparador y el resumen lo siguen (sin `ts:change`), y cuando cambia `is-complete`, `is-invalid`, `is-loading` o `is-disabled` de un paso, el Core reescribe su texto oculto, `aria-busy` y el `aria-describedby` del error, y la región viva lo anuncia («Plan: con error. No pudimos procesar el pago.»). Mientras un disparador tiene el foco, el resumen dice «Ir a: Plan». Mide si la fila entra en su contenedor, al iniciar y cada vez que cambia de ancho: si no entra pone `is-compressed` (quedan las marcas y el resumen) y si ni así entra, `is-minimal` (el resumen y la barra por pasos); vertical no se comprime. Sin JavaScript, la raíz se comprime por debajo de 384 px de contenedor."
+}

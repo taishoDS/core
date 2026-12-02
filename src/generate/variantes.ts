@@ -5,29 +5,22 @@ export interface Envoltura {
     en?: string;
 }
 
-const CONTAINERS: Record<string, string> = {
-    '@sm:': '24rem',
-    '@md:': '28rem',
-    '@lg:': '32rem',
-    '@xl:': '36rem',
-    '@2xl:': '42rem',
-    '@3xl:': '48rem',
-    '@4xl:': '56rem',
-    '@5xl:': '64rem',
-    '@6xl:': '72rem',
-    '@7xl:': '80rem',
-};
+/**
+ * Los cortes de contenedor que se quitaron (`@2xl:` a `@7xl:`, la escala anterior), con su ancho en px. Un aviso por uno de ellos propone el que hoy vale
+ * lo mismo (`@3xl` 768 px → `@md`); los que no tienen par no proponen nada, porque el vecino por letras sería otro ancho.
+ */
+export const CONTENEDORES_QUITADOS: Record<string, number> = { '@2xl:': 672, '@3xl:': 768, '@4xl:': 896, '@5xl:': 1024, '@6xl:': 1152, '@7xl:': 1280 };
 
 const ARIA = ['busy', 'checked', 'disabled', 'expanded', 'hidden', 'pressed', 'readonly', 'required', 'selected', 'invalid'];
 
 const HOVER = '@media (hover: hover)';
 
-export function tablaPrefijos(screens: Record<string, string>): Map<string, Envoltura> {
+export function tablaPrefijos(screens: Record<string, string>, containers: Record<string, string>): Map<string, Envoltura> {
     const tabla = new Map<string, Envoltura>();
     const porAncho = Object.entries(screens).sort(([, a], [, b]) => parseFloat(a) - parseFloat(b));
-    for (const [k, px] of porAncho) tabla.set(`${k}:`, { valor: `${parseFloat(px) / 16}rem`, tipo: 'media' });
-    for (const [k, px] of [...porAncho].reverse()) tabla.set(`max-${k}:`, { valor: `${parseFloat(px) / 16}rem`, tipo: 'max' });
-    for (const [k, valor] of Object.entries(CONTAINERS)) tabla.set(k, { valor, tipo: 'container' });
+    for (const [k, px] of porAncho) tabla.set(`${k}:`, { valor: `${parseFloat(px)}px`, tipo: 'media' });
+    for (const [k, px] of [...porAncho].reverse()) tabla.set(`max-${k}:`, { valor: `${parseFloat(px)}px`, tipo: 'max' });
+    for (const [k, px] of Object.entries(containers).sort(([, a], [, b]) => parseFloat(a) - parseFloat(b))) tabla.set(`@${k}:`, { valor: `${parseFloat(px)}px`, tipo: 'container' });
     tabla.set('print:', { valor: '', tipo: 'print' });
     tabla.set('hover:', { valor: ':hover', tipo: 'selector', en: HOVER });
     tabla.set('focus:', { valor: ':focus', tipo: 'selector' });

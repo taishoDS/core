@@ -13,6 +13,7 @@
       "It’s a notice that doesn’t need an immediate response → `banner` or `note` on the page itself."
     ],
     "dos": [
+      "The body is a query container out of the box: an `@xs:` (or `@2xs:`, `@3xs:`) utility inside it measures the body’s width without its padding, not the window’s, with no `cq` class. With `size-sm` the body is 336 px and reaches `@3xs`; with `size-md`, 464 px and it reaches `@2xs`; with `size-lg`, 592 px and it reaches `@xs` (`@sm` and up never apply). In a narrow window it measures less. Example: `<div class=\"ts grid grid-cols-1 @xs:grid-cols-2 gap-base\">` goes to two columns with `size-lg`.",
       "Give it a visible title. It’s the dialog’s accessible name and orients whoever lands there. With a custom `header`, `aria-labelledby` (pointing to its title) or `aria-label` provides the name.",
       "One task per modal. If a second step shows up, rethink the flow instead of nesting.",
       "If there’s a field the user will fill in first, add `autofocus`. `showModal()` focuses it every time the dialog opens.",

@@ -36,7 +36,7 @@ function cssVarToDtcgPath(name: string, t: ResolvedThemeTokens): string | null {
   if (name === 'color-white' || name === 'color-black') return `color.${strip('color-')}`;
   if (name.startsWith('color-')) {
     const rest = strip('color-');
-    const m = /^(.*?)-(\d+(?:-contrast)?|solid(?:-hover|-active)?(?:-contrast)?)$/.exec(rest);
+    const m = /^(.*?)-(\d+(?:-contrast)?|solid(?:-hover|-active)?(?:-contrast)?|solid-border)$/.exec(rest);
     return m ? `color.${m[1]}.${m[2]}` : null;
   }
   if (name.startsWith('font-')) return `fontFamily.${strip('font-')}`;
@@ -69,6 +69,10 @@ function cssVarToDtcgPath(name: string, t: ResolvedThemeTokens): string | null {
       }
     }
     return null;
+  }
+  for (const [slug, c] of Object.entries(t.components)) {
+    const p = `ts-${c.prefix}-`;
+    if (name.startsWith(p) && name.slice(p.length) in c.tokens) return `components.${slug}.${name.slice(p.length)}`;
   }
   for (const family of Object.keys(t.densityComfortable)) {
     const p = `ts-${family}-`;
@@ -120,7 +124,9 @@ describe('emit-dtcg — por tema', () => {
       const css = buildTokensCSS(t);
 
       it('no pierde ningún token que exista en el CSS', () => {
-        const cssVars = [...css.slice(0, css.indexOf('@supports not')).matchAll(/^\s*--([\w-]+):/gm)].map((m) => m[1]!);
+        // Sin el bloque de más contraste: allí hay tokens que sólo existen en ese modo (`--ts-color-placeholder`, el borde de las insignias de cada color).
+        const normal = css.slice(0, css.indexOf('@supports not'));
+        const cssVars = [...normal.slice(0, normal.indexOf('@media (prefers-contrast: more)')).matchAll(/^\s*--([\w-]+):/gm)].map((m) => m[1]!);
         expect(cssVars.length).toBeGreaterThan(100);
         const missing: string[] = [];
         for (const name of new Set(cssVars)) {

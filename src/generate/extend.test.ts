@@ -23,11 +23,12 @@ describe('extend.screens', () => {
     const config = con({ extend: { screens: { '2xl': '1536px', xs: '480px' } } });
     const css = compile(config, [{ file: 'a.svelte', content: '<div class="ts 2xl:flex xs:hidden">' }]).css;
 
-    it('emite el @media DESPUÉS del de 80rem, y un xs ANTES del de sm', () => {
-        const i = (s: string) => css.indexOf(s);
-        expect(i('@media (width >= 96rem)')).toBeGreaterThan(i('@media (width >= 80rem)'));
-        expect(i('@media (width >= 30rem)')).toBeGreaterThan(-1);
-        expect(i('@media (width >= 30rem)')).toBeLessThan(i('@media (width >= 40rem)'));
+    it('emite el @media DESPUÉS del de 1280px, y un xs ANTES del de sm', () => {
+        // Los componentes traen sus propios @media en px (640, 768, 1024): las variantes empiezan en el primero de 480px.
+        const xs = css.indexOf('@media (width >= 480px)');
+        expect(xs).toBeGreaterThan(-1);
+        expect(css.indexOf('@media (width >= 640px)', xs)).toBeGreaterThan(xs);
+        expect(css.indexOf('@media (width >= 1536px)', xs)).toBeGreaterThan(css.indexOf('@media (width >= 1280px)', xs));
     });
     it('escapa el dígito inicial: .\\32 xl\\:flex', () => {
         expect(css).toContain(':where(.ts).\\32 xl\\:flex {');

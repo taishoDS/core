@@ -1,5 +1,5 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { compile, derivarVocabulario } from './compile';
 import { deriveThemeVocabulary } from './vocabulary';
 import { manifiestoDe, manifiestoDelCore } from './registro';
@@ -7,6 +7,10 @@ import { buildTokensCSS, resolveThemeTokens } from './emit-tokens';
 import { buildDtcg } from './emit-dtcg';
 import { defineExtension, type TaishoExtensions } from './extension';
 import { acme, configMinima } from './extension-acme.fixture';
+import { COMPONENTES_DEL_CORE } from './tokens-core';
+
+// Lo que se prueba es la extensión: el registro de tokens del Core (Carousel…) queda afuera, como en `tokens-core.test.ts`.
+vi.mock('./tokens-core', () => ({ COMPONENTES_DEL_CORE: {} }));
 
 const P = '@acme/ui';
 const extensions: TaishoExtensions = { [P]: acme };
@@ -41,11 +45,12 @@ describe('0 extensiones: nada cambia', () => {
         expect(compile(config, [], { extensions: {} }).css).toBe(compile(config, []).css);
         expect(aDemanda('ts button', {}).css).toBe(aDemanda('ts button').css);
     });
-    it('el tema y el DTCG no traen grupo de componentes', () => {
+    it('el tema y el DTCG traen sólo los componentes del Core con tokens', () => {
         const { v, model } = tema(configMinima(), {});
-        expect(model.components).toEqual({});
+        expect(Object.keys(model.components)).toEqual(Object.keys(COMPONENTES_DEL_CORE));
         expect(buildTokensCSS(model)).not.toContain('acme');
-        expect(Object.keys(buildDtcg(v.themeEntries[0], model))).not.toContain('components');
+        const dtcg = buildDtcg(v.themeEntries[0], model) as { components?: Record<string, unknown> };
+        expect(Object.keys(dtcg.components ?? {})).toEqual(Object.keys(COMPONENTES_DEL_CORE));
     });
 });
 
@@ -117,7 +122,7 @@ describe('a demanda', () => {
     });
     it('una utilidad suelta entra por clase usada, con variantes como las del Core', () => {
         const r = aDemanda('ts md:acme-glow hover:acme-glow', extensions);
-        expect(r.css).toContain('@media (width >= 48rem) {\n  :where(.ts).md\\:acme-glow {\n  box-shadow: var(--ts-shadow-md);');
+        expect(r.css).toContain('@media (width >= 768px) {\n  :where(.ts).md\\:acme-glow {\n  box-shadow: var(--ts-shadow-md);');
         expect(r.css).toContain('@media (hover: hover) {\n  :where(.ts).hover\\:acme-glow:hover {\n  box-shadow: var(--ts-shadow-md);');
         expect(r.variants).toEqual(['md:acme-glow', 'hover:acme-glow']);
         expect(r.css).not.toContain(':where(.ts).acme-card');
@@ -157,8 +162,9 @@ describe('los tokens', () => {
     it('un componente sin tokens no deja grupo', () => {
         const sinTokens = defineExtension({ components: { 'acme-x': { roots: ['acme-x'], css: '@utility ts-acme-x { display: flex; }' } } });
         const { v, model } = tema(configMinima(), { [P]: sinTokens });
-        expect(model.components).toEqual({});
-        expect(Object.keys(buildDtcg(v.themeEntries[0], model))).not.toContain('components');
+        expect(model.components).not.toHaveProperty('acme-x');
+        const dtcg = buildDtcg(v.themeEntries[0], model) as { components?: Record<string, unknown> };
+        expect(dtcg.components ?? {}).not.toHaveProperty('acme-x');
     });
 });
 

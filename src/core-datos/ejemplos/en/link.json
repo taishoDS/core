@@ -9,6 +9,6 @@
   },
   {
     "titulo": "Footer or menu link",
-    "html": "<nav class=\"ts flex gap-base type-copy-14\" aria-label=\"Projects\">\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">Dashboard</a>\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">Payments API</a>\n  <a class=\"ts link variant-subtle hover:no-underline\" href=\"#\">Marketing site</a>\n</nav>"
+    "html": "<nav class=\"ts flex gap-base type-copy-14\" aria-label=\"Projects\">\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">Dashboard</a>\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">Payments API</a>\n  <a class=\"ts link variant-subtle no-underline\" href=\"#\">Marketing site</a>\n</nav>"
   }
 ]

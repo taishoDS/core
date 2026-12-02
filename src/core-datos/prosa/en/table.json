@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Define the loading and empty states. A blank table explains nothing.",
-      "Right-align numbers, and keep column widths stable when sorting."
+      "Right-align numbers, and keep column widths stable when sorting.",
+      "With a sticky header (`is-sticky`), add `scroll-pt-sticky` on `<html>` if the table scrolls with the page, or `scroll-pt-*` on the container if it scrolls on its own."
     ],
     "donts": [
       "Don’t use it for layout. That’s what `grid` and `stack` are for.",

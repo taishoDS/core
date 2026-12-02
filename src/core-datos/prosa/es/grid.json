@@ -13,6 +13,8 @@
     ],
     "dos": [
       "Se empieza con `grid-cols-1` y se suman columnas por ancho (`sm:grid-cols-2`, `lg:grid-cols-3`): se acomoda solo.",
+      "Para columnas desiguales (una fila de formulario con un campo ancho y dos cortos), se declara una plantilla en `extend.gridCols` y se usa como `grid-cols-form-row`: ver la guía de temas.",
+      "Una plantilla con nombre (`extend.gridCols`) se usa con HTML puro: `<div class=\"ts grid-container has-template\" data-ts-template=\"1\" data-ts-template-md=\"form-row\">` (`data-ts-template`, y `-sm`, `-md`, `-lg` por pantalla). El valor es el nombre de una plantilla declarada o una cantidad de columnas (1 a 12): ahí, una columna y desde `md` la plantilla. Cada pantalla toma la suya y, si no la trae, la de abajo. Con `has-template` las cantidades van por el atributo y no con una clase `grid-cols-3`: la clase está en la capa de utilidades y le gana a la plantilla en cualquier pantalla. Conviene frente a la clase `grid-cols-form-row` cuando el nombre llega como dato (una prop o un componente que lo recibe) y no se puede escribir la clase completa; si el nombre llega armado en runtime, `safelist: ['grid-cols-*']` pide las reglas de todos. Para medir las pantallas contra el ancho del contenedor (un formulario dentro de un panel) y no el de la ventana, se suma `is-container-query` (`sm`, `md` y `lg` pasan a ser los de `@sm`, `@md` y `@lg`) y el elemento que se mide lleva la clase `cq`; las columnas por conteo usan `@sm:grid-cols-2`, `@md:grid-cols-3`…",
       "Las celdas mantienen altura pareja cuando la grilla se lee como conjunto."
     ],
     "donts": [

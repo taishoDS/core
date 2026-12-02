@@ -12,6 +12,10 @@
     "html": "<span class=\"ts badge size-md fill-subtle variant-warning\"\n  ><span data-badge-dot=\"\" aria-hidden=\"true\"></span> En cola\n</span>"
   },
   {
+    "titulo": "Estado de un despliegue: sólo el punto, con nombre accesible",
+    "html": "<span\n  class=\"ts badge size-md fill-subtle variant-success is-dot-only\"\n  role=\"img\"\n  aria-label=\"Listo\"\n  title=\"Listo\"\n  ><span data-badge-dot=\"\" aria-hidden=\"true\"></span>\n</span>"
+  },
+  {
     "titulo": "Estado de un despliegue: falló, relleno sólido",
     "html": "<span class=\"ts badge size-md fill-solid variant-danger\"> Falló </span>"
   }

@@ -1,4 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
+import { nextIndex } from '../roving';
+
 export type MenuKeyAction = { type: 'close' } | { type: 'moveFocus'; index: number } | null;
 
 export function menuKeyAction(key: string, currentIndex: number, count: number): MenuKeyAction {
@@ -12,12 +14,5 @@ export function nextFocusIndex(
   currentIndex: number,
   count: number
 ): number | null {
-  if (count === 0) return null;
-  switch (key) {
-    case 'ArrowDown': return (currentIndex + 1) % count;
-    case 'ArrowUp':   return (currentIndex - 1 + count) % count;
-    case 'Home':      return 0;
-    case 'End':       return count - 1;
-    default:          return null;
-  }
+  return nextIndex(key, currentIndex, count, { orientation: 'vertical' });
 }

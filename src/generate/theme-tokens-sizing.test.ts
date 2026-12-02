@@ -46,7 +46,7 @@ describe('tramo 4: extend.sizing', { timeout: 60_000 }, () => {
     it('genera las clases de cada nivel (las mismas que un nivel de fábrica) y el modificador icon-N', () => {
         const nombres = (c: TaishoConfig) => parseUtilities(buildAtomicCSS(buildVocabularyColors({}, {}), {}, deriveThemeVocabulary(c).userScales)).map((b) => b.name);
         const sumadas = nombres(config).filter((n) => !nombres(repo).includes(n));
-        expect(sumadas).toHaveLength(36 * 2);
+        expect(sumadas).toHaveLength(44 * 2);
         for (const clase of ['p-30', 'w-100', 'h-30', 'gap-30', 'size-100', 'top-30', 'mt-neg-30', 'translate-x-30']) expect(css, clase).toContain(`:where(.ts).${clase} {`);
         expect(css).toContain('&.icon-30');
         expect(css).toContain('width: var(--ts-sizing-30)');

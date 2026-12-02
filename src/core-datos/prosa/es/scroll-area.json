@@ -25,5 +25,5 @@
       "container"
     ]
   },
-  "nucleo": "El tope de alto o ancho es un valor continuo: lo leen `--ts-scroll-area-max-h` y `--ts-scroll-area-max-w`, y esas variables las escribe el Core. Hasta que el Core corre, sólo tienen tope los valores de la escala (`ts max-h-160`) y `100%`, que llevan su clase; cualquier otro valor queda sin tope. La medida CSS (`180px`, `30rem`) se pasa en `data-ts-max-height` o `data-ts-max-width`. El Core la lleva a la variable al iniciar y cuando el atributo cambia. El scroll es el nativo del navegador."
+  "nucleo": "El tope de alto o ancho es un valor continuo: lo leen `--ts-scroll-area-max-h` y `--ts-scroll-area-max-w`, que escribe el Core, y, si esas variables no están, el propio atributo. La medida CSS con unidad (`180px`, `30rem`, `37vh`, `50%`) o `none` se pasa en `data-ts-max-height` o `data-ts-max-width`; un número sin unidad (`240`) no es una medida válida y no pone tope. Con el Core, la variable gana sobre el atributo y el tope sigue el atributo cuando cambia. El scroll es el nativo del navegador. Es una región enfocable (`role=\"region\"`, `tabindex=\"0\"`): se le pone `aria-label` o `aria-labelledby` con lo que contiene."
 }

@@ -4,7 +4,7 @@ import {
     ratioFromOffset, topThumb, valueFromRatio, SLIDER_KEYS, SLIDER_THUMB_PX, type SliderRange, type SliderSize,
 } from './logica/slider';
 import { setVars } from './vars';
-import { P, avisar, contenedor } from './dom';
+import { P, avisar, contenedor, esRtl } from './dom';
 import { emitir } from './eventos';
 
 const anterior = new WeakMap<HTMLInputElement, string>();
@@ -93,6 +93,8 @@ export function pintar(raiz: HTMLElement): void {
     const v = parseFloat(lista[0].value);
     setVars(lista[0], { '--ts-slider-fill': `${computeFillPercent(v, min, max)}%` });
     lista[0].setAttribute('aria-valuenow', String(real(pasos, v)));
+    lista[0].setAttribute('aria-valuemin', String(real(pasos, min)));
+    lista[0].setAttribute('aria-valuemax', String(real(pasos, max)));
     if (conTexto) lista[0].setAttribute('aria-valuetext', dicho(raiz, pasos, v));
     if (campos[0]) campos[0].value = String(real(pasos, v));
     const visible = raiz.querySelector(`[${P}slider-value]`);
@@ -176,7 +178,7 @@ function valorDelRiel(raiz: HTMLElement, rail: HTMLElement, e: PointerEvent): nu
     const [a] = inputs(raiz);
     const r = rail.getBoundingClientRect();
     const vertical = raiz.classList.contains('is-vertical');
-    const rtl = getComputedStyle(rail).direction === 'rtl';
+    const rtl = esRtl(rail);
     const desde = vertical ? r.bottom - e.clientY : rtl ? r.right - e.clientX : e.clientX - r.left;
     const ratio = ratioFromOffset(desde, vertical ? r.height : r.width, SLIDER_THUMB_PX[tamano(raiz)]);
     return valueFromRatio(ratio, numero(a, 'min', 0), numero(a, 'max', 100), numero(a, 'step', 1));

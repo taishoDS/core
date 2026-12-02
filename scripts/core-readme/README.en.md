@@ -80,6 +80,15 @@ The site publishes the Core as Markdown for language models: https://taisho.desi
 
 Each client's setup and every tool's responses are at https://taisho.design/en/docs/ai-assistants
 
+## Before you adopt it
+
+- **Who maintains it.** One person, Pablo Di Filippo, with no company or foundation behind it. How decisions are made and what happens if the maintainer is gone: [GOVERNANCE.md](https://github.com/taishoDS/core/blob/main/GOVERNANCE.md).
+- **Why the `ts` class on every element.** It's the key: every rule in the system sits behind `:where(.ts)`, so short names like `button` or `flex` never touch an element on your page that doesn't carry it: https://taisho.design/en/docs/naming#por-que-una-llave
+- **How stable it is.** Before 1.0.0, a breaking change bumps the minor and goes in the changelog with what you need to do. What counts as breaking: https://taisho.design/en/docs/versioning
+- **How much it weighs.** Measured on real pages and compared with other systems: https://taisho.design/en/docs/installation#cuanto-pesa
+- **Your brand color.** It stays exact on its step unless it misses AA with text on top or against the background; then it's adjusted and `taisho generate` reports it with the numbers. To keep it exact anyway: https://taisho.design/en/docs/theming#tu-color-queda-exacto
+- **Node.** The `taisho` command needs Node 26 or later. The CDN needs no Node.
+
 ## Documentation
 
 Installation, every component, the tokens, and the utilities: https://taisho.design/en/docs/installation

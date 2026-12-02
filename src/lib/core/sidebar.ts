@@ -1,22 +1,28 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { drawerSobra, readPersisted, revealScrollTop, SIDEBAR_BREAKPOINT_PX, sidebarDesktopQuery, writePersisted, type SidebarBreakpoint } from './logica/sidebar';
 import { P, avisar, mostrar } from './dom';
+import { m } from './registro';
 
 function aplicar(raiz: HTMLElement, colapsada: boolean): void {
     raiz.classList.toggle('is-collapsed', colapsada);
     raiz.querySelector<HTMLElement>(`[${P}sidebar-toggle]`)?.setAttribute('aria-expanded', String(!colapsada));
-    // Sólo la barra que se pliega del todo queda inerte: el rail de íconos sigue a la vista y se usa. Ahí el nombre
-    // del ítem va como `title` mientras la etiqueta se ve sólo para el lector de pantalla.
+    // Sólo la barra que se pliega del todo queda inerte: el rail de íconos sigue a la vista y se usa.
     const plegada = colapsada && raiz.classList.contains('collapsible-offcanvas');
     for (const el of raiz.querySelectorAll<HTMLElement>(`[${P}sidebar-collapsible]`)) {
         el.inert = plegada;
     }
+    // En el rail de íconos el nombre de cada ítem sale en un tooltip; expandida, el ítem ya trae su etiqueta.
     const rail = colapsada && raiz.classList.contains('collapsible-icon');
     for (const item of raiz.querySelectorAll<HTMLElement>(`[${P}sidebar-item]`)) {
-        const nombre = item.querySelector('[data-sidebar-label]')?.textContent?.trim();
-        if (!nombre) continue;
-        if (rail) item.title = nombre;
-        else if (item.title === nombre) item.removeAttribute('title');
+        const tip = item.parentElement;
+        if (!tip?.querySelector(`:scope > [${P}tooltip]`) || rail === tip.hasAttribute(`${P}tooltip-root`)) continue;
+        if (rail) {
+            tip.setAttribute(`${P}tooltip-root`, '');
+            m.overlays?.preparar(tip);
+        } else {
+            m.overlays?.desactivar(tip);
+            tip.removeAttribute(`${P}tooltip-root`);
+        }
     }
 }
 

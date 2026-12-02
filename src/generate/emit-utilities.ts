@@ -1,7 +1,8 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { defaultScales, matDrop, type Scales } from '../config/scales';
+import { MEDIA_MAS, type ContrastMode } from '../lib/theme/modo-contraste';
 
-export function buildUtilitiesCSS(scales: Scales = defaultScales): string {
+export function buildUtilitiesCSS(scales: Scales = defaultScales, contrastMode: ContrastMode = 'off'): string {
     let utilitiesCSS = '/* Archivo auto-generado: SEMANTIC UTILITIES (base, token-agnóstico) */\n@import "./atomic.css";\n@import "./components.css";\n\n';
 
     utilitiesCSS += `@utility ts-color-heading { color: var(--ts-color-heading, var(--color-gray-1000)); }\n`;
@@ -9,10 +10,10 @@ export function buildUtilitiesCSS(scales: Scales = defaultScales): string {
     utilitiesCSS += `@utility ts-color-subtle  { color: var(--ts-color-subtle,  var(--color-gray-700));  }\n`;
     utilitiesCSS += `@utility ts-color-label   { color: var(--ts-color-label,   var(--color-gray-1000)); }\n`;
     utilitiesCSS += `@utility ts-color-btn     { color: var(--ts-color-btn,     var(--color-gray-1000)); }\n`;
-    utilitiesCSS += `@utility ts-color-success { color: var(--ts-color-success, var(--color-success-500)); }\n`;
-    utilitiesCSS += `@utility ts-color-warning { color: var(--ts-color-warning, var(--color-warning-500)); }\n`;
-    utilitiesCSS += `@utility ts-color-info    { color: var(--ts-color-info,    var(--color-info-500));    }\n`;
-    utilitiesCSS += `@utility ts-color-danger  { color: var(--ts-color-danger,  var(--color-danger-500));  }\n`;
+    utilitiesCSS += `@utility ts-color-success { color: var(--ts-color-success-text, var(--color-success-700)); }\n`;
+    utilitiesCSS += `@utility ts-color-warning { color: var(--ts-color-warning-text, var(--color-warning-700)); }\n`;
+    utilitiesCSS += `@utility ts-color-info    { color: var(--ts-color-info-text, var(--color-info-700)); }\n`;
+    utilitiesCSS += `@utility ts-color-danger  { color: var(--ts-color-danger-text, var(--color-danger-700)); }\n`;
     utilitiesCSS += '\n';
 
     const allSizes = Object.keys(scales.fontSizes).sort((a, b) => parseInt(a) - parseInt(b));
@@ -44,8 +45,10 @@ export function buildUtilitiesCSS(scales: Scales = defaultScales): string {
 
     const matBg = 'var(--ts-material-bg, var(--color-background-100))';
     const matRing = '0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--color-grayAlpha-200))';
+    // Más contraste: el anillo del material pasa a un gris opaco (el contorno de un control lo lleva a 3:1 en su propio bloque).
+    const matRingMas = '0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--color-gray-500))';
     const mat = (radiusKey: string, shadowKey: string) =>
-        `{ background-color: ${matBg}; box-shadow: ${matRing}, ${matDrop[shadowKey]}; @apply ts-radius-${radiusKey}; }`;
+        `{ background-color: ${matBg}; box-shadow: ${matRing}, ${matDrop[shadowKey]};${contrastMode === 'off' ? '' : ` @media ${MEDIA_MAS} { box-shadow: ${matRingMas}, ${matDrop[shadowKey]}; }`} @apply ts-radius-${radiusKey}; }`;
     utilitiesCSS += `@utility ts-material-base       ${mat('md', 'sm')}\n`;
     utilitiesCSS += `@utility ts-material-small      ${mat('md', 'sm')}\n`;
     utilitiesCSS += `@utility ts-material-medium     ${mat('xl', 'md')}\n`;

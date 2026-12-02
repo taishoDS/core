@@ -1,6 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { semillaPrimaria } from '../lib/theme/palette';
-import { blurs, borderWidths, buildVocabularyColors, defaultScales, densitySpacingCompact, densityTokens, durations, easings, loopDurations, iterations, opacities, shadows, zIndex, type Scales } from '../config/scales';
+import { blurs, borderWidths, gridCols, buildVocabularyColors, defaultScales, densitySpacingCompact, densityTokens, durations, easings, loopDurations, iterations, opacities, shadows, zIndex, type Scales } from '../config/scales';
 import type { ThemeDef } from '../config/taisho.types';
 import { buildAtomicCSS } from './emit-atomic';
 import { buildComponentsCSS } from './emit-components';
@@ -74,7 +74,7 @@ const contar = (nombres: string[]) => {
     return m;
 };
 
-function distancia(a: string, b: string): number {
+export function distancia(a: string, b: string): number {
     let fila = Array.from({ length: b.length + 1 }, (_, j) => j);
     for (let i = 1; i <= a.length; i++) {
         const nueva = [i];
@@ -100,14 +100,14 @@ export function vecino(clase: string, candidatos: Iterable<string>): string | un
 
 
 const CLAVES_DE_TEMA = [
-    'colors', 'primary', 'states', 'fonts', 'radius', 'borderWidths', 'blurs', 'zIndex', 'opacities', 'screens', 'components',
-    'cornerShape', 'focusRing', 'contrastThreshold', 'spotlight', 'spacing', 'shadows', 'motion', 'semantic', 'neutral', 'material', 'locked',
-    'fontSizes', 'lineHeights', 'letterSpacing', 'fontWeights', 'density', 'seedFit',
+    'colors', 'primary', 'states', 'fonts', 'radius', 'borderWidths', 'blurs', 'gridCols', 'zIndex', 'opacities', 'screens', 'components',
+    'cornerShape', 'controlShape', 'focusRing', 'contrastThreshold', 'spotlight', 'spacing', 'shadows', 'motion', 'semantic', 'neutral', 'material', 'locked',
+    'fontSizes', 'lineHeights', 'letterSpacing', 'fontWeights', 'density', 'seedFit', 'moreContrast',
 ];
 const EXTEND_POR_CLAVE: Record<string, string> = { sizing: 'extend.sizing' };
 
 type Extend = NonNullable<TaishoConfig['extend']>;
-const EXTEND_ESCALAS = ['screens', 'radius', 'fontSizes', 'lineHeights', 'letterSpacing', 'fontWeights', 'borderWidths', 'blurs', 'opacities', 'shadows'];
+const EXTEND_ESCALAS = ['screens', 'containers', 'radius', 'fontSizes', 'lineHeights', 'letterSpacing', 'fontWeights', 'borderWidths', 'blurs', 'gridCols', 'opacities', 'shadows'];
 const EXTEND_GRUPOS: Record<string, readonly string[]> = { spacing: ['gaps', 'spaces'], motion: ['durations', 'easings'] };
 const EXTEND_EXCLUIDAS = ['zIndex', 'motion.loops', 'motion.iterations'];
 const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -182,16 +182,40 @@ function validarTema(tema: string, def: ThemeDef, escalas: EscalaDeTema[], estad
     if (def.cornerShape !== undefined && def.cornerShape !== 'round' && def.cornerShape !== 'squircle') {
         intentar(() => { throw fallo(`${raiz}.cornerShape`, { code: 'corner-shape-invalid', params: { value: def.cornerShape } }); });
     }
+    if (def.controlShape !== undefined && def.controlShape !== 'scale' && def.controlShape !== 'pill') {
+        intentar(() => { throw fallo(`${raiz}.controlShape`, { code: 'control-shape-invalid', params: { value: def.controlShape } }); });
+    }
     const familias = [...Object.keys(def.colors ?? {}), ...estadosDeFabrica, ...Object.keys(def.states ?? {}), ...(def.primary === undefined ? [] : ['primary'])];
-    if (esObjeto(def.seedFit)) {
-        for (const [clave, valor] of Object.entries(def.seedFit)) {
-            intentar(() => {
-                if (!familias.includes(clave)) { const suggestion = vecino(clave, familias); throw fallo(`${raiz}.seedFit.${clave}`, { code: 'seed-fit-key-unknown', params: { key: clave, families: [...new Set(familias)], ...(suggestion && { suggestion }) } }); }
-                if (valor !== 'shift' && valor !== 'keep') throw fallo(`${raiz}.seedFit.${clave}`, { code: 'seed-fit-value-invalid', params: { value: valor } });
-            });
+    const validarSeedFit = (ruta: string, valor: unknown) => {
+        if (esObjeto(valor)) {
+            for (const [clave, v] of Object.entries(valor)) {
+                intentar(() => {
+                    if (!familias.includes(clave)) { const suggestion = vecino(clave, familias); throw fallo(`${ruta}.${clave}`, { code: 'seed-fit-key-unknown', params: { key: clave, families: [...new Set(familias)], ...(suggestion && { suggestion }) } }); }
+                    if (v !== 'shift' && v !== 'keep') throw fallo(`${ruta}.${clave}`, { code: 'seed-fit-value-invalid', params: { value: v } });
+                });
+            }
+        } else if (valor !== undefined) {
+            intentar(() => { throw fallo(ruta, { code: 'seed-fit-value-invalid', params: { value: valor } }); });
         }
-    } else if (def.seedFit !== undefined) {
-        intentar(() => { throw fallo(`${raiz}.seedFit`, { code: 'seed-fit-value-invalid', params: { value: def.seedFit } }); });
+    };
+    validarSeedFit(`${raiz}.seedFit`, def.seedFit);
+    if (def.moreContrast !== undefined) {
+        if (!esObjeto(def.moreContrast)) {
+            intentar(() => { throw fallo(`${raiz}.moreContrast`, { code: 'more-contrast-invalid', params: { value: def.moreContrast } }); });
+        } else {
+            for (const sub of Object.keys(def.moreContrast)) {
+                intentar(() => {
+                    if (sub === 'adjust' || sub === 'seedFit') return;
+                    const suggestion = vecino(sub, ['adjust', 'seedFit']);
+                    throw fallo(`${raiz}.moreContrast.${sub}`, { code: 'theme-key-unknown', params: { key: sub, ...(suggestion && { suggestion }) } });
+                });
+            }
+            const adjust: unknown = def.moreContrast.adjust;
+            if (adjust !== undefined && adjust !== 'aliases' && adjust !== 'scales') {
+                intentar(() => { throw fallo(`${raiz}.moreContrast.adjust`, { code: 'more-contrast-adjust-invalid', params: { value: adjust } }); });
+            }
+            validarSeedFit(`${raiz}.moreContrast.seedFit`, def.moreContrast.seedFit);
+        }
     }
     for (const [clave, validas] of [['spacing', ['gaps', 'spaces']], ['motion', ['durations', 'loops', 'iterations', 'easings']], ['density', ['comfortable', 'compact']]] as const) {
         for (const sub of Object.keys(def[clave] ?? {})) {
@@ -285,6 +309,9 @@ export function resolveExtend(
         if (config.darkMode !== undefined && config.darkMode !== 'class' && config.darkMode !== 'media') {
             throw fallo('darkMode', { code: 'dark-mode-invalid', params: { value: config.darkMode } });
         }
+        if (config.contrastMode !== undefined && config.contrastMode !== 'media' && config.contrastMode !== 'off') {
+            throw fallo('contrastMode', { code: 'contrast-mode-invalid', params: { value: config.contrastMode } });
+        }
     });
     intentar(() => {
         if (config.out !== undefined && (typeof config.out !== 'string' || config.out.trim() === '')) {
@@ -329,6 +356,7 @@ export function resolveExtend(
     const userScales: Scales = {
         sizing: { ...defaultScales.sizing, ...Object.fromEntries((Array.isArray(extend.sizing) ? extend.sizing : []).filter((n) => typeof n === 'number').map((n) => [String(n), n])) },
         screens: { ...defaultScales.screens, ...(extend.screens ?? {}) },
+        containers: { ...defaultScales.containers, ...(extend.containers ?? {}) },
         radius: { ...defaultScales.radius, ...(extend.radius ?? {}) },
         gaps: { ...defaultScales.gaps, ...(extend.spacing?.gaps ?? {}) },
         spaces: { ...defaultScales.spaces, ...(extend.spacing?.spaces ?? {}) },
@@ -338,6 +366,7 @@ export function resolveExtend(
         fontWeights: { ...defaultScales.fontWeights, ...(extend.fontWeights ?? {}) },
         borderWidths: { ...defaultScales.borderWidths, ...(extend.borderWidths ?? {}) },
         blurs: { ...defaultScales.blurs, ...(extend.blurs ?? {}) },
+        gridCols: { ...defaultScales.gridCols, ...(extend.gridCols ?? {}) },
         opacities: { ...defaultScales.opacities, ...(extend.opacities ?? {}) },
         shadows: { ...defaultScales.shadows, ...(extend.shadows ?? {}) },
         durations: { ...defaultScales.durations, ...(extend.motion?.durations ?? {}) },
@@ -373,46 +402,43 @@ export function resolveExtend(
         return extendido;
     };
 
-    const pxVistos = new Map<number, string>(
-        Object.entries(defaultScales.screens).map(([k, v]) => [parseFloat(v), k]),
-    );
-    for (const [nombre, valor] of Object.entries(extend.screens ?? {})) {
-        intentar(() => {
-            const ruta = `extend.screens.${nombre}`;
-            if (Object.hasOwn(defaultScales.screens, nombre)) {
-                throw fallo(ruta, { code: 'screen-exists', params: { name: nombre } });
-            }
-            if (!NOMBRE_SCREEN_EXTENDIDO.test(nombre)) {
-                throw fallo(ruta, { code: 'screen-name-invalid', params: {} });
-            }
-            if (typeof valor !== 'string' || !VALOR_PX.test(valor)) {
-                throw fallo(ruta, { code: 'screen-value-invalid', params: { value: `${valor}` } });
-            }
-            const px = parseFloat(valor);
-            const otro = pxVistos.get(px);
-            if (otro !== undefined) throw fallo(ruta, { code: 'screen-repeated', params: { value: valor, other: otro } });
-            pxVistos.set(px, nombre);
-            const fabrica = Object.values(defaultScales.screens).map(parseFloat);
-            const [, n, familia] = /^(\d)?(xs|xl)$/.exec(nombre)!;
-            const orden = Number(n ?? 1);
-            if (familia === 'xs' && px >= Math.min(...fabrica)) {
-                throw fallo(ruta, { code: 'screen-below-min', params: { name: nombre, px: Math.min(...fabrica) } });
-            }
-            if (familia === 'xl' && px <= Math.max(...fabrica)) {
-                throw fallo(ruta, { code: 'screen-above-max', params: { name: nombre, px: Math.max(...fabrica) } });
-            }
-            for (const [otroNombre, otroValor] of Object.entries(extend.screens ?? {})) {
-                if (otroNombre === nombre) break;
-                const m = /^(\d)?(xs|xl)$/.exec(otroNombre);
-                if (!m || m[2] !== familia || !VALOR_PX.test(otroValor)) continue;
-                const otroOrden = Number(m[1] ?? 1);
-                const otroPx = parseFloat(otroValor);
-                const debeSerMayor = familia === 'xl' ? orden > otroOrden : orden < otroOrden;
-                if (debeSerMayor ? px <= otroPx : px >= otroPx) {
-                    throw fallo(ruta, { code: 'screen-order', params: { name: nombre, value: valor, greater: debeSerMayor, other: otroNombre, otherValue: otroValor } });
+    // Los cortes que se suman (`extend.screens`, `extend.containers`) se validan igual: el nombre dice de qué lado de los de fábrica cae.
+    const CORTES = [
+        { escala: 'screens', ruta: 'extend.screens', codigos: { exists: 'screen-exists', name: 'screen-name-invalid', value: 'screen-value-invalid', repeated: 'screen-repeated', below: 'screen-below-min', above: 'screen-above-max', order: 'screen-order' } },
+        { escala: 'containers', ruta: 'extend.containers', codigos: { exists: 'container-exists', name: 'container-name-invalid', value: 'container-value-invalid', repeated: 'container-repeated', below: 'container-below-min', above: 'container-above-max', order: 'container-order' } },
+    ] as const;
+    for (const { escala, ruta: rutaEscala, codigos } of CORTES) {
+        const propios: Record<string, string> = extend[escala] ?? {};
+        const error = (ruta: string, code: string, params: object) => fallo(ruta, { code, params } as ConfigErrorData);
+        const pxVistos = new Map<number, string>(Object.entries(defaultScales[escala]).map(([k, v]) => [parseFloat(v), k]));
+        for (const [nombre, valor] of Object.entries(propios)) {
+            intentar(() => {
+                const ruta = `${rutaEscala}.${nombre}`;
+                if (Object.hasOwn(defaultScales[escala], nombre)) throw error(ruta, codigos.exists, { name: nombre });
+                if (!NOMBRE_SCREEN_EXTENDIDO.test(nombre)) throw error(ruta, codigos.name, {});
+                if (typeof valor !== 'string' || !VALOR_PX.test(valor)) throw error(ruta, codigos.value, { value: `${valor}` });
+                const px = parseFloat(valor);
+                const otro = pxVistos.get(px);
+                if (otro !== undefined) throw error(ruta, codigos.repeated, { value: valor, other: otro });
+                pxVistos.set(px, nombre);
+                const fabrica = Object.values(defaultScales[escala]).map(parseFloat);
+                const [, n, familia] = /^(\d)?(xs|xl)$/.exec(nombre)!;
+                const orden = Number(n ?? 1);
+                if (familia === 'xs' && px >= Math.min(...fabrica)) throw error(ruta, codigos.below, { name: nombre, px: Math.min(...fabrica) });
+                if (familia === 'xl' && px <= Math.max(...fabrica)) throw error(ruta, codigos.above, { name: nombre, px: Math.max(...fabrica) });
+                for (const [otroNombre, otroValor] of Object.entries(propios)) {
+                    if (otroNombre === nombre) break;
+                    const m = /^(\d)?(xs|xl)$/.exec(otroNombre);
+                    if (!m || m[2] !== familia || !VALOR_PX.test(otroValor)) continue;
+                    const otroOrden = Number(m[1] ?? 1);
+                    const otroPx = parseFloat(otroValor);
+                    const debeSerMayor = familia === 'xl' ? orden > otroOrden : orden < otroOrden;
+                    if (debeSerMayor ? px <= otroPx : px >= otroPx) {
+                        throw error(ruta, codigos.order, { name: nombre, value: valor, greater: debeSerMayor, other: otroNombre, otherValue: otroValor });
+                    }
                 }
-            }
-        }, () => { delete userScales.screens[nombre]; });
+            }, () => { delete userScales[escala][nombre]; });
+        }
     }
 
     const familias = [
@@ -425,12 +451,13 @@ export function resolveExtend(
         { ruta: 'extend.fontWeights', clave: 'fontWeights', temaRuta: 'fontWeights', propios: extend.fontWeights, tipo: 'font-weight' },
         { ruta: 'extend.borderWidths', clave: 'borderWidths', temaRuta: 'borderWidths', propios: extend.borderWidths, numerico: RANGO_NIVEL },
         { ruta: 'extend.blurs', clave: 'blurs', temaRuta: 'blurs', propios: extend.blurs },
+        { ruta: 'extend.gridCols', clave: 'gridCols', temaRuta: 'gridCols', propios: extend.gridCols, sinSoloNumeros: true },
         { ruta: 'extend.opacities', clave: 'opacities', temaRuta: 'opacities', propios: extend.opacities, numerico: RANGO_OPACIDAD, tipo: 'opacity' },
         { ruta: 'extend.shadows', clave: 'shadows', temaRuta: 'shadows', propios: extend.shadows },
         { ruta: 'extend.motion.durations', clave: 'durations', temaRuta: 'motion.durations', propios: extend.motion?.durations, tipo: 'duration' },
         { ruta: 'extend.motion.easings', clave: 'easings', temaRuta: 'motion.easings', propios: extend.motion?.easings },
     ] as readonly {
-        ruta: string; clave: keyof Scales; temaRuta: string; propios: Record<string, string> | undefined; numerico?: RangoNumerico; tipo?: keyof typeof TIPOS_DE_VALOR;
+        ruta: string; clave: keyof Scales; temaRuta: string; propios: Record<string, string> | undefined; numerico?: RangoNumerico; tipo?: keyof typeof TIPOS_DE_VALOR; sinSoloNumeros?: true;
     }[];
     const generadas = new Map<string, string>();
     const choquesDeClases = (ruta: string, solo: Scales) => {
@@ -453,7 +480,7 @@ export function resolveExtend(
             }
         }
     };
-    for (const { ruta: rutaFamilia, clave, temaRuta, propios, numerico, tipo } of familias) {
+    for (const { ruta: rutaFamilia, clave, temaRuta, propios, numerico, tipo, sinSoloNumeros } of familias) {
         for (const [nombre, valor] of Object.entries(propios ?? {})) {
             intentar(() => {
                 const ruta = `${rutaFamilia}.${nombre}`;
@@ -464,6 +491,9 @@ export function resolveExtend(
                     if (!numerico.regex.test(nombre)) throw fallo(ruta, { code: 'scale-name-numeric', params: { range: numerico.rango } });
                 } else if (!NOMBRE_ESCALA.test(nombre)) {
                     throw fallo(ruta, { code: 'scale-name-invalid', params: {} });
+                }
+                if (sinSoloNumeros && /^\d+$/.test(nombre)) {
+                    throw fallo(ruta, { code: 'scale-name-only-digits', params: { example: 'form-row' } });
                 }
                 if (clave === 'spaces' && nombre.startsWith('neg-')) {
                     throw fallo(ruta, { code: 'space-neg-prefix', params: {} });
@@ -506,6 +536,7 @@ export function resolveExtend(
         { ruta: 'fontWeights', de: (d) => d.fontWeights, nombres: nombresDe(defaultScales.fontWeights, extend.fontWeights), extendRuta: 'extend.fontWeights', tipo: 'font-weight' },
         { ruta: 'borderWidths', de: (d) => d.borderWidths, nombres: nombresDe(borderWidths, extend.borderWidths), extendRuta: 'extend.borderWidths' },
         { ruta: 'blurs', de: (d) => d.blurs, nombres: nombresDe(blurs, extend.blurs), extendRuta: 'extend.blurs' },
+        { ruta: 'gridCols', de: (d) => d.gridCols, nombres: nombresDe(gridCols, extend.gridCols), extendRuta: 'extend.gridCols' },
         { ruta: 'zIndex', de: (d) => d.zIndex, nombres: nombresDe(zIndex), tipo: 'integer' },
         { ruta: 'opacities', de: (d) => d.opacities, nombres: nombresDe(opacities, extend.opacities), extendRuta: 'extend.opacities', tipo: 'opacity' },
         { ruta: 'shadows', de: (d) => d.shadows, nombres: nombresDe(shadows, extend.shadows), extendRuta: 'extend.shadows' },
@@ -522,7 +553,7 @@ export function resolveExtend(
     const malas = new Set<string>();
     let cortosMemo: Set<string> | undefined;
     const cortos = () => (cortosMemo ??= new Set([...diccionarioExtendido()].filter((n) => !renombrar(n.replaceAll('\\', ''))).map((n) => n.slice(3))));
-    const tabla = tablaPrefijos(userScales.screens);
+    const tabla = tablaPrefijos(userScales.screens, userScales.containers);
     let clasif: ReturnType<typeof clasificarComponentes> | undefined;
     const clasificador = () => (clasif ??= (() => {
         const atomic = buildAtomicCSS(diccionarioBase().vocabulary, userGridMins, userScales);

@@ -162,15 +162,23 @@ export async function runCheck(options: RunCheckOptions): Promise<void> {
 	const { config: configFinal, validasExtra } = configParaCheck(proyecto, archivos, baseDir);
 
 	const avisos = avisosDeCheck(archivos, configFinal, validasExtra, extensiones, { otherScale: options.otherScale });
-	const resumen = m().check.resumen(archivos.length, avisos.length);
+	const errores = avisos.filter((a) => a.severity === 'error');
+	const soloAvisos = avisos.filter((a) => a.severity !== 'error');
+	const resumen = m().check.resumen(archivos.length, errores.length, soloAvisos.length);
 	if (options.format === 'json') {
 		const warnings = avisos.map((a) => avisoAJson(a, idioma()));
 		const resultado: ResultadoJson = { version: VERSION_JSON, files: archivos.length, warnings };
 		console.log(JSON.stringify(resultado, null, 2));
 		console.error(resumen);
+		if (config?.contrastMode === 'off') console.error(m().check.masContrasteApagado);
 	} else {
-		for (const a of avisos) console.log(`${a.file}:${a.line}:${a.column}  ${a.rule}  ${warningText(a, idioma())}`);
+		const color = !!process.stdout.isTTY && !process.env.NO_COLOR;
+		for (const a of [...errores, ...soloAvisos]) {
+			const etiqueta = m().check.severidad[a.severity];
+			console.log(`${a.file}:${a.line}:${a.column}  ${color ? `\x1b[${a.severity === 'error' ? 31 : 33}m${etiqueta}\x1b[0m` : etiqueta}  ${a.rule}  ${warningText(a, idioma())}`);
+		}
 		console.log(resumen);
+		if (config?.contrastMode === 'off') console.log(m().check.masContrasteApagado);
 	}
-	if (avisos.some((a) => a.severity === 'error')) process.exitCode = 1;
+	if (errores.length) process.exitCode = 1;
 }
