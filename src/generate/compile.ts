@@ -7,7 +7,7 @@ import { buildResetCSS } from './emit-reset';
 import { buildFlatCSS, pares, parseUtilities, tablaPrefijos, tokenizar } from './emit-flat';
 import { aliasDe, renombrar } from './naming-renames';
 import { modificadoresDeComponentes } from './naming-table';
-import { validarCadena, CONTENEDORES_QUITADOS } from './variantes';
+import { validarCadena, CONTENEDORES_QUITADOS, reemplazoDeContenedorQuitado } from './variantes';
 import { deriveThemeVocabulary, type TaishoConfig, type ThemeVocabulary } from './vocabulary';
 import { clasificarComponentes, vecino } from './resolve-extend';
 import { componerUso, datosComposicion, esModificadorPropio, modificadoresPorPropia, propiasConCadenas } from './propias';
@@ -110,9 +110,8 @@ function contextoDe(v: Vocabulario) {
     let c = contextos.get(v);
     if (!c) {
         const sugerir = (prefijo: string) => {
-            const quitado = CONTENEDORES_QUITADOS[prefijo];
-            if (quitado === undefined) return vecino(prefijo, v.prefijos.keys());
-            return [...v.prefijos].find(([, e]) => e.tipo === 'container' && e.valor === `${quitado}px`)?.[0];
+            if (!(prefijo in CONTENEDORES_QUITADOS)) return vecino(prefijo, v.prefijos.keys());
+            return reemplazoDeContenedorQuitado(prefijo, v.prefijos);
         };
         const slugsLargosPrimero = Object.keys(v.manifiesto.componentes).sort((a, b) => b.length - a.length);
         const dueno = new Map<string, string>();

@@ -5,14 +5,14 @@ import { renombrar } from './naming-renames';
 import { distancia, vecino } from './resolve-extend';
 import { construirMapa, medidaDeOtroFramework, plantillaGridCols } from './tailwind-map';
 import { componerUso, datosComposicion, esModificadorPropio, type ParPropia } from './propias';
-import { validarCadena, type Envoltura } from './variantes';
+import { validarCadena, CONTENEDORES_QUITADOS, reemplazoDeContenedorQuitado, type Envoltura } from './variantes';
 import type { ContentFile } from './compile';
 import type { derivarVocabulario } from './compile';
 import type { WarningData, WarningParams } from './avisos-tipos';
 
 type Vocabulario = ReturnType<typeof derivarVocabulario>;
 
-export type ReglaCheck = 'unknown-class' | 'missing-ts' | 'legacy-prefix' | 'unknown-var' | 'ignored-attribute' | 'other-scale' | 'missing-part' | 'missing-root-attribute' | 'dot-only-without-label' | 'scroll-area-without-name' | 'class-without-effect' | 'icon-only-without-label' | 'group-without-label' | 'carousel-without-label' | 'carousel-label-redundant' | 'invalid-without-message';
+export type ReglaCheck = 'unknown-class' | 'missing-ts' | 'legacy-prefix' | 'unknown-var' | 'ignored-attribute' | 'other-scale' | 'missing-part' | 'missing-root-attribute' | 'dot-only-without-label' | 'scroll-area-without-name' | 'class-without-effect' | 'icon-only-without-label' | 'group-without-label' | 'carousel-without-label' | 'carousel-label-redundant' | 'invalid-without-message' | 'scroll-clips-field';
 
 export type Aviso = WarningData & {
 	file: string;
@@ -186,6 +186,16 @@ export function avisosDeArchivo(f: ContentFile, datos: Datos, vecinos: Map<strin
 				const mala = validarCadena(uso, datos.prefijos).ok ? componerUso(uso, hojas, datos.prefijos).find((c) => !c.ok) : undefined;
 				if (mala && !mala.ok) avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'error', code: 'invalid-composition', params: datosComposicion(token, base, uso, mala) });
 				continue;
+			}
+			// Un corte de contenedor que se quitó (`@2xl:` a `@7xl:`) no emite nada: igual que `taisho generate`, con el mismo reemplazo. Con `extend.containers` el nombre puede existir de nuevo.
+			if (datos.validos.has(base)) {
+				const quitado = variante.split(':').slice(0, -1).map((x) => `${x}:`).find((p) => p in CONTENEDORES_QUITADOS && !datos.prefijos.has(p));
+				if (quitado) {
+					const reemplazo = reemplazoDeContenedorQuitado(quitado, datos.prefijos);
+					const sucesor = reemplazo && token.replace(quitado, reemplazo);
+					avisos.push({ file: f.file, ...posicion(pos), rule: 'unknown-class', severity: 'error', code: 'unknown-prefix', params: { prefix: quitado, class: token, ...(reemplazo && { suggestion: reemplazo }) }, ...(sucesor && { suggestion: sucesor }) });
+					continue;
+				}
 			}
 			if (opciones.otherScale && tokens.includes('ts') && datos.validos.has(base)) {
 				const ajena = datos.escalaAjena(base);

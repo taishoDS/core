@@ -54,6 +54,16 @@ describe('runCheck', () => {
 		expect(salida.join('\n')).not.toContain('\x1b[');
 		expect(process.exitCode).toBe(1);
 	});
+	it('un prefijo de contenedor que se quitó (@3xl:) es un error con su reemplazo (@md:), en los dos idiomas', async () => {
+		escribir('src/a.svelte', '<div class="ts cq"><p class="ts @3xl:grid-cols-3"></p></div>\n');
+		await runCheck({});
+		expect(salida.filter(esAviso)).toHaveLength(1);
+		expect(salida.filter(esAviso)[0]).toContain('error  unknown-class  el prefijo "@3xl:" no existe (en "@3xl:grid-cols-3"). ¿Se quiso decir "@md:"?');
+		expect(process.exitCode).toBe(1);
+		salida.length = 0;
+		await runCheck({ lang: 'en' });
+		expect(salida.filter(esAviso)[0]).toContain('The prefix "@3xl:" doesn\'t exist (in "@3xl:grid-cols-3"). Did you mean "@md:"?');
+	});
 	it('sin config ni globs revisa el proyecto, avisa con archivo:línea y sale 1', async () => {
 		escribir('src/a.svelte', '<div class="ts-flex"></div>\n<div class="ts gap-bse"></div>\n');
 		escribir('src/a.css', 'a { color: var(--color-nada-500); }\n');

@@ -18,7 +18,7 @@ export const textoMasMovida = (p: ParamsMasMovida): string =>
 
 export const textoMasLiteral = (p: ParamsMasLiteral): string =>
     `Tema "${p.theme}": ${p.key} (${p.value}) llega a ${ratioEs(p.ratio)} en el modo ${modoEs(p.mode)} con más contraste, por debajo de ${p.target}:1 (${p.target === 7 ? 'texto' : 'no textual'}); se usó ${p.used}. ` +
-    'Para resolverlo se cambia el literal.';
+    `Para resolverlo se escribe otro valor en ${p.key} que llegue a ${p.target}:1.`;
 
 const TEXTOS: { [K in AvisoMas['code']]: (p: Extract<AvisoMas, { code: K }>['params']) => string } = {
     'more-contrast-low': textoMasBajo,

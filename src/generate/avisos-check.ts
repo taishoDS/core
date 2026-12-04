@@ -1,6 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { avisosEstructuradosDeMarkup, posicionesDe, type Aviso, type OpcionesDeAvisos } from './avisos-clases';
-import { avisosDeEstructura, avisosDePuntoSolo, avisosDeScrollAreaSinNombre, avisosDeClasesSinEfecto, avisosDeSoloIcono, avisosDeInvalidoSinMensaje, type EstructuraDeclarada } from './avisos-estructura';
+import { avisosDeEstructura, avisosDePuntoSolo, avisosDeScrollAreaSinNombre, avisosDeClasesSinEfecto, avisosDeSoloIcono, avisosDeInvalidoSinMensaje, avisosDeScrollQueRecortaCampo, type EstructuraDeclarada } from './avisos-estructura';
 import { contratoCore } from '../core-datos/contrato';
 import { derivarVocabulario, type ContentFile } from './compile';
 import { buildTokensCSS, resolveThemeTokens } from './emit-tokens';
@@ -77,6 +77,7 @@ export function avisosDeCheck(archivos: readonly ContentFile[], config: TaishoCo
 		...avisosDeClasesSinEfecto(archivos),
 		...avisosDeSoloIcono(archivos),
 		...avisosDeInvalidoSinMensaje(archivos),
+		...avisosDeScrollQueRecortaCampo(archivos),
 	];
 	const unicos = new Map(todos.map((a) => [`${a.file}\0${a.line}\0${a.column}\0${a.rule}${a.code === 'missing-part' ? a.params.attribute : ''}`, a]));
 	return [...unicos.values()].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line || a.column - b.column || (a.rule < b.rule ? -1 : a.rule > b.rule ? 1 : 0)));

@@ -51,9 +51,9 @@ describe('Carousel: anterior y siguiente', () => {
 });
 
 describe('Carousel: puntos o contador', () => {
-    it('a 320 px entran 9 puntos; desde 10, contador', () => {
-        expect(entranPuntos(9, 320)).toBe(true);
-        expect(entranPuntos(10, 320)).toBe(false);
+    it('a 320 px entran 12 puntos; desde 13, contador (proyecto de prueba #31)', () => {
+        expect(entranPuntos(12, 320)).toBe(true);
+        expect(entranPuntos(13, 320)).toBe(false);
     });
     it('sin ancho medido (sin layout) se muestran los puntos', () => expect(entranPuntos(40, 0)).toBe(true));
 });

@@ -11,6 +11,12 @@ export interface Envoltura {
  */
 export const CONTENEDORES_QUITADOS: Record<string, number> = { '@2xl:': 672, '@3xl:': 768, '@4xl:': 896, '@5xl:': 1024, '@6xl:': 1152, '@7xl:': 1280 };
 
+/** El corte de contenedor de hoy que vale lo mismo que uno de los quitados (`@3xl:` → `@md:`); `undefined` si `prefijo` no es de los quitados o no tiene par. */
+export function reemplazoDeContenedorQuitado(prefijo: string, prefijos: ReadonlyMap<string, Envoltura>): string | undefined {
+    const quitado = CONTENEDORES_QUITADOS[prefijo];
+    return quitado === undefined ? undefined : [...prefijos].find(([, e]) => e.tipo === 'container' && e.valor === `${quitado}px`)?.[0];
+}
+
 const ARIA = ['busy', 'checked', 'disabled', 'expanded', 'hidden', 'pressed', 'readonly', 'required', 'selected', 'invalid'];
 
 const HOVER = '@media (hover: hover)';

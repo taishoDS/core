@@ -397,6 +397,9 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-card {\n`;
     componentsCSS += `    @apply ts-gap-half ts-p-half ts-radius-lg ts-w-full ts-box-border ts-border-gray-200 ts-transition-all;\n`;
     componentsCSS += `    &:hover:not(.is-disabled) { @apply ts-border-gray-300; }\n`;
+    componentsCSS += `    /* En un grupo horizontal las tarjetas comparten el ancho y bajan de línea cuando no entran. La base es \`auto\`, no 0: así\n`;
+    componentsCSS += `       un ancho que ponga quien las usa (\`w-full\`, \`sm:w-auto\`) sigue mandando. */\n`;
+    componentsCSS += `    .ts-flex-row > & { @apply ts-w-auto ts-min-w-160; flex: 1 1 auto; }\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Sizes */\n`;
     componentsCSS += `  &.size-sm {\n`;

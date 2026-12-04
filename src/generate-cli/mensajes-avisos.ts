@@ -81,6 +81,7 @@ const avisosEs: Catalogo<WarningParams> = {
 	'carousel-without-label': (p) => `<${p.element}> es un Carousel (\`data-ts-carousel\`) sin \`aria-label\` ni \`aria-labelledby\`: el lector de pantalla anuncia un carrusel sin decir qué muestra. Conviene sumar \`aria-label\` («Novedades», «Proyectos del equipo»).`,
 	'carousel-label-redundant': (p) => `<${p.element}> es un Carousel con \`aria-label="${p.label}"\`: el rol ya dice «carrusel» y se oye dos veces. El nombre dice qué muestra, sin la palabra («Novedades»).`,
 	'invalid-without-message': (p) => `<${p.element}> está marcado como inválido (\`${p.attribute}\`) y no tiene un mensaje asociado: sólo el color lo distingue de un campo normal. Conviene asociar un mensaje de error con \`aria-describedby\`: el color solo no alcanza (WCAG 1.4.1).`,
+	'scroll-clips-field': (p) => `<${p.element}> recorta lo que sobresale (\`overflow\`) y contiene campos, pero ${({ both: 'no tiene relleno en línea a ningún lado', start: 'no tiene relleno al inicio', end: 'no tiene relleno al final' })[p.side]}: el contorno y el anillo de foco de los campos se dibujan por fuera de su caja y el contenedor los corta de ese lado. Conviene sumar ${({ both: '`p-…` o `px-…` (o `ps-…` junto con `pe-…`)', start: '`ps-…` (o `p-…` / `px-…`)', end: '`pe-…` (o `p-…` / `px-…`)' })[p.side]}.`,
 	'scroll-area-without-name': (p) => `<${p.element}> es un ScrollArea sin \`aria-label\` ni \`aria-labelledby\`: es una región enfocable y, sin nombre, el lector de pantalla no la anuncia. Conviene sumar \`aria-label\` con lo que contiene.`,
 	'class-without-effect': (p) => ({
 		gradient: `<${p.element}> tiene "${p.class}" pero no \`bg-linear-to-t|b|s|e\`: las paradas de un gradiente sólo se ven con su dirección. Conviene sumar \`bg-linear-to-b\` (o la que corresponda).`,
@@ -125,7 +126,7 @@ const avisosEn: Catalogo<WarningParams> = {
 	},
 	'more-contrast-override': (p) =>
 		`Theme "${p.theme}": ${p.key} (${p.value}) reaches ${p.ratio.toFixed(2)}:1 in ${p.mode} mode with increased contrast, below ${p.target}:1 (${p.target === 7 ? 'text' : 'non-text'}). ${p.used} was used instead. ` +
-		'To resolve it, change the literal.',
+		`To resolve it, write a different value for ${p.key} that reaches ${p.target}:1.`,
 	'seed-keep-low-contrast': (p) => {
 		const opcion = (v: string) => `\`seedFit: { ${claveSeedFit(p.color)}: '${v}' }\``;
 		return `Theme "${p.theme}": the "${p.color}" color (${p.seed}) has ${opcion('keep')} and in ${p.mode} mode it falls outside the contrast contract: text on it ${p.text.toFixed(2)}:1 and against the page backgrounds ${p.bg.toFixed(2)}:1. ` +
@@ -133,7 +134,7 @@ const avisosEn: Catalogo<WarningParams> = {
 	},
 	'contrast-pair-override': (p) =>
 		`Theme "${p.theme}": ${p.key} (${p.value}) leaves a pair outside the contrast contract in ${p.mode} mode: ${p.fg} on ${p.bg} gives ${p.ratio.toFixed(2)}:1, and ${p.target}:1 is promised. ` +
-		'The value you wrote is respected; to make it reach the pair, change the literal.',
+		`The value you wrote is respected; for the pair to reach ${p.target}:1, write a different value for ${p.key}.`,
 	'seed-white': (p) =>
 		`Theme "${p.theme}": the "${p.color}" seed (${p.seed}) is almost white. It doesn't show on the light background, and the solid fill (buttons, checkboxes, toggles) can't be white, so it comes out gray. ` +
 		`For a white button use an outlined variant; for the brand, pick a darker seed.`,
@@ -180,6 +181,7 @@ const avisosEn: Catalogo<WarningParams> = {
 	'carousel-without-label': (p) => `<${p.element}> is a Carousel (\`data-ts-carousel\`) with no \`aria-label\` or \`aria-labelledby\`, so a screen reader announces a carousel without saying what it shows. Add an \`aria-label\` (“News”, “Team projects”).`,
 	'carousel-label-redundant': (p) => `<${p.element}> is a Carousel with \`aria-label="${p.label}"\`: the role already says “carousel”, so it's heard twice. The name says what it shows, without the word (“News”).`,
 	'invalid-without-message': (p) => `<${p.element}> is marked invalid (\`${p.attribute}\`) and has no associated message: only color tells it apart from a normal field. Associate an error message with \`aria-describedby\`: color alone is not enough (WCAG 1.4.1).`,
+	'scroll-clips-field': (p) => `<${p.element}> clips what overflows (\`overflow\`) and contains fields, but ${({ both: 'has no inline padding on either side', start: 'has no padding on the start side', end: 'has no padding on the end side' })[p.side]}: the fields' outline and focus ring are drawn outside their box and the container cuts them off on that side. Add ${({ both: '`p-…` or `px-…` (or `ps-…` together with `pe-…`)', start: '`ps-…` (or `p-…` / `px-…`)', end: '`pe-…` (or `p-…` / `px-…`)' })[p.side]}.`,
 	'scroll-area-without-name': (p) => `<${p.element}> is a ScrollArea with no \`aria-label\` or \`aria-labelledby\`: it is a focusable region and, without a name, a screen reader doesn't announce it. Add \`aria-label\` saying what it contains.`,
 	'class-without-effect': (p) => ({
 		gradient: `<${p.element}> has "${p.class}" but no \`bg-linear-to-t|b|s|e\`: gradient stops only show with a direction. Add \`bg-linear-to-b\` (or the one you need).`,
@@ -210,7 +212,7 @@ const motivosEs: Catalogo<ParamsMotivoTailwind> = {
 	'supports-variant': () => '`supports-*` no existe: el vocabulario de variantes es cerrado',
 	'data-ts-variant': () => '`data-ts-*` es el gancho de los componentes, no una variante',
 	'breakpoint-missing': (p) => `el corte \`${p.variant}:\` no está en las pantallas del Core; se agrega con extend.screens`,
-	'container-missing': (p) => `el contenedor \`${p.variant}:\` de Tailwind (${p.px}px) no vale lo mismo en ningún corte de contenedor del Core; se usa el paso vecino o se agrega con extend.containers`,
+	'container-missing': (p) => `el contenedor \`${p.variant}:\` de Tailwind (${p.px}px) no vale lo mismo en ningún corte de contenedor del Core; se usa el paso vecino más cercano de la escala (@3xs, @2xs, @xs, @sm, @md, @lg o @xl)`,
 	'unknown-variant': (p) =>
 		`\`${p.variant}:\` no está en el vocabulario de variantes (hover, focus, focus-visible, active, disabled, checked, invalid, aria-*, data-<nombre>, group-*, peer-*, print, pantallas y @contenedores)`,
 	'component-variant': (p) => `\`${p.class}\` es un componente de TaishoDS: las variantes aplican sólo a utilidades (sus estados son \`is-*\`, \`aria\` y los internos)`,
@@ -269,7 +271,7 @@ const motivosEn: Catalogo<ParamsMotivoTailwind> = {
 	'supports-variant': () => "`supports-*` doesn't exist. The variant vocabulary is closed",
 	'data-ts-variant': () => '`data-ts-*` is the hook for components, not a variant',
 	'breakpoint-missing': (p) => `the \`${p.variant}:\` breakpoint isn't one of Core's screens; add it with extend.screens`,
-	'container-missing': (p) => `Tailwind's \`${p.variant}:\` container (${p.px}px) doesn't match any Core container breakpoint; use the neighboring step or add it with extend.containers`,
+	'container-missing': (p) => `Tailwind's \`${p.variant}:\` container (${p.px}px) doesn't match any Core container breakpoint; use the nearest step of the scale (@3xs, @2xs, @xs, @sm, @md, @lg or @xl)`,
 	'unknown-variant': (p) =>
 		`\`${p.variant}:\` isn't in the variant vocabulary (hover, focus, focus-visible, active, disabled, checked, invalid, aria-*, data-<name>, group-*, peer-*, print, screens, and @containers)`,
 	'component-variant': (p) => `\`${p.class}\` is a TaishoDS component. Variants apply only to utilities (its states are \`is-*\`, \`aria\`, and its internal ones)`,

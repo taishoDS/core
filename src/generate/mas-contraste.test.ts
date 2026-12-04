@@ -195,6 +195,9 @@ describe('avisos del modo', () => {
         const a = avisos.find((x) => x.code === 'more-contrast-override' && x.params.key === 'focusRing')!;
         expect(warningText(a, 'es')).toContain('focusRing (var(--color-gray-200))');
         expect(warningText(a, 'en')).toContain('below 3:1 (non-text)');
+        expect(warningText(a, 'es')).toContain('Para resolverlo se escribe otro valor en focusRing que llegue a 3:1.');
+        expect(warningText(a, 'en')).toContain('write a different value for focusRing that reaches 3:1.');
+        expect(warningText(a, 'en')).not.toContain('literal');
     });
 
     it('un literal que llega se respeta: no se redeclara ni se avisa', () => {

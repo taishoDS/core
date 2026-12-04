@@ -8,7 +8,7 @@ const modoEs = (modo: 'light' | 'dark') => (modo === 'light' ? 'claro' : 'oscuro
 /** Un valor fijado a mano en el tema que deja un par del contrato de contraste por debajo de su mínimo: el valor se respeta y el aviso cuenta para `--strict`. */
 export const textoParFijado = (p: ParamsParFijado): string =>
     `Tema "${p.theme}": ${p.key} (${p.value}) deja un par fuera del contrato de contraste en el modo ${modoEs(p.mode)}: ${p.fg} sobre ${p.bg} da ${ratioEs(p.ratio)} y se promete ${ratioEs(p.target)}. ` +
-    'El valor escrito se respeta; para que llegue se cambia el literal.';
+    `El valor escrito se respeta; para que el par llegue a ${ratioEs(p.target)}, se escribe otro valor en ${p.key}.`;
 
 const avisadas = new Set<string>();
 

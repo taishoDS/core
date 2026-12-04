@@ -51,6 +51,9 @@ describe('extend.containers: la misma validación que extend.screens', () => {
         expect(e.map((x) => [x.path, x.code])).toEqual([['extend.containers.md', 'container-exists'], ['extend.containers.xs', 'container-exists']]);
         expect(configErrorLine(e[0], 'es')).toContain('es fijo');
         expect(configErrorLine(e[0], 'en')).toContain('is fixed');
+        // no promete un ancho intermedio: extend.containers sólo admite nombres 4xs…9xs y 2xl…9xl
+        expect(configErrorLine(e[0], 'es')).toContain('un ancho intermedio no se puede agregar');
+        expect(configErrorLine(e[0], 'en')).toContain("an in-between width can't be added");
     });
     it.each([
         [{ medio: '900px' }, 'container-name-invalid'],

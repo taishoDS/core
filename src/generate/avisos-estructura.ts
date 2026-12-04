@@ -403,3 +403,73 @@ export function avisosDeInvalidoSinMensaje(archivos: Iterable<ContentFile>): Avi
 	}
 	return avisos;
 }
+
+const ES_RECORTE = /^overflow(?:-[xy])?-(?:auto|scroll|hidden|clip)$/;
+const CAMPO_SIN_CONTORNO_PROPIO = new Set(['hidden', 'checkbox', 'radio']);
+/** Los componentes de Svelte (o JSX) del DS que dibujan el contorno de campo (`ts-field-box`): `Input`, `Select`, `Combobox`, `DatePicker`, `NumberInput` y `Textarea`. */
+const COMPONENTES_DE_CAMPO = new Set(['Input', 'Select', 'Combobox', 'DatePicker', 'NumberInput', 'Textarea']);
+/** Un valor cero del vocabulario (`p-0`, `px-none`, `ps-[0px]`): no deja relleno. */
+const ES_VALOR_CERO = /-(?:0|none|\[0(?:px|r?em)?\])$/;
+
+/**
+ * `scroll-clips-field`: un elemento que recorta (`overflow-auto|scroll|hidden|clip`, en cualquier eje: uno solo ya recorta los dos, y un `ts scroll-area` también) y contiene un campo
+ * (`input`, `textarea`, `select`, el disparador de Select, Combobox y DatePicker, o los componentes `Input`, `Select`, `Combobox`, `DatePicker`, `NumberInput` y `Textarea`)
+ * sin relleno en línea a los dos lados (`p-*`, `px-*`, o `ps-*` junto con `pe-*`; un valor cero como `p-none` no cuenta).
+ * El contorno y el anillo de foco de los campos se dibujan por fuera de su caja y el recorte los corta del lado que no tiene relleno; un
+ * `ts scroll-area` también recorta, así que avisa igual. Se calla con una expansión de atributos (`{...x}`) o con una expresión en `class`, que puede traer el relleno,
+ * y con un campo que tiene, entre él y el contenedor, un elemento con el relleno del lado que falta.
+ * `side`: `both` (ningún lado), `start` o `end` (el que falta).
+ */
+export function avisosDeScrollQueRecortaCampo(archivos: Iterable<ContentFile>): Aviso[] {
+	const avisos: Aviso[] = [];
+	for (const f of archivos) {
+		const ext = /\.([A-Za-z0-9]+)$/.exec(f.file)?.[1].toLowerCase() ?? '';
+		if (!['html', 'htm', 'svelte', 'vue', 'jsx', 'tsx', 'astro'].includes(ext)) continue;
+		const texto = soloMarkup(f.file, f.content);
+		if (!texto.includes('overflow') && !texto.includes('scroll-area')) continue;
+		const posicion = posicionesDe(texto);
+		const elementos = elementosDe(texto, ext === 'jsx' || ext === 'tsx');
+		const esCampo = (el: Elemento) =>
+			el.atributos.has(DISPARADOR_DE_CAMPO) ||
+			((CONTROLES_DE_CAMPO.has(el.nombre) || COMPONENTES_DE_CAMPO.has(el.nombre)) && !CAMPO_SIN_CONTORNO_PROPIO.has(el.atributos.get('type') ?? ''));
+		/** Las clases de `el` sin variante; `null` si no se pueden saber (expansión o expresión en `class`). */
+		const clasesDe = (el: Elemento): string[] | null => {
+			if (el.atributos.has('{...')) return null;
+			const valor = el.atributos.get('class') ?? el.atributos.get('className') ?? '';
+			if (/[{$]/.test(valor)) return null;
+			return valor.split(/\s+/).map((c) => c.slice(c.lastIndexOf(':') + 1));
+		};
+		const rellenoDe = (clases: string[]) => {
+			const relleno = (re: RegExp) => clases.some((c) => re.test(c) && !ES_VALOR_CERO.test(c));
+			const todo = relleno(/^p(?:x)?-/);
+			return { inicio: todo || relleno(/^p[sl]-/), fin: todo || relleno(/^p[er]-/) };
+		};
+		for (const [k, el] of elementos.entries()) {
+			const clases = clasesDe(el);
+			if (!clases || !(clases.some((c) => ES_RECORTE.test(c)) || (clases.includes('ts') && clases.includes('scroll-area')))) continue;
+			const propio = rellenoDe(clases);
+			if (propio.inicio && propio.fin) continue;
+			let inicio = false;
+			let fin = false;
+			for (const o of elementos) {
+				if (o.desde <= el.desde || o.desde >= el.finContenido || !esCampo(o)) continue;
+				// Los ancestros del campo dentro del contenedor: si uno trae el relleno que falta, ese lado queda cubierto.
+				let cubiertoInicio = propio.inicio;
+				let cubiertoFin = propio.fin;
+				for (let a = o.padre; a > k && !(cubiertoInicio && cubiertoFin); a = elementos[a].padre) {
+					const c = clasesDe(elementos[a]);
+					if (!c) { cubiertoInicio = cubiertoFin = true; break; }
+					const r = rellenoDe(c);
+					cubiertoInicio ||= r.inicio;
+					cubiertoFin ||= r.fin;
+				}
+				inicio ||= !cubiertoInicio;
+				fin ||= !cubiertoFin;
+			}
+			if (!inicio && !fin) continue;
+			const side = inicio && fin ? 'both' : inicio ? 'start' : 'end';
+			avisos.push({ file: f.file, ...posicion(el.desde), rule: 'scroll-clips-field', severity: 'warning', code: 'scroll-clips-field', params: { element: el.nombre, side } });
+		}
+	}
+	return avisos;
+}

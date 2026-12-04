@@ -307,3 +307,30 @@ describe('regla opcional other-scale: medidas con el nombre de otro framework y 
 		expect(conRegla('<div class="ts p-45"></div>').map((a) => a.code)).toEqual(['unknown-class']);
 	});
 });
+
+describe('un prefijo de contenedor que se quitó (@2xl: a @7xl:): check avisa igual que generate, con el mismo reemplazo', () => {
+	const aviso = (clase: string, v: Vocabulario = vocabulario) => avisosEstructuradosDeMarkup([{ file: 'a.html', content: `<div class="ts cq"><p class="ts ${clase}"></p></div>` }], v).filter((a) => a.code === 'unknown-prefix');
+	it('@3xl: → @md:, @5xl: → @lg: y @7xl: → @xl:, con la clase entera como sugerencia', () => {
+		expect(aviso('@3xl:grid-cols-3')).toMatchObject([{ severity: 'error', params: { prefix: '@3xl:', class: '@3xl:grid-cols-3', suggestion: '@md:' }, suggestion: '@md:grid-cols-3' }]);
+		expect(aviso('@5xl:flex')[0].params).toMatchObject({ suggestion: '@lg:' });
+		expect(aviso('@7xl:grid')[0].params).toMatchObject({ suggestion: '@xl:' });
+	});
+	it('el texto sale en los dos idiomas', () => {
+		const [a] = aviso('@3xl:grid-cols-3');
+		expect(warningLine(a, 'es')).toContain('el prefijo "@3xl:" no existe (en "@3xl:grid-cols-3")');
+		expect(warningLine(a, 'es')).toContain('@md:');
+		expect(warningLine(a, 'en')).toContain('The prefix "@3xl:" doesn\'t exist (in "@3xl:grid-cols-3")');
+		expect(warningLine(a, 'en')).toContain('@md:');
+	});
+	it('@2xl:, @4xl: y @6xl: avisan sin proponer un vecino de otro ancho', () => {
+		for (const c of ['@2xl:flex', '@4xl:flex', '@6xl:flex']) expect(aviso(c)[0].params, c).not.toHaveProperty('suggestion');
+	});
+	it('con otra variante delante se detecta, y los cortes vigentes no avisan', () => {
+		expect(aviso('hover:@3xl:flex')).toHaveLength(1);
+		expect(aviso('@md:flex @lg:flex @xl:flex @3xs:flex')).toEqual([]);
+	});
+	it('con extend.containers un @2xl: propio existe y no avisa', () => {
+		const v = derivarVocabulario({ ...config, extend: { containers: { '2xl': '1536px' } } });
+		expect(aviso('@2xl:flex', v)).toEqual([]);
+	});
+});

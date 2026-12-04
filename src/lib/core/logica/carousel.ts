@@ -2,7 +2,6 @@
 
 /** Ancho del área de un punto (2.5.8) y de un botón `size-sm`, en px: el umbral del contador sale de acá. */
 export const PUNTO_PX = 24;
-const CONTROL_PX = 32;
 const MEDIO_PX = 12;
 
 /** Cuántas diapositivas entran a la vez: el ancho del riel sobre el de una diapositiva (al menos una). */
@@ -55,12 +54,12 @@ export function acotar(indice: number, total: number, vista: number): number {
 }
 
 /**
- * Si los puntos entran: `páginas × 24 ≤ ancho − 2 × 32 − 2 × 12` (dos botones `size-sm` y dos medios espacios de margen).
- * A 320 px entran 9 puntos; desde 10, el contador «3 / 12».
+ * Si los puntos entran: `páginas × 24 ≤ ancho − 2 × 12` (dos medios espacios de margen). Las flechas van en la barra de
+ * arriba, no en la fila de los puntos: no se les reserva lugar. A 320 px entran 12 puntos; desde 13, el contador «3 / 13».
  */
 export function entranPuntos(cuantas: number, ancho: number): boolean {
     if (!(ancho > 0)) return true;
-    return cuantas * PUNTO_PX <= ancho - 2 * CONTROL_PX - 2 * MEDIO_PX;
+    return cuantas * PUNTO_PX <= ancho - 2 * MEDIO_PX;
 }
 
 /** La diapositiva actual según la visibilidad que mide el `IntersectionObserver`: la primera visible en más de la mitad. */

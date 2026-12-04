@@ -106,7 +106,10 @@ describe('migrarTailwind: llaves (H4)', () => {
     it('un corte de contenedor sin equivalente (@md es 448 px en Tailwind) no se convierte y queda anotado', () => {
         const r = migrar('<div class="@container @md:flex">');
         expect(r.texto).toContain('@md:flex');
-        expect(r.sinConvertir.map((n) => n.motivo)).toEqual([expect.stringContaining('extend.containers')]);
+        expect(r.sinConvertir.map((n) => n.motivo)).toEqual([expect.stringContaining('paso vecino más cercano de la escala')]);
+        expect(r.sinConvertir[0].motivo).not.toContain('extend.containers');
+        expect(textoMotivo({ code: 'container-missing', params: { variant: '@md', px: 448 } }, 'en')).toContain('nearest step of the scale');
+        expect(textoMotivo({ code: 'container-missing', params: { variant: '@md', px: 448 } }, 'en')).not.toContain('extend.containers');
     });
 });
 

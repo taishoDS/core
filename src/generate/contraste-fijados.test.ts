@@ -36,7 +36,9 @@ describe('contrast-pair-override: valores fijados a mano en el tema', () => {
         expect(buildThemeCss({ ...MIO, semantic: { subtle: '#bbbbbb' } })).toContain('--ts-color-subtle:#bbbbbb;');
         const [a] = deLaClase(avisos({ semantic: { subtle: '#bbbbbb' } }), 'contrast-pair-override');
         expect(warningText(a, 'es')).toContain('semantic.subtle (#bbbbbb) deja un par fuera del contrato de contraste en el modo claro');
-        expect(warningText(a, 'es')).toContain('se cambia el literal');
+        expect(warningText(a, 'es')).toContain('para que el par llegue a 4,50:1, se escribe otro valor en semantic.subtle.');
+        expect(warningText(a, 'en')).toContain('for the pair to reach 4.5:1, write a different value for semantic.subtle.');
+        expect(warningText(a, 'en')).not.toContain('literal');
         expect(warningText(a, 'en')).toContain('semantic.subtle (#bbbbbb) leaves a pair outside the contrast contract in light mode');
     });
 

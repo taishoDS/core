@@ -90,6 +90,8 @@ export interface WarningParams {
 	'invalid-without-message': { element: string; attribute: 'aria-invalid' | 'variant-danger' };
 	/** Un `ts scroll-area` sin `aria-label` ni `aria-labelledby`: es una región enfocable (`role="region"`, `tabindex="0"`) y sin nombre no se anuncia. `element`, su etiqueta. */
 	'scroll-area-without-name': { element: string };
+	/** Un elemento que recorta (`overflow-auto|scroll|hidden|clip`) con un campo adentro y sin relleno en línea a los dos lados: el contorno y el foco del campo, que se dibujan por fuera, quedan cortados. `side`: el lado sin relleno (`start`, `end` o `both`). `element`, su etiqueta. */
+	'scroll-clips-field': { element: string; side: 'start' | 'end' | 'both' };
 	/** Una clase que sola no dibuja nada: `reason` dice qué le falta (`gradient`: `bg-linear-to-*`; `border`: un borde `border-N` o `border-<color>`; `divide`: `divide-x|y`; `divide-style`: `border-dashed` sobre un `divide-*`, que no responde). `element`, su etiqueta. */
 	'class-without-effect': { class: string; reason: 'gradient' | 'border' | 'divide' | 'divide-style'; element: string };
 	/** Un `var(--ts-*)` / `var(--color-*)` que no existe en el tema. */

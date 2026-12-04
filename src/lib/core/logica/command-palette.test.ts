@@ -61,3 +61,14 @@ describe('commandKeyAction', () => {
     expect(commandKeyAction('a')).toBeNull();
   });
 });
+
+describe('filterItems sin tildes (proyecto de prueba #26)', () => {
+  it('«recepcion» encuentra «Recepción», también por keyword', () => {
+    const lista = [
+      { id: 'r', label: 'Recepción', action: () => {} },
+      { id: 'd', label: 'Stock', keywords: ['depósito'], action: () => {} },
+    ];
+    expect(filterItems(lista, 'recepcion').map((i) => i.id)).toEqual(['r']);
+    expect(filterItems(lista, 'deposito').map((i) => i.id)).toEqual(['d']);
+  });
+});
