@@ -2764,7 +2764,15 @@ export function buildComponentsCSS(
     componentsCSS += `  width: min(calc(var(--ts-sizing-128) * 4), calc(100vw - var(--ts-sizing-32)));\n`;
     componentsCSS += `  max-height: calc(100vh - var(--ts-sizing-64));\n`;
     componentsCSS += `  &:is(dialog):not([open]) { display: none; }\n`;
-    componentsCSS += `  &::backdrop { background-color: var(--color-overlay-100); -webkit-backdrop-filter: blur(var(--ts-blur-sm)); backdrop-filter: blur(var(--ts-blur-sm)); }\n`;
+    componentsCSS += `  &::backdrop { background-color: var(--color-overlay-100); -webkit-backdrop-filter: blur(var(--ts-blur-sm)); backdrop-filter: blur(var(--ts-blur-sm)); transition: ${tr('background-color', 'fast', 'out')}; }\n`;
+    // La entrada (baja media unidad y aparece; el fondo se funde) va por CSS, sin JS.
+    componentsCSS += `  transition: ${tr('opacity', 'base', 'out')}, ${tr('transform', 'base', 'out')};\n`;
+    componentsCSS += `  @starting-style {\n`;
+    componentsCSS += `    &[open] { opacity: 0; transform: translate(-50%, calc(var(--ts-space-half) * -1)); }\n`;
+    componentsCSS += `    &[open]::backdrop { background-color: transparent; }\n`;
+    componentsCSS += `  }\n`;
+    // El mismo bloqueo de scroll que el Modal: es un `<dialog>` abierto con showModal().
+    componentsCSS += `  :root:has(&:modal) { overflow: hidden; scrollbar-gutter: stable; }\n`;
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-command-input-wrapper {\n`;
     componentsCSS += `  @apply ts-flex ts-items-center ts-flex-shrink-0;\n`;

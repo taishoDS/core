@@ -34,6 +34,8 @@ interface Estado {
     fuera: boolean;
     /** Destino de un desplazamiento hecho por el Core: hasta llegar, lo que mide el observador no es un gesto de la persona. */
     pendiente: number | null;
+    /** Un `scrollend` llegó con el destino sin alinear y el riel no volvió a moverse: al desplazamiento propio lo cortó otro. */
+    cortado?: boolean;
     reloj?: ReturnType<typeof setTimeout>;
     seguro?: ReturnType<typeof setTimeout>;
     proporciones: Map<Element, number>;
@@ -106,15 +108,23 @@ function vincular(raiz: HTMLElement, slides: HTMLElement[]): void {
 
 function desplazar(raiz: HTMLElement, indice: number, behavior: ScrollBehavior): void {
     const riel = partes(raiz, 'carousel', 'track')[0] as HTMLElement | undefined;
+    if (!riel || !diapositivas(raiz)[indice]) return;
+    riel.scrollBy?.({ left: desfase(raiz, indice), behavior });
+}
+
+/**
+ * Cuánto le falta a la diapositiva `indice` para quedar donde la deja el snap (0: alineada). Por diferencia de cajas, no por
+ * `scrollLeft` (negativo en RTL): el comienzo de la diapositiva contra el del riel, corrido por `scroll-padding-inline` (el
+ * asomo de la vecina y el lugar del anillo de foco).
+ */
+function desfase(raiz: HTMLElement, indice: number): number {
+    const riel = partes(raiz, 'carousel', 'track')[0] as HTMLElement | undefined;
     const slide = diapositivas(raiz)[indice];
-    if (!riel || !slide) return;
-    // Por diferencia de cajas, no por `scrollLeft` (negativo en RTL): se alinea el comienzo de la diapositiva con el del riel,
-    // corrido por `scroll-padding-inline` (el asomo de la vecina y el lugar del anillo de foco), donde la alinea también el snap.
+    if (!riel || !slide) return 0;
     const r = riel.getBoundingClientRect();
     const s = slide.getBoundingClientRect();
     const margen = parseFloat(getComputedStyle(riel).scrollPaddingInlineStart) || 0;
-    const delta = esRtl(riel) ? s.right - (r.right - margen) : s.left - (r.left + margen);
-    riel.scrollBy?.({ left: delta, behavior });
+    return esRtl(riel) ? s.right - (r.right - margen) : s.left - (r.left + margen);
 }
 
 /**
@@ -143,8 +153,7 @@ function irA(raiz: HTMLElement, destino: number, manual: boolean): boolean {
     if (!avisar(raiz, { component: 'carousel', index: destino })) return false;
     e.indice = destino;
     e.pendiente = destino;
-    clearTimeout(e.seguro);
-    e.seguro = setTimeout(() => soltarPendiente(e), 1500);
+    armarSeguro(raiz, e);
     desplazar(raiz, destino, prefersReducedMotion() ? 'auto' : 'smooth');
     if (manual) e.girando = false;
     pintar(raiz);
@@ -323,6 +332,41 @@ export function pintar(raiz: HTMLElement): void {
     if (conFocoEnPuntos && caja?.hidden) riel?.focus();
 }
 
+/** Lo que mide el observador: si hay un desplazamiento propio en curso, sólo mira si llegó; si no, lo que se ve es la actual. */
+function adoptar(raiz: HTMLElement, e: Estado): void {
+    const lista = diapositivas(raiz);
+    const actual = actualDeVisibles(lista.map((s) => e.proporciones.get(s) ?? 0));
+    if (actual === null) return;
+    if (e.pendiente !== null) {
+        if (actual === e.pendiente) soltarPendiente(e);
+        return;
+    }
+    if (actual === acotar(e.indice, lista.length, e.vista)) return;
+    // Lo movió la persona (el dedo, la rueda, el teclado sobre el riel, el foco que trae una diapositiva a la vista):
+    // ya pasó, así que el aviso no se puede frenar.
+    emitir(raiz, 'ts:change', { component: 'carousel', index: actual }, false);
+    e.indice = actual;
+    e.girando = false;
+    pintar(raiz);
+    anunciar(raiz, e);
+    programar(raiz);
+}
+
+/**
+ * Arma el seguro del desplazamiento propio. Si vence con el riel detenido en otra parte, a ese desplazamiento lo cortó uno
+ * de la persona sin dedo ni rueda (la barra, las flechas sobre el riel): manda lo que quedó a la vista, como en cualquier
+ * gesto. Si vence con el riel todavía en camino (un desplazamiento suave largo), sólo suelta.
+ */
+function armarSeguro(raiz: HTMLElement, e: Estado): void {
+    clearTimeout(e.seguro);
+    e.cortado = false;
+    e.seguro = setTimeout(() => {
+        const destino = e.pendiente;
+        soltarPendiente(e);
+        if (destino !== null && e.cortado && Math.abs(desfase(raiz, destino)) > 1) adoptar(raiz, e);
+    }, 1500);
+}
+
 function observar(raiz: HTMLElement, e: Estado, slides: HTMLElement[]): void {
     const riel = partes(raiz, 'carousel', 'track')[0] as HTMLElement | undefined;
     if (!riel || typeof IntersectionObserver === 'undefined') return;
@@ -330,22 +374,7 @@ function observar(raiz: HTMLElement, e: Estado, slides: HTMLElement[]): void {
         e.io = new IntersectionObserver(
             (entradas) => {
                 for (const en of entradas) e.proporciones.set(en.target, en.isIntersecting ? en.intersectionRatio : 0);
-                const lista = diapositivas(raiz);
-                const actual = actualDeVisibles(lista.map((s) => e.proporciones.get(s) ?? 0));
-                if (actual === null) return;
-                if (e.pendiente !== null) {
-                    if (actual === e.pendiente) soltarPendiente(e);
-                    return;
-                }
-                if (actual === acotar(e.indice, lista.length, e.vista)) return;
-                // Lo movió la persona (el dedo, la rueda, el teclado sobre el riel, el foco que trae una diapositiva a la vista):
-                // ya pasó, así que el aviso no se puede frenar.
-                emitir(raiz, 'ts:change', { component: 'carousel', index: actual }, false);
-                e.indice = actual;
-                e.girando = false;
-                pintar(raiz);
-                anunciar(raiz, e);
-                programar(raiz);
+                adoptar(raiz, e);
             },
             { root: riel, threshold: [0, 0.5, 1] },
         );
@@ -392,7 +421,17 @@ function escuchar(raiz: HTMLElement, e: Estado): void {
     const gesto = () => soltarPendiente(e);
     riel?.addEventListener('touchstart', gesto, { passive: true });
     riel?.addEventListener('wheel', gesto, { passive: true });
-    riel?.addEventListener('scrollend', gesto);
+    // Un `scrollend` que llega con el destino sin alinear es de un desplazamiento anterior (pulsaciones seguidas): soltar
+    // ahí haría partir el paso siguiente de la diapositiva que todavía está a la vista, y la pulsación se perdería.
+    riel?.addEventListener('scrollend', () => {
+        if (e.pendiente !== null && Math.abs(desfase(raiz, e.pendiente)) > 1) {
+            // Si el riel no vuelve a moverse, no era un aviso atrasado: lo resuelve el seguro.
+            e.cortado = true;
+            return;
+        }
+        soltarPendiente(e);
+    });
+    riel?.addEventListener('scroll', () => (e.cortado = false), { passive: true });
 }
 
 /** Los observadores de la raíz: la visibilidad (pausa fuera de la vista), el tamaño (páginas) y los cambios desde la app. */
@@ -425,8 +464,7 @@ function conectar(raiz: HTMLElement, e: Estado): void {
                     if (v === e.indice) continue;
                     e.indice = v;
                     e.pendiente = v;
-                    clearTimeout(e.seguro);
-                    e.seguro = setTimeout(() => soltarPendiente(e), 1500);
+                    armarSeguro(raiz, e);
                     desplazar(raiz, v, prefersReducedMotion() ? 'auto' : 'smooth');
                     movida = true;
                 } else if (c.attributeName === `${P}carousel-peek`) {
@@ -487,7 +525,7 @@ export function preparar(raiz: HTMLElement): void {
     pintar(raiz);
     if (llega && e.indice > 0) {
         e.pendiente = e.indice;
-        e.seguro = setTimeout(() => soltarPendiente(e), 1500);
+        armarSeguro(raiz, e);
         desplazar(raiz, e.indice, 'auto');
     }
     programar(raiz);

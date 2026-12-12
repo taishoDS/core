@@ -14,9 +14,9 @@ There are two ways to add it to your project. It's the same Core either way, and
 It's the shortest path, with nothing to install. The version is pinned in the URL:
 
 ```html
-<link rel="stylesheet" href="https://taisho.design/core/0.18.1/taisho.tokens.css" integrity="sha384-YGAKtb+gLWx152N47m5bWgmYYuSIOTAwT7WFGm2cau1VYphhRMTepbaP/w2sbV+7" crossorigin="anonymous">
-<link rel="stylesheet" href="https://taisho.design/core/0.18.1/taisho.full.css" integrity="sha384-GOJyGf4izuFg9rY45ziotqvui+7GBscS7k3vSPHt8Yz102ourgacM4fQa2UGWxgc" crossorigin="anonymous">
-<script type="module" src="https://taisho.design/core/0.18.1/taisho.core.js" integrity="sha384-MJh+XBpyP68GQIzOj4oxrwUFRwWQ/8QtsdtordCqq4fJwcMVmR/0JbF+04ZoyS05" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://taisho.design/core/0.18.2/taisho.tokens.css" integrity="sha384-YGAKtb+gLWx152N47m5bWgmYYuSIOTAwT7WFGm2cau1VYphhRMTepbaP/w2sbV+7" crossorigin="anonymous">
+<link rel="stylesheet" href="https://taisho.design/core/0.18.2/taisho.full.css" integrity="sha384-8CuF0n+bEagdQrrZpfazy4CLosJP5o5KF7ce4MaUrnikSG2g5vCDU7/T0Zuy9wj4" crossorigin="anonymous">
+<script type="module" src="https://taisho.design/core/0.18.2/taisho.core.js" integrity="sha384-t02g/pm46aOqM/wYAZ7yVrBhkjeNB4+UtjXjRhtHbpfCjSanWfvEl/nPFj6antyR" crossorigin="anonymous"></script>
 ```
 
 Order matters. The theme goes first, because it defines the variables; then the system CSS, which reads them; and

@@ -37,7 +37,11 @@ function traer(caja: Element | null | undefined, activo: HTMLElement | null): vo
 export function restaurar(raiz: HTMLElement): void {
     const guardado = readPersisted(raiz.getAttribute(`${P}persist-key`) ?? undefined);
     aplicar(raiz, guardado ?? raiz.classList.contains('is-collapsed'));
-    traer(raiz.querySelector(`[${P}sidebar-collapsible]`), raiz.querySelector<HTMLElement>(`[${P}sidebar-item].is-active`));
+    const alActivo = () => traer(raiz.querySelector(`[${P}sidebar-collapsible]`), raiz.querySelector<HTMLElement>(`[${P}sidebar-item].is-active`));
+    alActivo();
+    // WebKit corre el módulo sin esperar a las hojas de estilo: si el CSS llega después, la caja todavía no se desplaza y la
+    // medida no sirve. Se repite cuando la página terminó de cargar.
+    if (document.readyState !== 'complete') window.addEventListener('load', alActivo, { once: true });
 }
 
 function alternarColapso(raiz: HTMLElement): void {

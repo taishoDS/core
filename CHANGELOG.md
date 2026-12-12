@@ -2,6 +2,42 @@
 
 Todos los cambios relevantes de `@taishods/core` se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## 0.18.2 — 2026-12-12
+
+### Agrega
+
+- **90 íconos nuevos** (Lucide 1.88): entre ellos `bug-stop`, `bug-x`, `calendar-rss`, `camcorder`, `camcorder-off` y los tres `grid-lines`.
+
+### Cambia
+
+- **CommandPalette (Core): la entrada animada pasa a CSS (`@starting-style`)** y el fondo usa el `::backdrop` del `<dialog>`, el mismo del Modal.
+
+### Arregla
+
+- **CommandPalette bloquea el scroll de la página mientras está abierta, como el Modal:** la rueda o el trackpad desplazaban la página de atrás (300 px con un giro de la rueda) porque la paleta no usa la clase del Modal y no le llegaba su regla. Ahora la página queda quieta y sin salto de ancho al desaparecer la barra; al cerrar se libera.
+- **Carousel no pierde pulsaciones seguidas:** al apretar «siguiente» o «anterior» varias veces rápido, a veces una pulsación no avanzaba (se vio en Firefox): el aviso de fin de desplazamiento de la pulsación anterior llegaba con la nueva ya en marcha y el paso siguiente partía de la diapositiva que todavía estaba a la vista. Ahora ese aviso se ignora mientras el destino no esté alineado.
+- **Carousel: el punto y la diapositiva no quedan distintos:** si la persona desplazaba el riel sin dedo ni rueda (la barra de desplazamiento, las flechas del teclado sobre el riel) mientras todavía corría el desplazamiento de un botón o de un punto, el punto marcado quedaba en una diapositiva y a la vista había otra. Ahora pasa a mandar la que quedó a la vista, como en cualquier otro gesto.
+- **Sidebar (Core) lleva el ítem activo a la vista aunque el CSS llegue después que el JS:** Safari corre el módulo sin esperar a las hojas de estilo; si el CSS tardaba más, una barra más larga que su caja quedaba al comienzo, con el ítem activo fuera de la vista. Ahora la medida se repite cuando la página terminó de cargar.
+- **El HTML de catálogo de Select y DatePicker ya no trae un comentario vacío (`<!>`) dentro del `<select>` nativo:** era un resto del armado de los ejemplos, sin efecto en el navegador.
+
+### In English
+
+#### Added
+
+- **90 new icons** (Lucide 1.88), among them `bug-stop`, `bug-x`, `calendar-rss`, `camcorder`, `camcorder-off` and the three `grid-lines`.
+
+#### Changed
+
+- **CommandPalette (Core): the entry animation moves to CSS (`@starting-style`)** and the backdrop is the `<dialog>`'s `::backdrop`, the same as the Modal's.
+
+#### Fixed
+
+- **CommandPalette locks page scroll while open, like the Modal:** the wheel or trackpad scrolled the page behind it (300 px with one wheel turn) because the palette doesn't use the Modal class and its rule never reached it. The page now stays still, with no width jump when the scrollbar goes away, and is released on close.
+- **Carousel no longer drops rapid presses:** pressing "next" or "previous" several times in a row could leave one press without effect (seen in Firefox): the end-of-scroll notice from the previous press arrived with the new one already under way, and the next step started from the slide still in view. That notice is now ignored until the target slide is aligned.
+- **Carousel: the dot and the slide no longer end up out of step:** when the track was scrolled without touch or wheel (the scrollbar, the arrow keys on the track) while the scroll started by a button or a dot was still running, the selected dot pointed at one slide and another was in view. The slide left in view now becomes the current one, as with any other gesture.
+- **Sidebar (Core) brings the active item into view even when the CSS arrives after the JS:** Safari runs the module without waiting for stylesheets; if the CSS took longer, a sidebar taller than its box stayed at the top, with the active item out of view. The measurement now runs again once the page has finished loading.
+- **The catalog HTML for Select and DatePicker no longer carries an empty comment (`<!>`) inside the native `<select>`:** it was a leftover from building the examples, with no effect in the browser.
+
 ## 0.18.1 — 2026-12-03
 
 ### Agrega
