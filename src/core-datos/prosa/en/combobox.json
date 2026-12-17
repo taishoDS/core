@@ -15,7 +15,8 @@
     ],
     "dos": [
       "Show a clear empty state when the filter finds nothing.",
-      "If you allow free-form values, make it obvious how to confirm a new one."
+      "If you allow free-form values, make it obvious how to confirm a new one.",
+      "A short piece of data that helps compare options (a price, a stock count) goes at the end of the row (`data-select-option-meta`). The filter doesn’t read it; it reads only the label."
     ],
     "donts": [
       "Don’t use it for four options. For so few, the input adds more friction than a Select.",

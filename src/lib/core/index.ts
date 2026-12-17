@@ -3,6 +3,7 @@ import { ficha as accordion } from './accordion';
 import { ficha as alertDialog } from './alert-dialog';
 import { ficha as avatar } from './avatar';
 import { ficha as carousel } from './carousel';
+import { ficha as carouselAmbilight } from './carousel-ambilight';
 import { ficha as clear } from './clear';
 import { ficha as clipboard } from './clipboard';
 import { ficha as commandPalette } from './command-palette';
@@ -45,6 +46,7 @@ export { toast, updateToast, clearToasts } from './toast';
 export type { ToastOptions, ToastVariant, ToastAction, ToastChanges, ToastPromiseMessages } from './toast';
 export { cargando as setComboboxLoading, cargando as setSelectLoading } from './select';
 export { cargando as setNumberInputLoading } from './number-input';
+export { cargando as setCommandPaletteLoading } from './command-palette';
 export { cargando as setDatePickerLoading, deshabilitar as setDatePickerDisabledDate } from './date-picker';
 export { cargando as setTextareaLoading, cargando as setInputLoading } from './campo';
 export { cargando as setButtonLoading } from './button';
@@ -56,6 +58,7 @@ const TODOS = {
     avatar,
     button,
     carousel,
+    carouselAmbilight,
     clear,
     clipboard,
     commandPalette,

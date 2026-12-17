@@ -208,7 +208,12 @@ export function podarIconos(css: string, usadas: ReadonlySet<string>): string {
  * Partes de un bloque de componente que sólo hacen falta si el proyecto nombra alguna de sus `claves`: una clase, un atributo del
  * marcado o la prop de un componente que lo escribe adentro de su paquete. Lo demás del bloque entra siempre.
  */
-interface Extra { claves: readonly string[]; reglas: readonly RegExp[] }
+interface Extra {
+    claves: readonly string[];
+    /** Alternativa a las `claves`: entra si el proyecto nombra todas juntas (la prop de un componente: su nombre y la prop). */
+    juntas?: readonly string[];
+    reglas: readonly RegExp[];
+}
 const EXTRAS: Record<string, readonly Extra[]> = {
     'ts-card': [
         {
@@ -221,6 +226,10 @@ const EXTRAS: Record<string, readonly Extra[]> = {
         },
         { claves: ['has-ambilight', 'data-card-ambilight', 'ambilight'], reglas: [/^ {2}&:hover [^\n]*card-media\.has-ambilight [^\n]*\n/m] },
         { claves: ['has-grayscale', 'grayscale'], reglas: [/^ {2}&:hover [^\n]*card-media\.has-grayscale [^\n]*\n/m] },
+    ],
+    // El Carousel con ambilight: el atributo `data-ts-carousel-ambilight` o la prop `<Carousel ambilight>` (sin el nombre del componente, el `ambilight` del CardMedia no lo trae).
+    'ts-carousel': [
+        { claves: ['data-ts-carousel-ambilight'], juntas: ['Carousel', 'ambilight'], reglas: [/^ {2}&\[data-ts-carousel-ambilight\] \{ isolation: isolate; \}\n/m, /\n {2}\/\* Ambilight[^\n]*\n {2}& \[data-carousel-ambilight\] \{\n[\s\S]*?\n {2}\}\n/] },
     ],
     'ts-card-media': [
         { claves: ['has-ambilight', 'data-card-ambilight', 'ambilight'], reglas: [/\n {2}\/\* Ambilight[^\n]*\n {2}& \[data-card-ambilight\] \{\n[\s\S]*?\n {2}\}\n/] },
@@ -249,8 +258,8 @@ export function podarPlantillas(css: string, usadas: ReadonlySet<string>): strin
 
 export function podarExtras(nombre: string, css: string, usadas: ReadonlySet<string>): string {
     let out = nombre === 'ts-card-media' ? podarAspectos(css, usadas) : css;
-    for (const { claves, reglas } of EXTRAS[nombre] ?? []) {
-        if (claves.some((c) => usadas.has(c))) continue;
+    for (const { claves, juntas, reglas } of EXTRAS[nombre] ?? []) {
+        if (claves.some((c) => usadas.has(c)) || (juntas && juntas.every((c) => usadas.has(c)))) continue;
         for (const r of reglas) out = out.replace(r, (m) => (m.startsWith('\n') ? '\n' : ''));
     }
     return out;

@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Group the commands and write good labels. That’s what gets filtered.",
-      "Also offer a visible path (a ⌘K button) so people can discover it."
+      "Also offer a visible path (a ⌘K button) so people can discover it.",
+      "A short piece of data that helps compare results (a price, a stock count) goes at the end of the row (`data-cmd-meta`), already formatted, so the figures line up in a column. The filter doesn’t read it; it reads only the label."
     ],
     "donts": [
       "Don’t make it the only way in. Not everyone knows ⌘K exists.",

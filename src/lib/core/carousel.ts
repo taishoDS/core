@@ -4,7 +4,7 @@ import { emitir } from './eventos';
 import { prefersReducedMotion } from './movimiento';
 import { textoDe } from './textos';
 import { setVars } from './vars';
-import { acotar, actualDeVisibles, destinoPaso, entranPuntos, inicioDePagina, llenarPlantilla, paginaDe, paginas, plantillaDe, porVista } from './logica/carousel';
+import { acotar, actualDeVisibles, destinoPaso, entranPuntos, inicioDePagina, llenarPlantilla, paginaDe, paginas, plantillaDe, porVista, ultimoInicio } from './logica/carousel';
 
 const TEXTOS = {
     es: {
@@ -48,6 +48,8 @@ interface Estado {
     /** Los observadores de la raíz: se desconectan cuando la raíz sale del documento y se vuelven a crear si vuelve. */
     observadores: { disconnect(): void }[];
     cargaAnunciada?: boolean;
+    /** La miniatura que se trajo a la vista por última vez dentro de su tira (sólo se vuelve a traer al cambiar). */
+    miniaturaVista?: number;
 }
 
 const estados = new WeakMap<HTMLElement, Estado>();
@@ -59,6 +61,8 @@ let grupos = 0;
 
 const diapositivas = (raiz: HTMLElement) => partes(raiz, 'carousel', 'slide');
 const puntos = (raiz: HTMLElement) => partes(raiz, 'carousel', 'dot');
+/** Las miniaturas (`[data-ts-carousel-thumbs]`): una por diapositiva, las escribe el HTML; el Core no las clona ni las borra. */
+const miniaturas = (raiz: HTMLElement) => partes(raiz, 'carousel', 'thumb');
 const autoplay = (raiz: HTMLElement): number => {
     const ms = Number(raiz.getAttribute(`${P}carousel-autoplay`));
     return Number.isFinite(ms) && ms > 0 ? ms : 0;
@@ -136,7 +140,7 @@ function anunciar(raiz: HTMLElement, e: Estado): void {
     if (!estado || e.girando) return;
     const slide = diapositivas(raiz)[e.indice];
     const propio = slide && !nombradas.has(slide) ? slide.getAttribute('aria-label') : null;
-    const punto = puntos(raiz)[paginaDe(e.indice, diapositivas(raiz).length, e.vista)];
+    const punto = puntos(raiz)[paginaDe(e.indice, diapositivas(raiz).length, e.vista)] ?? miniaturas(raiz)[e.indice];
     estado.textContent = propio ?? punto?.getAttribute('aria-label') ?? '';
 }
 
@@ -255,6 +259,40 @@ function pintarPuntos(raiz: HTMLElement, e: Estado, cuantas: number, actual: num
     if (enfocado >= 0 && !lista[enfocado]?.isConnected) lista[actual]?.focus();
 }
 
+/** Rol, selección, parada de Tab, panel que controla y nombre de cada miniatura; la elegida es la primera diapositiva a la vista. */
+function pintarMiniaturas(raiz: HTMLElement, e: Estado, slides: HTMLElement[]): void {
+    const lista = miniaturas(raiz);
+    if (!lista.length) return;
+    if (e.plantilla === undefined) {
+        const nombre = lista[0].getAttribute('aria-label');
+        e.plantilla = nombre ? plantillaDe(nombre, 1, lista.length) : '';
+    }
+    lista.forEach((m, i) => {
+        const elegida = i === e.indice;
+        m.setAttribute('role', 'tab');
+        m.setAttribute('aria-selected', String(elegida));
+        m.tabIndex = elegida ? 0 : -1;
+        if (slides[i]) m.setAttribute('aria-controls', slides[i].id);
+        else m.removeAttribute('aria-controls');
+        m.setAttribute('aria-label', e.plantilla ? llenarPlantilla(e.plantilla, i + 1, slides.length) : textoDe(raiz, TEXTOS, 'carouselGoTo')(i + 1, slides.length));
+    });
+}
+
+/** Trae la miniatura elegida a la vista dentro de su tira, sin mover la página (no `scrollIntoView`). */
+function mostrarMiniatura(tira: HTMLElement, m: HTMLElement | undefined): void {
+    if (!m || tira.hidden) return;
+    const r = tira.getBoundingClientRect();
+    const b = m.getBoundingClientRect();
+    const cs = getComputedStyle(tira);
+    const ini = parseFloat(cs.paddingInlineStart) || 0;
+    const fin = parseFloat(cs.paddingInlineEnd) || 0;
+    const rtl = esRtl(tira);
+    const izq = r.left + (rtl ? fin : ini);
+    const der = r.right - (rtl ? ini : fin);
+    const delta = b.left < izq ? b.left - izq : b.right > der ? b.right - der : 0;
+    if (delta !== 0) tira.scrollBy?.({ left: delta, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
 export function pintar(raiz: HTMLElement): void {
     const e = estados.get(raiz);
     if (!e) return;
@@ -297,15 +335,22 @@ export function pintar(raiz: HTMLElement): void {
 
     const cuantas = paginas(total, e.vista);
     const actual = paginaDe(e.indice, total, e.vista);
-    const entran = entranPuntos(cuantas, raiz.clientWidth);
     const caja = partes(raiz, 'carousel', 'dots')[0] as HTMLElement | undefined;
+    // Con miniaturas la tira se desplaza si no entran: nunca pasa al contador.
+    const conMiniaturas = !!caja?.hasAttribute(`${P}carousel-thumbs`);
+    const entran = conMiniaturas || entranPuntos(cuantas, raiz.clientWidth);
     const conFocoEnPuntos = !!caja?.contains(document.activeElement);
     const ids = Array.from({ length: cuantas }, (_, p) => {
         const desde = inicioDePagina(p, total, e.vista);
         return slides.slice(desde, desde + e.vista).map((s) => s.id);
     });
-    pintarPuntos(raiz, e, cuantas, actual, ids);
+    if (conMiniaturas) pintarMiniaturas(raiz, e, slides);
+    else pintarPuntos(raiz, e, cuantas, actual, ids);
     if (caja) mostrar(caja, varias && entran);
+    if (conMiniaturas && caja && varias && e.miniaturaVista !== e.indice) {
+        e.miniaturaVista = e.indice;
+        mostrarMiniatura(caja, miniaturas(raiz)[e.indice]);
+    }
     const contador = partes(raiz, 'carousel', 'counter')[0] as HTMLElement | undefined;
     if (contador) {
         mostrar(contador, varias && !entran);
@@ -532,7 +577,7 @@ export function preparar(raiz: HTMLElement): void {
 }
 
 function alHacerClick(destino: Element): boolean {
-    const boton = destino.closest<HTMLElement>(`[${P}carousel-play], [${P}carousel-prev], [${P}carousel-next], [${P}carousel-dot]`);
+    const boton = destino.closest<HTMLElement>(`[${P}carousel-play], [${P}carousel-prev], [${P}carousel-next], [${P}carousel-dot], [${P}carousel-thumb]`);
     if (!boton) return false;
     const raiz = contenedor(boton, 'carousel');
     const e = raiz && estados.get(raiz);
@@ -547,12 +592,34 @@ function alHacerClick(destino: Element): boolean {
         irA(raiz, inicioDePagina(puntos(raiz).indexOf(boton), total, e.vista), true);
         return true;
     }
+    if (boton.hasAttribute(`${P}carousel-thumb`)) {
+        irA(raiz, acotar(miniaturas(raiz).indexOf(boton), total, e.vista), true);
+        return true;
+    }
     const destinoIndice = destinoPaso(desde(raiz, e), boton.hasAttribute(`${P}carousel-next`) ? 1 : -1, total, e.vista, bucle(raiz));
     if (destinoIndice !== null) irA(raiz, destinoIndice, true);
     return true;
 }
 
+/** Las flechas recorren las miniaturas que se pueden elegir (con varias por vista, hasta la última que empieza una vista). */
+function alTeclearMiniatura(miniatura: HTMLElement, tecla: string): boolean {
+    const raiz = contenedor(miniatura, 'carousel');
+    const e = raiz && estados.get(raiz);
+    if (!raiz || !e) return false;
+    const total = diapositivas(raiz).length;
+    const lista = miniaturas(raiz);
+    const elegibles = lista.slice(0, ultimoInicio(total, e.vista) + 1);
+    const desdeMiniatura = elegibles[acotar(lista.indexOf(miniatura), total, e.vista)];
+    if (!desdeMiniatura) return false;
+    const d = destinoDe(elegibles, desdeMiniatura, tecla, { orientation: 'horizontal', rtl: esRtl(miniatura), wrap: bucle(raiz) });
+    if (!d) return false;
+    if (irA(raiz, elegibles.indexOf(d), true)) d.focus();
+    return true;
+}
+
 function alPresionarTecla(destino: Element, tecla: string): boolean {
+    const miniatura = destino.closest<HTMLElement>(`[${P}carousel-thumb]`);
+    if (miniatura) return alTeclearMiniatura(miniatura, tecla);
     const punto = destino.closest<HTMLElement>(`[${P}carousel-dot]`);
     if (!punto) return false;
     const raiz = contenedor(punto, 'carousel');

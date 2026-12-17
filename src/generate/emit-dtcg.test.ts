@@ -58,7 +58,7 @@ function cssVarToDtcgPath(name: string, t: ResolvedThemeTokens): string | null {
   if (name.startsWith('ts-duration-')) return `duration.${strip('ts-duration-')}`;
   if (name.startsWith('ts-iterations-')) return `iterations.${strip('ts-iterations-')}`;
   if (name.startsWith('ts-ease-')) return `easing.${strip('ts-ease-')}`;
-  if (name.startsWith('ts-material-') || name === 'ts-spotlight-color' || name === 'ts-focus-ring-color' || name === 'ts-corner-shape') return 'EXT';
+  if (name.startsWith('ts-material-') || name.startsWith('ts-base-material-') || name === 'ts-spotlight-color' || name === 'ts-focus-ring-color' || name === 'ts-corner-shape') return 'EXT';
   if (name.startsWith('ts-color-')) {
     const rest = strip('ts-color-');
     if (rest in t.semantic) return `color.semantic.${rest}`;

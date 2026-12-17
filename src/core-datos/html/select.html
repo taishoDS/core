@@ -902,7 +902,138 @@
     </div>
   </div>
   <div class="ts select-wrapper">
-    <span id="ts-select-s11-label" class="ts select-label"
+    <span id="ts-select-s11-label" class="ts select-label">Producto</span>
+    <div class="ts select size-md variant-default" data-ts-listbox="select" data-ts-select="">
+      <select
+        class="ts select-field appearance-none"
+        data-ts-listbox-native=""
+        name="producto"
+        aria-labelledby="ts-select-s11-label"
+      >
+        <option value="" selected="">Elegir un producto</option>
+        <option value="monitor">Monitor 27 pulgadas</option>
+        <option value="teclado">Teclado inalámbrico</option>
+        <option value="mouse">Mouse ergonómico</option>
+        <option value="base" disabled="">Base para notebook</option>
+      </select>
+      <button
+        id="ts-select-s11"
+        type="button"
+        hidden=""
+        class="ts select-field is-placeholder"
+        data-ts-listbox-trigger=""
+        role="combobox"
+        aria-labelledby="ts-select-s11-label"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="ts-select-s11-listbox"
+      >
+        <span
+          data-ts-listbox-label=""
+          data-ts-placeholder="Elegir un producto"
+          data-ts-count-suffix="seleccionados"
+          >Elegir un producto</span
+        >
+      </button>
+      <span class="ts select-spinner" data-ts-listbox-spinner="" hidden=""
+        ><span class="ts spinner size-sm" role="status" aria-label="Cargando..."></span
+      ></span>
+      <input type="hidden" name="producto" value="" disabled="" data-ts-listbox-value="" />
+      <div class="ts select-chevron">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-16"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
+      <div
+        id="ts-select-s11-listbox"
+        class="ts select-dropdown placement-bottom"
+        data-ts-listbox-panel=""
+        hidden=""
+        role="listbox"
+        aria-label="Producto"
+        aria-multiselectable="false"
+        tabindex="-1"
+      >
+        <div class="ts select-loading" data-ts-listbox-loading="" hidden="">
+          <span class="ts spinner size-sm" role="none" aria-label="" aria-hidden="true"></span>
+          <span>Cargando...</span>
+        </div>
+        <button
+          id="ts-select-s11-opt-0"
+          type="button"
+          tabindex="-1"
+          class="ts select-option"
+          role="option"
+          data-ts-value="monitor"
+          aria-selected="false"
+          aria-labelledby="ts-select-s11-optlabel-0"
+          aria-describedby="ts-select-s11-optmeta-0"
+        >
+          <span id="ts-select-s11-optlabel-0" data-select-option-label="">Monitor 27 pulgadas</span>
+          <span id="ts-select-s11-optmeta-0" data-select-option-meta=""
+            >8 u. · $ 189.900</span
+          ></button
+        ><button
+          id="ts-select-s11-opt-1"
+          type="button"
+          tabindex="-1"
+          class="ts select-option"
+          role="option"
+          data-ts-value="teclado"
+          aria-selected="false"
+          aria-labelledby="ts-select-s11-optlabel-1"
+          aria-describedby="ts-select-s11-optmeta-1"
+        >
+          <span id="ts-select-s11-optlabel-1" data-select-option-label="">Teclado inalámbrico</span>
+          <span id="ts-select-s11-optmeta-1" data-select-option-meta=""
+            >23 u. · $ 41.500</span
+          ></button
+        ><button
+          id="ts-select-s11-opt-2"
+          type="button"
+          tabindex="-1"
+          class="ts select-option"
+          role="option"
+          data-ts-value="mouse"
+          aria-selected="false"
+          aria-labelledby="ts-select-s11-optlabel-2"
+          aria-describedby="ts-select-s11-optmeta-2"
+        >
+          <span id="ts-select-s11-optlabel-2" data-select-option-label="">Mouse ergonómico</span>
+          <span id="ts-select-s11-optmeta-2" data-select-option-meta=""
+            >112 u. · $ 18.200</span
+          ></button
+        ><button
+          type="button"
+          tabindex="-1"
+          class="ts select-option is-disabled"
+          role="option"
+          data-ts-value="base"
+          aria-selected="false"
+          aria-disabled="true"
+          aria-labelledby="ts-select-s11-optlabel-3"
+          aria-describedby="ts-select-s11-optmeta-3"
+          disabled=""
+        >
+          <span id="ts-select-s11-optlabel-3" data-select-option-label="">Base para notebook</span>
+          <span id="ts-select-s11-optmeta-3" data-select-option-meta="">Sin stock · $ 26.750</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="ts select-wrapper">
+    <span id="ts-select-s12-label" class="ts select-label"
       >Rol<span class="ts required-indicator" aria-hidden="true">*</span></span
     >
     <div class="ts select size-md variant-default" data-ts-listbox="select" data-ts-select="">
@@ -911,8 +1042,8 @@
         data-ts-listbox-native=""
         name="rol"
         required=""
-        aria-labelledby="ts-select-s11-label"
-        aria-describedby="ts-select-s11-hint"
+        aria-labelledby="ts-select-s12-label"
+        aria-describedby="ts-select-s12-hint"
       >
         <option value="">Elegir una opción...</option>
         <option value="admin">Admin</option>
@@ -920,18 +1051,18 @@
         <option value="lector">Lector</option>
       </select>
       <button
-        id="ts-select-s11"
+        id="ts-select-s12"
         type="button"
         hidden=""
         class="ts select-field"
         data-ts-listbox-trigger=""
         role="combobox"
-        aria-labelledby="ts-select-s11-label"
+        aria-labelledby="ts-select-s12-label"
         aria-haspopup="listbox"
         aria-expanded="false"
-        aria-controls="ts-select-s11-listbox"
+        aria-controls="ts-select-s12-listbox"
         aria-required="true"
-        aria-describedby="ts-select-s11-hint"
+        aria-describedby="ts-select-s12-hint"
       >
         <span
           data-ts-listbox-label=""
@@ -972,7 +1103,7 @@
         </svg>
       </div>
       <div
-        id="ts-select-s11-listbox"
+        id="ts-select-s12-listbox"
         class="ts select-dropdown placement-bottom"
         data-ts-listbox-panel=""
         hidden=""
@@ -986,7 +1117,7 @@
           <span>Cargando...</span>
         </div>
         <button
-          id="ts-select-s11-opt-0"
+          id="ts-select-s12-opt-0"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -996,7 +1127,7 @@
         >
           <span data-select-option-label="">Admin</span></button
         ><button
-          id="ts-select-s11-opt-1"
+          id="ts-select-s12-opt-1"
           type="button"
           tabindex="-1"
           class="ts select-option is-selected"
@@ -1021,7 +1152,7 @@
               <path d="M20 6 9 17l-5-5" /></svg
           ></span></button
         ><button
-          id="ts-select-s11-opt-2"
+          id="ts-select-s12-opt-2"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -1034,13 +1165,13 @@
       </div>
     </div>
     <div class="ts input-footer">
-      <div id="ts-select-s11-hint" class="ts input-hint variant-default">
+      <div id="ts-select-s12-hint" class="ts input-hint variant-default">
         <span>Define los permisos en el workspace.</span>
       </div>
     </div>
   </div>
   <div class="ts select-wrapper">
-    <span id="ts-select-s12-label" class="ts select-label">Facturación</span>
+    <span id="ts-select-s13-label" class="ts select-label">Facturación</span>
     <div
       class="ts select size-md variant-default is-disabled"
       data-ts-listbox="select"
@@ -1051,7 +1182,7 @@
         data-ts-listbox-native=""
         name="facturacion"
         disabled=""
-        aria-labelledby="ts-select-s12-label"
+        aria-labelledby="ts-select-s13-label"
       >
         <option value="">Elegir una opción...</option>
         <option value="free">Free</option>
@@ -1059,17 +1190,17 @@
         <option value="enterprise">Enterprise</option>
       </select>
       <button
-        id="ts-select-s12"
+        id="ts-select-s13"
         type="button"
         disabled=""
         hidden=""
         class="ts select-field"
         data-ts-listbox-trigger=""
         role="combobox"
-        aria-labelledby="ts-select-s12-label"
+        aria-labelledby="ts-select-s13-label"
         aria-haspopup="listbox"
         aria-expanded="false"
-        aria-controls="ts-select-s12-listbox"
+        aria-controls="ts-select-s13-listbox"
       >
         <span
           data-ts-listbox-label=""
@@ -1099,7 +1230,7 @@
         </svg>
       </div>
       <div
-        id="ts-select-s12-listbox"
+        id="ts-select-s13-listbox"
         class="ts select-dropdown placement-bottom"
         data-ts-listbox-panel=""
         hidden=""
@@ -1113,7 +1244,7 @@
           <span>Cargando...</span>
         </div>
         <button
-          id="ts-select-s12-opt-0"
+          id="ts-select-s13-opt-0"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -1123,7 +1254,7 @@
         >
           <span data-select-option-label="">Free</span></button
         ><button
-          id="ts-select-s12-opt-1"
+          id="ts-select-s13-opt-1"
           type="button"
           tabindex="-1"
           class="ts select-option is-selected"
@@ -1148,7 +1279,7 @@
               <path d="M20 6 9 17l-5-5" /></svg
           ></span></button
         ><button
-          id="ts-select-s12-opt-2"
+          id="ts-select-s13-opt-2"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -1162,7 +1293,7 @@
     </div>
   </div>
   <div class="ts select-wrapper">
-    <span id="ts-select-s13-label" class="ts select-label"
+    <span id="ts-select-s14-label" class="ts select-label"
       >Permiso inicial<span class="ts required-indicator" aria-hidden="true">*</span></span
     >
     <div class="ts select size-md variant-default" data-ts-listbox="select" data-ts-select="">
@@ -1171,7 +1302,7 @@
         data-ts-listbox-native=""
         name="permiso"
         required=""
-        aria-labelledby="ts-select-s13-label"
+        aria-labelledby="ts-select-s14-label"
       >
         <option value="" selected="">Elegir un permiso</option>
         <option value="admin">Admin</option>
@@ -1179,16 +1310,16 @@
         <option value="lector">Lector</option>
       </select>
       <button
-        id="ts-select-s13"
+        id="ts-select-s14"
         type="button"
         hidden=""
         class="ts select-field is-placeholder"
         data-ts-listbox-trigger=""
         role="combobox"
-        aria-labelledby="ts-select-s13-label"
+        aria-labelledby="ts-select-s14-label"
         aria-haspopup="listbox"
         aria-expanded="false"
-        aria-controls="ts-select-s13-listbox"
+        aria-controls="ts-select-s14-listbox"
         aria-required="true"
       >
         <span
@@ -1230,7 +1361,7 @@
         </svg>
       </div>
       <div
-        id="ts-select-s13-listbox"
+        id="ts-select-s14-listbox"
         class="ts select-dropdown placement-bottom"
         data-ts-listbox-panel=""
         hidden=""
@@ -1244,7 +1375,7 @@
           <span>Cargando...</span>
         </div>
         <button
-          id="ts-select-s13-opt-0"
+          id="ts-select-s14-opt-0"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -1254,7 +1385,7 @@
         >
           <span data-select-option-label="">Admin</span></button
         ><button
-          id="ts-select-s13-opt-1"
+          id="ts-select-s14-opt-1"
           type="button"
           tabindex="-1"
           class="ts select-option"
@@ -1264,7 +1395,7 @@
         >
           <span data-select-option-label="">Editor</span></button
         ><button
-          id="ts-select-s13-opt-2"
+          id="ts-select-s14-opt-2"
           type="button"
           tabindex="-1"
           class="ts select-option"

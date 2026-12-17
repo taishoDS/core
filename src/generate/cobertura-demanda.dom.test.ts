@@ -164,8 +164,8 @@ function abrirTodo(html: string, arrancar: () => void, mirar: () => void, conCli
 
 
 describe('Cobertura a demanda: el DOM que arma el JS del Core no deja clases sin regla', () => {
-	it('hay 59 catálogos', () => {
-		expect(slugs).toHaveLength(59);
+	it('hay 60 catálogos', () => {
+		expect(slugs).toHaveLength(60);
 	});
 
 	describe.each([['scope', true]] as const)('modo %s', (_nombre, scope) => {

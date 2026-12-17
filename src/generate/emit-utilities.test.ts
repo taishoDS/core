@@ -60,8 +60,8 @@ describe('buildUtilitiesCSS', () => {
         };
         for (const [name, drop] of Object.entries(materials)) {
             const body = utility(name)!;
-            expect(body).toContain('background-color: var(--ts-material-bg, var(--color-background-100));');
-            expect(body).toContain('0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--color-grayAlpha-200))');
+            expect(body).toContain('background-color: var(--ts-material-bg, var(--ts-base-material-bg, var(--color-background-100)));');
+            expect(body).toContain('0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--ts-base-material-border, var(--color-grayAlpha-200)))');
             expect(body).toContain(matDrop[drop]);
         }
     });

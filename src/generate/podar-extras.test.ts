@@ -55,6 +55,37 @@ describe('Card: los extras a demanda', () => {
     });
 });
 
+describe('Carousel: el ambilight a demanda', () => {
+    const conAmbilight = (css: string) => css.includes('[data-carousel-ambilight]');
+    const COMPLETO = compile(config, []).css;
+
+    it('un carrusel sin ambilight no trae su CSS', () => {
+        expect(conAmbilight(demanda('<section class="ts carousel" data-ts-carousel></section>'))).toBe(false);
+        expect(conAmbilight(demanda('<section class="ts carousel"></section><Carousel label="Proyectos"></Carousel>'))).toBe(false);
+    });
+
+    it('entra con el atributo del HTML o con la prop de Svelte junto al nombre del componente', () => {
+        expect(conAmbilight(demanda('<section class="ts carousel" data-ts-carousel data-ts-carousel-ambilight></section>'))).toBe(true);
+        expect(conAmbilight(demanda('<section class="ts carousel"></section><Carousel label="Proyectos" ambilight></Carousel>'))).toBe(true);
+        expect(conAmbilight(demanda('<section class="ts carousel"></section><Carousel label="Proyectos" ambilight="live"></Carousel>'))).toBe(true);
+    });
+
+    it('el ambilight de un CardMedia no lo trae, ni al revés', () => {
+        expect(conAmbilight(demanda('<section class="ts carousel" data-ts-carousel></section><CardMedia ambilight />'))).toBe(false);
+        const css = demanda('<section class="ts carousel" data-ts-carousel data-ts-carousel-ambilight></section><div class="ts card"></div>');
+        expect(tiene(css).ambilight).toBe(false);
+    });
+
+    it('sin ambilight tampoco queda el contexto de apilamiento de la raíz', () => {
+        expect(demanda('<section class="ts carousel" data-ts-carousel></section>')).not.toContain('isolation: isolate');
+        expect(demanda('<section class="ts carousel" data-ts-carousel data-ts-carousel-ambilight></section>')).toContain('isolation: isolate');
+    });
+
+    it('el archivo completo lo trae', () => {
+        expect(conAmbilight(COMPLETO)).toBe(true);
+    });
+});
+
 describe('Card: aspectos armados en runtime y el safelist', () => {
     it('`aspect-${r}` trae todos los aspectos de card-media', () => {
         expect(tiene(demanda('<div class="ts card"><div class={`ts card-media aspect-${r}`}></div></div>')).aspectos).toEqual(['16/9', '4/3', '1/1', '16/10']);

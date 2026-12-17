@@ -1,6 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { describe, it, expect } from 'vitest';
-import { filterItems, commandKeyAction, type CommandItem } from './command-palette';
+import { filterItems, commandKeyAction, isTriggerShortcut, type CommandItem } from './command-palette';
 
 const noop = () => {};
 
@@ -70,5 +70,32 @@ describe('filterItems sin tildes (proyecto de prueba #26)', () => {
     ];
     expect(filterItems(lista, 'recepcion').map((i) => i.id)).toEqual(['r']);
     expect(filterItems(lista, 'deposito').map((i) => i.id)).toEqual(['d']);
+  });
+});
+
+describe('isTriggerShortcut (criterios 7 y 8)', () => {
+  const t = (key: string, mods: Partial<Record<'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey', boolean>> = {}) =>
+    ({ key, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...mods });
+
+  it('Ctrl o ⌘ más la tecla', () => {
+    expect(isTriggerShortcut(t('k', { ctrlKey: true }), 'k')).toBe(true);
+    expect(isTriggerShortcut(t('k', { metaKey: true }), 'k')).toBe(true);
+    expect(isTriggerShortcut(t('k'), 'k')).toBe(false);
+    expect(isTriggerShortcut(t('j', { ctrlKey: true }), 'k')).toBe(false);
+  });
+
+  it('no distingue mayúsculas (Bloq Mayús, o una tecla declarada en mayúscula)', () => {
+    expect(isTriggerShortcut(t('K', { ctrlKey: true }), 'k')).toBe(true);
+    expect(isTriggerShortcut(t('k', { metaKey: true }), 'K')).toBe(true);
+  });
+
+  it('con Mayús o Alt no es el atajo', () => {
+    expect(isTriggerShortcut(t('K', { ctrlKey: true, shiftKey: true }), 'k')).toBe(false);
+    expect(isTriggerShortcut(t('k', { metaKey: true, altKey: true }), 'k')).toBe(false);
+  });
+
+  it('false o una cadena vacía lo apagan', () => {
+    expect(isTriggerShortcut(t('k', { ctrlKey: true }), false)).toBe(false);
+    expect(isTriggerShortcut(t('', { ctrlKey: true }), '')).toBe(false);
   });
 });

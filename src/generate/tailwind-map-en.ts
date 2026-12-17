@@ -47,6 +47,10 @@ const REGLAS: Regla[] = [
     ],
     [/^misma intención, otra sombra: la de TaishoDS incluye el anillo de 1px del material$/, 'same intent, different shadow—the TaishoDS one includes the material’s 1px ring'],
     [
+        /^mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` \(deja también la viñeta afuera y sin imagen\); Tailwind sólo `list-style-type`$/,
+        'same effect, different implementation—TaishoDS uses the `list-style` shorthand (it also keeps the marker outside and with no image); Tailwind sets only `list-style-type`',
+    ],
+    [
         /^mismo efecto \(fuera de la vista, legible por un lector de pantalla\), otra implementación: Tailwind recorta con `clip-path`, TaishoDS con `clip` y sin borde$/,
         'same effect (off-screen, readable by a screen reader), different implementation—Tailwind clips with `clip-path`, TaishoDS with `clip` and no border',
     ],

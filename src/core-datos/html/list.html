@@ -1,0 +1,954 @@
+<div class="ts flex flex-col gap-double">
+  <ul aria-label="Sesiones activas" class="ts list size-md w-full" role="list">
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-20"
+        >
+          <path
+            d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+          />
+          <path d="M20.054 15.987H3.946" /></svg
+      ></span>
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s2-title">
+          MacBook Pro · Safari
+          <span class="ts badge size-md fill-subtle variant-success"> Este dispositivo </span>
+        </p>
+        <p class="ts list-description" id="ts-list-s2-description">Montevideo, Uruguay</p>
+        <p class="ts list-description">Activa ahora</p>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-20"
+        >
+          <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+          <path d="M12 18h.01" /></svg
+      ></span>
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s3-title">iPhone 15 · Safari</p>
+        <p class="ts list-description" id="ts-list-s3-description">Montevideo, Uruguay</p>
+      </div>
+      <div class="ts list-actions">
+        <div class="ts menu-root" data-ts-menu="">
+          <button
+            type="button"
+            class="ts button size-sm variant-ghost shape-square is-icon-only"
+            aria-label="Acciones de la sesión de iPhone 15 · Safari"
+            data-ts-menu-trigger=""
+            popovertarget="ts-menu-s4"
+            aria-haspopup="menu"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-16"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
+              </svg>
+            </span>
+          </button>
+          <div
+            class="ts menu placement-bottom-start is-anchored"
+            data-ts-menu-panel=""
+            id="ts-menu-s4"
+            role="menu"
+            tabindex="-1"
+            popover="auto"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              class="ts menu-item"
+              aria-disabled="false"
+              data-ts-value="cerrar"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
+  </ul>
+  <ul aria-label="Facturas" class="ts list size-md w-full" role="list">
+    <li class="ts list-item">
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s5-title">Factura FA-2026-012</p>
+        <p class="ts list-description" id="ts-list-s5-description">
+          Plan Pro · 1 de diciembre de 2026
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <span class="ts type-copy-14 tabular-nums color-copy">240,00 €</span>
+        <span class="ts badge size-md fill-subtle variant-warning"> Pendiente </span>
+        <a class="ts link text-14 leading-14" href="#"
+          >Descargar <span class="ts sr-only">FA-2026-012</span></a
+        >
+      </div>
+    </li>
+    <li class="ts list-item">
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s6-title">Factura FA-2026-011</p>
+        <p class="ts list-description" id="ts-list-s6-description">
+          Plan Pro · 1 de noviembre de 2026
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <span class="ts type-copy-14 tabular-nums color-copy">240,00 €</span>
+        <span class="ts badge size-md fill-subtle variant-success"> Pagada </span>
+        <a class="ts link text-14 leading-14" href="#"
+          >Descargar <span class="ts sr-only">FA-2026-011</span></a
+        >
+      </div>
+    </li>
+  </ul>
+  <ul aria-label="Notificaciones y cuenta" class="ts list size-md w-full" role="list">
+    <li class="ts list-item">
+      <div class="ts list-content">
+        <label class="ts list-title" id="ts-list-s7-title" for="s1-resumen"
+          >Resumen semanal de actividad</label
+        >
+        <p class="ts list-description" id="ts-list-s7-description">
+          Los lunes, con lo que pasó en tus proyectos.
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <label for="s1-resumen" class="ts toggle size-md variant-primary is-checked"
+          ><input
+            type="checkbox"
+            role="switch"
+            aria-checked="true"
+            id="s1-resumen"
+            checked=""
+            name="resumen"
+            class="ts toggle-input"
+            aria-describedby="ts-list-s7-description"
+          />
+          <div class="ts toggle-track">
+            <div class="ts toggle-thumb">
+              <span data-toggle-spinner="" aria-hidden="true"
+                ><span class="ts spinner size-sm" role="status" aria-label="Cargando"></span
+              ></span>
+            </div>
+          </div>
+        </label>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s9-title">Idioma</p>
+        <p class="ts list-description" id="ts-list-s9-description">Para correos y fechas.</p>
+      </div>
+      <div class="ts list-actions">
+        <div class="ts select-wrapper">
+          <div class="ts select size-sm variant-default" data-ts-listbox="select" data-ts-select="">
+            <select
+              class="ts select-field appearance-none"
+              data-ts-listbox-native=""
+              name="idioma"
+              aria-labelledby="ts-list-s9-title"
+              aria-describedby="ts-list-s9-description"
+            >
+              <option value="">Elegir una opción...</option>
+              <option value="es" selected="">Español</option>
+              <option value="en">Inglés</option>
+              <option value="pt">Portugués</option>
+            </select>
+            <button
+              id="ts-select-s10"
+              type="button"
+              hidden=""
+              class="ts select-field"
+              data-ts-listbox-trigger=""
+              role="combobox"
+              aria-labelledby="ts-list-s9-title"
+              aria-label="Elegir una opción..."
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="ts-select-s10-listbox"
+              aria-describedby="ts-list-s9-description"
+            >
+              <span
+                data-ts-listbox-label=""
+                data-ts-placeholder="Elegir una opción..."
+                data-ts-count-suffix="seleccionados"
+                >Español</span
+              >
+            </button>
+            <span class="ts select-spinner" data-ts-listbox-spinner="" hidden=""
+              ><span class="ts spinner size-sm" role="status" aria-label="Cargando..."></span
+            ></span>
+            <input type="hidden" name="idioma" value="es" disabled="" data-ts-listbox-value="" />
+            <div class="ts select-chevron">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-14"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+            <div
+              id="ts-select-s10-listbox"
+              class="ts select-dropdown placement-bottom"
+              data-ts-listbox-panel=""
+              hidden=""
+              role="listbox"
+              aria-label="Elegir una opción..."
+              aria-multiselectable="false"
+              tabindex="-1"
+            >
+              <div class="ts select-loading" data-ts-listbox-loading="" hidden="">
+                <span
+                  class="ts spinner size-sm"
+                  role="none"
+                  aria-label=""
+                  aria-hidden="true"
+                ></span>
+                <span>Cargando...</span>
+              </div>
+              <button
+                id="ts-select-s10-opt-0"
+                type="button"
+                tabindex="-1"
+                class="ts select-option is-selected"
+                role="option"
+                data-ts-value="es"
+                aria-selected="true"
+              >
+                <span data-select-option-label="">Español</span>
+                <span data-select-option-check=""
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="ts icon icon-14"
+                  >
+                    <path d="M20 6 9 17l-5-5" /></svg
+                ></span></button
+              ><button
+                id="ts-select-s10-opt-1"
+                type="button"
+                tabindex="-1"
+                class="ts select-option"
+                role="option"
+                data-ts-value="en"
+                aria-selected="false"
+              >
+                <span data-select-option-label="">Inglés</span></button
+              ><button
+                id="ts-select-s10-opt-2"
+                type="button"
+                tabindex="-1"
+                class="ts select-option"
+                role="option"
+                data-ts-value="pt"
+                aria-selected="false"
+              >
+                <span data-select-option-label="">Portugués</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s11-title">Contraseña</p>
+        <p class="ts list-description" id="ts-list-s11-description">
+          El último cambio fue hace tres meses.
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <button
+          type="button"
+          class="ts button size-sm variant-secondary"
+          id="s1-cambiar"
+          aria-labelledby="s1-cambiar ts-list-s11-title"
+          aria-describedby="ts-list-s11-description"
+        >
+          <span data-ts-spinner=""
+            ><span class="ts spinner size-sm" aria-hidden="true"></span
+          ></span>
+          <span data-ts-content=""> Cambiar </span>
+        </button>
+      </div>
+    </li>
+  </ul>
+  <ul aria-label="Proyectos" class="ts list size-md w-full" role="list">
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><span
+          class="ts avatar size-md shape-square tone-brand"
+          data-ts-avatar=""
+          data-ts-name="Panel de control"
+          ><span data-avatar-media="" role="img" aria-label="Panel de control">PC</span>
+        </span></span
+      >
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s12-title">
+          <a
+            class="ts list-link"
+            href="#panel"
+            aria-current="page"
+            aria-describedby="ts-list-s12-description"
+            >Panel de control</a
+          >
+        </p>
+        <p class="ts list-description" id="ts-list-s12-description">
+          12 personas · actualizado hoy
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <div class="ts menu-root" data-ts-menu="">
+          <button
+            type="button"
+            class="ts button size-sm variant-ghost shape-square is-icon-only"
+            aria-label="Acciones de Panel de control"
+            data-ts-menu-trigger=""
+            popovertarget="ts-menu-s13"
+            aria-haspopup="menu"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-16"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
+              </svg>
+            </span>
+          </button>
+          <div
+            class="ts menu placement-bottom-start is-anchored"
+            data-ts-menu-panel=""
+            id="ts-menu-s13"
+            role="menu"
+            tabindex="-1"
+            popover="auto"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              class="ts menu-item"
+              aria-disabled="false"
+              data-ts-value="editar"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="ts menu-item"
+              aria-disabled="false"
+              data-ts-value="archivar"
+            >
+              Archivar
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><span
+          class="ts avatar size-md shape-square tone-success"
+          data-ts-avatar=""
+          data-ts-name="API de pagos"
+          ><span data-avatar-media="" role="img" aria-label="API de pagos">AP</span>
+        </span></span
+      >
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s14-title">
+          <a class="ts list-link" href="#api-pagos" aria-describedby="ts-list-s14-description"
+            >API de pagos</a
+          >
+        </p>
+        <p class="ts list-description" id="ts-list-s14-description">
+          5 personas · actualizado ayer
+        </p>
+      </div>
+      <div class="ts list-actions">
+        <div class="ts menu-root" data-ts-menu="">
+          <button
+            type="button"
+            class="ts button size-sm variant-ghost shape-square is-icon-only"
+            aria-label="Acciones de API de pagos"
+            data-ts-menu-trigger=""
+            popovertarget="ts-menu-s15"
+            aria-haspopup="menu"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-16"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
+              </svg>
+            </span>
+          </button>
+          <div
+            class="ts menu placement-bottom-start is-anchored"
+            data-ts-menu-panel=""
+            id="ts-menu-s15"
+            role="menu"
+            tabindex="-1"
+            popover="auto"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              class="ts menu-item"
+              aria-disabled="false"
+              data-ts-value="editar"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="ts menu-item"
+              aria-disabled="false"
+              data-ts-value="archivar"
+            >
+              Archivar
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><span
+          class="ts avatar size-md shape-square tone-brand"
+          data-ts-avatar=""
+          data-ts-name="Data pipeline"
+          ><span data-avatar-media="" role="img" aria-label="Data pipeline">DP</span>
+        </span></span
+      >
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s16-title">
+          <button
+            type="button"
+            class="ts list-link"
+            disabled=""
+            aria-describedby="ts-list-s16-description"
+          >
+            Data pipeline
+          </button>
+        </p>
+        <p class="ts list-description" id="ts-list-s16-description">
+          Archivado: sólo lo puede abrir un Admin.
+        </p>
+      </div>
+    </li>
+  </ul>
+  <div class="ts flex flex-col gap-base w-full">
+    <ul aria-label="Avisos, tamaño sm" class="ts list size-sm" role="list">
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="ts icon icon-16"
+          >
+            <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+            <rect x="2" y="4" width="20" height="16" rx="2" /></svg
+        ></span>
+        <div class="ts list-content">
+          <label class="ts list-title" id="ts-list-s17-title" for="t-avisos-sm"
+            >Avisos por correo de cada despliegue que falla en Producción</label
+          >
+        </div>
+        <div class="ts list-actions">
+          <label for="t-avisos-sm" class="ts toggle size-sm variant-primary"
+            ><input
+              type="checkbox"
+              role="switch"
+              aria-checked="false"
+              id="t-avisos-sm"
+              class="ts toggle-input"
+            />
+            <div class="ts toggle-track">
+              <div class="ts toggle-thumb">
+                <span data-toggle-spinner="" aria-hidden="true"
+                  ><span class="ts spinner size-sm" role="status" aria-label="Cargando"></span
+                ></span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </li>
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><span
+            class="ts avatar size-sm shape-circle tone-info"
+            data-ts-avatar=""
+            data-ts-name="Ana Torres"
+            ><span data-avatar-media="" role="img" aria-label="Ana Torres">AT</span>
+          </span></span
+        >
+        <div class="ts list-content">
+          <p class="ts list-title" id="ts-list-s19-title">Ana Torres</p>
+          <p class="ts list-description" id="ts-list-s19-description">Admin</p>
+        </div>
+        <div class="ts list-actions">
+          <button
+            type="button"
+            class="ts button size-xs variant-ghost shape-square is-icon-only"
+            aria-label="Quitar del equipo: Ana Torres"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-14"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </li>
+    </ul>
+    <ul aria-label="Avisos, tamaño md" class="ts list size-md" role="list">
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="ts icon icon-20"
+          >
+            <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+            <rect x="2" y="4" width="20" height="16" rx="2" /></svg
+        ></span>
+        <div class="ts list-content">
+          <label class="ts list-title" id="ts-list-s20-title" for="t-avisos-md"
+            >Avisos por correo de cada despliegue que falla en Producción</label
+          >
+        </div>
+        <div class="ts list-actions">
+          <label for="t-avisos-md" class="ts toggle size-md variant-primary"
+            ><input
+              type="checkbox"
+              role="switch"
+              aria-checked="false"
+              id="t-avisos-md"
+              class="ts toggle-input"
+            />
+            <div class="ts toggle-track">
+              <div class="ts toggle-thumb">
+                <span data-toggle-spinner="" aria-hidden="true"
+                  ><span class="ts spinner size-sm" role="status" aria-label="Cargando"></span
+                ></span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </li>
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><span
+            class="ts avatar size-md shape-circle tone-info"
+            data-ts-avatar=""
+            data-ts-name="Bruno Díaz"
+            ><span data-avatar-media="" role="img" aria-label="Bruno Díaz">BD</span>
+          </span></span
+        >
+        <div class="ts list-content">
+          <p class="ts list-title" id="ts-list-s22-title">Bruno Díaz</p>
+          <p class="ts list-description" id="ts-list-s22-description">Editor</p>
+        </div>
+        <div class="ts list-actions">
+          <button
+            type="button"
+            class="ts button size-sm variant-ghost shape-square is-icon-only"
+            aria-label="Quitar del equipo: Bruno Díaz"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-16"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </li>
+    </ul>
+    <ul aria-label="Avisos, tamaño lg" class="ts list size-lg" role="list">
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="ts icon icon-24"
+          >
+            <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+            <rect x="2" y="4" width="20" height="16" rx="2" /></svg
+        ></span>
+        <div class="ts list-content">
+          <label class="ts list-title" id="ts-list-s23-title" for="t-avisos-lg"
+            >Avisos por correo de cada despliegue que falla en Producción</label
+          >
+        </div>
+        <div class="ts list-actions">
+          <label for="t-avisos-lg" class="ts toggle size-lg variant-primary"
+            ><input
+              type="checkbox"
+              role="switch"
+              aria-checked="false"
+              id="t-avisos-lg"
+              class="ts toggle-input"
+            />
+            <div class="ts toggle-track">
+              <div class="ts toggle-thumb">
+                <span data-toggle-spinner="" aria-hidden="true"
+                  ><span class="ts spinner size-sm" role="status" aria-label="Cargando"></span
+                ></span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </li>
+      <li class="ts list-item">
+        <span class="ts list-media" aria-hidden="true"
+          ><span
+            class="ts avatar size-lg shape-circle tone-brand"
+            data-ts-avatar=""
+            data-ts-name="Carla Ruiz"
+            ><span data-avatar-media="" role="img" aria-label="Carla Ruiz">CR</span>
+          </span></span
+        >
+        <div class="ts list-content">
+          <p class="ts list-title" id="ts-list-s25-title">Carla Ruiz</p>
+          <p class="ts list-description" id="ts-list-s25-description">Lector</p>
+        </div>
+        <div class="ts list-actions">
+          <button
+            type="button"
+            class="ts button size-md variant-ghost shape-square is-icon-only"
+            aria-label="Quitar del equipo: Carla Ruiz"
+          >
+            <span data-ts-spinner=""
+              ><span class="ts spinner size-sm" aria-hidden="true"></span
+            ></span>
+            <span data-ts-content="">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ts icon icon-16"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <ul aria-label="Entornos" class="ts list size-md is-plain w-full" role="list">
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-20"
+        >
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+          <line x1="6" x2="6.01" y1="6" y2="6" />
+          <line x1="6" x2="6.01" y1="18" y2="18" /></svg
+      ></span>
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s26-title">
+          <a class="ts list-link" href="#produccion" aria-describedby="ts-list-s26-description"
+            >Producción</a
+          >
+        </p>
+        <p class="ts list-description" id="ts-list-s26-description">app.ejemplo.com</p>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-20"
+        >
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+          <line x1="6" x2="6.01" y1="6" y2="6" />
+          <line x1="6" x2="6.01" y1="18" y2="18" /></svg
+      ></span>
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s27-title">
+          <a class="ts list-link" href="#staging" aria-describedby="ts-list-s27-description"
+            >Staging</a
+          >
+        </p>
+        <p class="ts list-description" id="ts-list-s27-description">staging.ejemplo.com</p>
+      </div>
+    </li>
+    <li class="ts list-item">
+      <span class="ts list-media" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="ts icon icon-20"
+        >
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+          <line x1="6" x2="6.01" y1="6" y2="6" />
+          <line x1="6" x2="6.01" y1="18" y2="18" /></svg
+      ></span>
+      <div class="ts list-content">
+        <p class="ts list-title" id="ts-list-s28-title">
+          <a class="ts list-link" href="#desarrollo" aria-describedby="ts-list-s28-description"
+            >Desarrollo</a
+          >
+        </p>
+        <p class="ts list-description" id="ts-list-s28-description">dev.ejemplo.com</p>
+      </div>
+    </li>
+  </ul>
+  <div class="ts flex flex-col gap-base w-full">
+    <div class="ts card variant-default padding-md">
+      <div class="ts flex flex-col gap-half">
+        <h3 class="ts type-heading-16" id="h-miembros">Miembros</h3>
+      </div>
+      <ul aria-labelledby="h-miembros" class="ts list size-md" role="list">
+        <li class="ts list-item">
+          <span class="ts list-media" aria-hidden="true"
+            ><span
+              class="ts avatar size-md shape-circle tone-info"
+              data-ts-avatar=""
+              data-ts-name="Ana Torres"
+              ><span data-avatar-media="" role="img" aria-label="Ana Torres">AT</span>
+            </span></span
+          >
+          <div class="ts list-content">
+            <p class="ts list-title" id="ts-list-s29-title">
+              <a class="ts list-link" href="#ana" aria-describedby="ts-list-s29-description"
+                >Ana Torres</a
+              >
+              <span class="ts badge size-md fill-subtle variant-default"> Admin </span>
+            </p>
+            <p class="ts list-description" id="ts-list-s29-description">Diseño</p>
+          </div>
+        </li>
+        <li class="ts list-item">
+          <span class="ts list-media" aria-hidden="true"
+            ><span
+              class="ts avatar size-md shape-circle tone-brand"
+              data-ts-avatar=""
+              data-ts-name="Diego Sosa"
+              ><span data-avatar-media="" role="img" aria-label="Diego Sosa">DS</span>
+            </span></span
+          >
+          <div class="ts list-content">
+            <p class="ts list-title" id="ts-list-s30-title">
+              <a class="ts list-link" href="#diego" aria-describedby="ts-list-s30-description"
+                >Diego Sosa</a
+              >
+            </p>
+            <p class="ts list-description" id="ts-list-s30-description">Ingeniería</p>
+          </div>
+        </li>
+        <li class="ts list-item">
+          <span class="ts list-media" aria-hidden="true"
+            ><span
+              class="ts avatar size-md shape-circle tone-success"
+              data-ts-avatar=""
+              data-ts-name="Elena Vega"
+              ><span data-avatar-media="" role="img" aria-label="Elena Vega">EV</span>
+            </span></span
+          >
+          <div class="ts list-content">
+            <p class="ts list-title" id="ts-list-s31-title">
+              <a class="ts list-link" href="#elena" aria-describedby="ts-list-s31-description"
+                >Elena Vega</a
+              >
+            </p>
+            <p class="ts list-description" id="ts-list-s31-description">Producto</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="ts card variant-default padding-none">
+      <ul aria-label="Despliegues recientes" class="ts list size-md" role="list">
+        <li class="ts list-item">
+          <div class="ts list-content">
+            <p class="ts list-title" id="ts-list-s32-title">
+              <a class="ts list-link" href="#d-128" aria-describedby="ts-list-s32-description"
+                >Despliegue #128</a
+              >
+              <span class="ts badge size-md fill-subtle variant-success"> Listo </span>
+            </p>
+            <p class="ts list-description" id="ts-list-s32-description">
+              API de pagos · Producción
+            </p>
+          </div>
+        </li>
+        <li class="ts list-item">
+          <div class="ts list-content">
+            <p class="ts list-title" id="ts-list-s33-title">
+              <a class="ts list-link" href="#d-127" aria-describedby="ts-list-s33-description"
+                >Despliegue #127</a
+              >
+              <span class="ts badge size-md fill-subtle variant-danger"> Falló </span>
+            </p>
+            <p class="ts list-description" id="ts-list-s33-description">
+              Sitio marketing · Staging
+            </p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

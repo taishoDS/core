@@ -1,0 +1,33 @@
+{
+  "name": "taisho",
+  "version": "0.19.0",
+  "description": "The TaishoDS Core command-line interface. Runs the `taisho` command from @taishods/core.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taishoDS/core.git"
+  },
+  "homepage": "https://taisho.design",
+  "bugs": {
+    "url": "https://github.com/taishoDS/core/issues"
+  },
+  "bin": {
+    "taisho": "bin/taisho.js"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@taishods/core": "0.19.0"
+  },
+  "files": [
+    "bin",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

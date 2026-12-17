@@ -42,6 +42,16 @@ describe('Respaldo de invoker commands (navegador sin soporte)', () => {
         expect(document.activeElement).toBe(q('#abrir'));
     });
 
+    it('un close atrasado del cierre anterior no gasta la devolución del foco del diálogo reabierto', () => {
+        const d = q<HTMLDialogElement>('#d');
+        q('#abrir').click();
+        q('#cerrar').focus();
+        d.dispatchEvent(new Event('close'));
+        expect(document.activeElement).toBe(q('#cerrar'));
+        q('#cerrar').click();
+        expect(document.activeElement).toBe(q('#abrir'));
+    });
+
     it('request-close lanza cancel y cierra; si se cancela, queda abierto', () => {
         const d = q<HTMLDialogElement>('#d');
         q('#abrir').click();
@@ -248,13 +258,14 @@ describe('el foco vuelve al disparador aunque el navegador no lo enfoque al hace
         vi.runAllTimers();
         vi.useRealTimers();
         expect(document.activeElement).toBe(document.body);
+        d.removeAttribute('open');
         alCerrarDialogo(d);
         expect(document.activeElement).toBe(abrir);
 
         // Segundo cierre sin apertura nueva: no hay a quién devolverle el foco.
-        q('#cerrar').focus();
+        abrir.blur();
         alCerrarDialogo(d);
-        expect(document.activeElement).toBe(q('#cerrar'));
+        expect(document.activeElement).toBe(document.body);
     });
 
     it('si el foco ya está en otro elemento fuera del diálogo, no lo roba', () => {
@@ -285,6 +296,7 @@ describe('el foco vuelve al disparador aunque el navegador no lo enfoque al hace
         // Con el foco quedado en el diálogo exterior, cerrar B lo devuelve al botón que lo abrió.
         a.setAttribute('tabindex', '-1');
         a.focus();
+        b.removeAttribute('open');
         alCerrarDialogo(b);
         expect(document.activeElement).toBe(abrirB);
     });
@@ -312,9 +324,11 @@ describe('el foco vuelve al disparador aunque el navegador no lo enfoque al hace
         d2.setAttribute('open', '');
         vi.runAllTimers();
         vi.useRealTimers();
+        d2.removeAttribute('open');
         alCerrarDialogo(d2);
         expect(document.activeElement).toBe(q('#b2'));
         q<HTMLElement>('#b2').blur();
+        d1.removeAttribute('open');
         alCerrarDialogo(d1);
         expect(document.activeElement).toBe(q('#b1'));
     });
@@ -329,8 +343,27 @@ describe('el foco vuelve al disparador aunque el navegador no lo enfoque al hace
         p.setAttribute('open', '');
         alAbrirDialogo(p);
         vi.useRealTimers();
+        p.removeAttribute('open');
         alCerrarDialogo(p);
         expect(document.activeElement).toBe(q('#otro'));
+    });
+
+    // `close` llega como tarea aparte: si el diálogo ya se reabrió, ese aviso es del cierre anterior.
+    it('un close atrasado con el diálogo reabierto no mueve el foco ni olvida el disparador', () => {
+        vi.useFakeTimers();
+        const abrir = q<HTMLButtonElement>('#abrir');
+        const d = q<HTMLDialogElement>('#d');
+        alPresionarDisparador(abrir);
+        d.setAttribute('open', '');
+        vi.runAllTimers();
+        vi.useRealTimers();
+        q('#cerrar').focus();
+        alCerrarDialogo(d);
+        expect(document.activeElement).toBe(q('#cerrar'));
+        // El cierre de verdad, más tarde, devuelve el foco al disparador.
+        d.removeAttribute('open');
+        alCerrarDialogo(d);
+        expect(document.activeElement).toBe(abrir);
     });
 
     it('tras una tecla no hay clic que recordar', () => {

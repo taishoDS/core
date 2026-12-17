@@ -30,6 +30,10 @@
           </div>
         </div>
       </div>
+      <span class="ts flex" data-ts-listbox-spinner="" hidden=""
+        ><span class="ts loading-dots size-sm" role="status" aria-label="Cargando..."
+          ><span></span> <span></span> <span></span></span
+      ></span>
     </div>
     <div
       id="ts-command-list-s1"
@@ -74,12 +78,17 @@
     >
       No hay comandos disponibles
     </div>
+    <div class="ts command-empty" data-ts-listbox-loading="" hidden="">Buscando...</div>
   </dialog>
 </div>
-<p class="ts type-copy-14 color-subtle">
-  Sin comandos: probar <kbd class="ts kbd">⌘</kbd> <kbd class="ts kbd">J</kbd>.
-</p>
-<div data-ts-listbox="command" data-ts-command-palette="" data-ts-shortcut="j">
+<button
+  type="button"
+  class="ts button size-md variant-secondary"
+  data-ts-command-open="paleta-vacia"
+>
+  Buscar comandos… ⌘J
+</button>
+<div id="paleta-vacia" data-ts-listbox="command" data-ts-command-palette="" data-ts-shortcut="j">
   <dialog
     data-ts-command-dialog=""
     closedby="any"
@@ -108,6 +117,10 @@
           </div>
         </div>
       </div>
+      <span class="ts flex" data-ts-listbox-spinner="" hidden=""
+        ><span class="ts loading-dots size-sm" role="status" aria-label="Cargando..."
+          ><span></span> <span></span> <span></span></span
+      ></span>
     </div>
     <div
       id="ts-command-list-s3"
@@ -124,5 +137,127 @@
     >
       No hay comandos disponibles
     </div>
+    <div class="ts command-empty" data-ts-listbox-loading="" hidden="">Buscando...</div>
+  </dialog>
+</div>
+<button
+  type="button"
+  class="ts button size-md variant-secondary"
+  data-ts-command-open="paleta-productos"
+>
+  Buscar un producto… ⌘G
+</button>
+<div
+  id="paleta-productos"
+  data-ts-listbox="command"
+  data-ts-command-palette=""
+  data-ts-shortcut="g"
+>
+  <dialog
+    data-ts-command-dialog=""
+    closedby="any"
+    class="ts command"
+    aria-label="Paleta de comandos"
+  >
+    <div class="ts command-input-wrapper">
+      <div class="ts input-wrapper flex-1">
+        <div class="ts input size-lg variant-bare" data-ts-input="">
+          <input
+            id="ts-input-s6"
+            value=""
+            type="text"
+            class="ts input-field"
+            data-ts-listbox-input=""
+            placeholder="Buscar un producto…"
+            aria-expanded="true"
+            aria-controls="ts-command-list-s5"
+            role="combobox"
+            aria-autocomplete="list"
+          />
+          <div class="ts input-actions">
+            <span class="ts input-loading" data-ts-field-spinner="" hidden=""
+              ><span class="ts spinner size-md" role="status" aria-label="Cargando..."></span
+            ></span>
+          </div>
+        </div>
+      </div>
+      <span class="ts flex" data-ts-listbox-spinner="" hidden=""
+        ><span class="ts loading-dots size-sm" role="status" aria-label="Cargando..."
+          ><span></span> <span></span> <span></span></span
+      ></span>
+    </div>
+    <div
+      id="ts-command-list-s5"
+      class="ts command-list"
+      data-ts-listbox-panel=""
+      role="listbox"
+      aria-label="Resultados"
+    >
+      <div
+        class="ts command-item"
+        role="option"
+        aria-selected="false"
+        aria-labelledby="ts-command-list-s5-0-0-label"
+        aria-describedby="ts-command-list-s5-0-0-meta"
+        data-ts-value="monitor"
+      >
+        <span data-cmd-text=""
+          ><span id="ts-command-list-s5-0-0-label" data-cmd-label=""
+            >Monitor 27 pulgadas</span
+          ></span
+        >
+        <span id="ts-command-list-s5-0-0-meta" data-cmd-meta="">8 u. · $ 189.900</span>
+      </div>
+      <div
+        class="ts command-item"
+        role="option"
+        aria-selected="false"
+        aria-labelledby="ts-command-list-s5-0-1-label"
+        aria-describedby="ts-command-list-s5-0-1-meta"
+        data-ts-value="teclado"
+      >
+        <span data-cmd-text=""
+          ><span id="ts-command-list-s5-0-1-label" data-cmd-label=""
+            >Teclado inalámbrico</span
+          ></span
+        >
+        <span id="ts-command-list-s5-0-1-meta" data-cmd-meta="">23 u. · $ 41.500</span>
+      </div>
+      <div
+        class="ts command-item"
+        role="option"
+        aria-selected="false"
+        aria-labelledby="ts-command-list-s5-0-2-label"
+        aria-describedby="ts-command-list-s5-0-2-meta"
+        data-ts-value="mouse"
+      >
+        <span data-cmd-text=""
+          ><span id="ts-command-list-s5-0-2-label" data-cmd-label="">Mouse ergonómico</span></span
+        >
+        <span id="ts-command-list-s5-0-2-meta" data-cmd-meta="">112 u. · $ 18.200</span>
+      </div>
+      <div
+        class="ts command-item"
+        role="option"
+        aria-selected="false"
+        aria-labelledby="ts-command-list-s5-0-3-label"
+        aria-describedby="ts-command-list-s5-0-3-meta"
+        data-ts-value="base"
+      >
+        <span data-cmd-text=""
+          ><span id="ts-command-list-s5-0-3-label" data-cmd-label="">Base para notebook</span></span
+        >
+        <span id="ts-command-list-s5-0-3-meta" data-cmd-meta="">Sin stock · $ 26.750</span>
+      </div>
+    </div>
+    <div
+      class="ts command-empty"
+      data-ts-listbox-empty=""
+      data-ts-empty-for='Sin resultados para "{q}"'
+      hidden=""
+    >
+      No hay comandos disponibles
+    </div>
+    <div class="ts command-empty" data-ts-listbox-loading="" hidden="">Buscando...</div>
   </dialog>
 </div>

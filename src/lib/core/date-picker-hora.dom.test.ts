@@ -29,9 +29,9 @@ describe('DatePicker emitido — hora sin fecha elegida', () => {
 		expect(horas.disabled).toBe(true);
 	});
 
-	it('clickear los botones del NumberInput y las flechas no emite ts:change', () => {
+	it('clickear los controles de hora y las flechas no emite ts:change', () => {
 		const { picker, detalles } = montarSinFecha();
-		for (const boton of picker.querySelectorAll<HTMLButtonElement>('[data-ts-date-time], [data-ts-number] [data-ts-number-step]')) boton.click();
+		for (const boton of picker.querySelectorAll<HTMLElement>('[data-ts-date-time], [data-ts-segmented-option]')) boton.click();
 		for (const campo of picker.querySelectorAll<HTMLInputElement>('input[data-ts-date-time]')) {
 			campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
 			campo.dispatchEvent(new Event('change', { bubbles: true }));
@@ -43,14 +43,11 @@ describe('DatePicker emitido — hora sin fecha elegida', () => {
 	it('aun con los controles habilitados a la fuerza no arma un valor inválido ni se realimenta', () => {
 		const { picker, detalles } = montarSinFecha();
 		for (const campo of picker.querySelectorAll<HTMLInputElement>('input[data-ts-date-time]')) campo.disabled = false;
-		for (const boton of picker.querySelectorAll<HTMLButtonElement>('[data-ts-number-step]')) {
-			boton.disabled = false;
-			boton.click();
-		}
 		for (const campo of picker.querySelectorAll<HTMLInputElement>('input[data-ts-date-time]')) {
-			campo.value = '7';
-			campo.dispatchEvent(new Event('input', { bubbles: true }));
-			campo.dispatchEvent(new Event('change', { bubbles: true }));
+			campo.focus();
+			campo.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: '7', bubbles: true, cancelable: true }));
+			campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+			campo.blur();
 		}
 		expect(detalles).toEqual([]);
 		expect(JSON.stringify(detalles)).not.toContain('NaN');

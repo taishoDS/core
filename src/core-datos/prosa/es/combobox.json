@@ -15,7 +15,8 @@
     ],
     "dos": [
       "Conviene mostrar un estado vacío claro cuando el filtro no encuentra nada.",
-      "Si se permiten valores libres, debe quedar obvio cómo se confirma uno nuevo."
+      "Si se permiten valores libres, debe quedar obvio cómo se confirma uno nuevo.",
+      "Un dato corto que ayuda a comparar opciones (un precio, un stock) va al final de la fila (`data-select-option-meta`). El filtro no lo lee: lee sólo la etiqueta."
     ],
     "donts": [
       "No se usa para cuatro opciones: el input mete más fricción que un Select para tan poco.",

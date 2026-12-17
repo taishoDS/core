@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Los comandos se agrupan y se escriben buenos textos: es lo que se filtra.",
-      "Conviene ofrecer también una vía visible (un botón ⌘K) para que se descubra."
+      "Conviene ofrecer también una vía visible (un botón ⌘K) para que se descubra.",
+      "Un dato corto que ayuda a comparar resultados (un precio, un stock) va al final de la fila (`data-cmd-meta`), ya formateado: las cifras quedan en columna. El filtro no lo lee: lee sólo la etiqueta."
     ],
     "donts": [
       "No se convierte en el único camino: no todos saben que existe ⌘K.",

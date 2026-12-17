@@ -162,7 +162,7 @@ export const PREFIJOS: Record<string, Prefijo> = {
     appearance: { prop: 'appearance', valor: { t: 'palabras', lista: ['none'] } },
     scheme: { prop: 'color-scheme + color', valor: { t: 'palabras', lista: ['dark', 'light'] } },
     isolation: { prop: 'isolation', valor: { t: 'palabras', lista: ['auto'] } },
-    list: { prop: 'list-style', valor: { t: 'palabras', lista: ['none', 'disc'] } },
+    list: { prop: 'list-style', valor: { t: 'palabras', lista: ['none', 'disc', 'decimal'] } },
     box: { prop: 'box-sizing', valor: { t: 'palabras', lista: ['border'] } },
     'will-change': { prop: 'will-change', valor: { t: 'palabras', lista: ['auto', 'transform', 'scroll'] } },
     duration: { prop: 'transition-duration', valor: { t: 'escala', de: 'durations' } },
@@ -207,7 +207,7 @@ export const MARCADORES: readonly string[] = ['group', 'peer'];
 
 export const COMPONENTES: readonly string[] = [
     'icon', 'button', 'badge', 'calendar', 'card', 'carousel', 'checkbox', 'combobox', 'command',
-    'datepicker', 'drawer', 'empty', 'input', 'menu', 'modal', 'nav', 'note', 'number', 'pager', 'pagination',
+    'datepicker', 'drawer', 'empty', 'input', 'list', 'menu', 'modal', 'nav', 'note', 'number', 'pager', 'pagination',
     'radio', 'segmented', 'select', 'sidebar', 'slider', 'stepper', 'table', 'tabs', 'textarea', 'toc', 'toggle', 'toggle-group',
     'tooltip', 'popover', 'toaster', 'toast', 'spinner', 'avatar', 'accordion', 'progress', 'skeleton', 'kbd', 'tag',
     'banner', 'link', 'collapsible', 'context', 'breadcrumbs', 'separator', 'code', 'inline-code', 'loading-dots',

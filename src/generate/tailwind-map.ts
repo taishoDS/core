@@ -125,6 +125,7 @@ const PALABRAS: [string, string, string, string?, boolean?][] = [
     ['font-sans', 'font-sans', 'texto', 'la misma intención, otra pila: la de Tailwind es la del sistema; la de TaishoDS empieza por la fuente de tu tema', false],
     ['font-mono', 'font-mono', 'texto', 'la misma intención, otra pila: la de Tailwind es la del sistema; la de TaishoDS empieza por la fuente mono de tu tema', false],
     ['flex-none', 'flex-none', 'flex'],
+    ...['none', 'disc', 'decimal'].map((v): [string, string, string, string, boolean] => [`list-${v}`, `list-${v}`, 'texto y utilidades', 'mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` (deja también la viñeta afuera y sin imagen); Tailwind sólo `list-style-type`', false]),
     ['m-auto', 'm-auto', 'medidas'], ['mx-auto', 'mx-auto', 'medidas'], ['my-auto', 'my-auto', 'medidas'], ['mt-auto', 'mt-auto', 'medidas'], ['mb-auto', 'mb-auto', 'medidas'],
     ['ms-auto', 'ms-auto', 'medidas'], ['me-auto', 'me-auto', 'medidas'], ['ml-auto', 'ms-auto', 'medidas', LOGICO], ['mr-auto', 'me-auto', 'medidas', LOGICO],
     ['border', 'border-1', 'borde', 'el ancho tiene nombre: `border-1` es 1px (Tailwind dice `border`)'],

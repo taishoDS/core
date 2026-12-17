@@ -365,7 +365,7 @@ Cada fila es un prefijo de la lista cerrada. Los marcados "legado" ya no se emit
 | `appearance` | appearance | `none` | `ts-appearance-none` |  |
 | `scheme` | color-scheme + color | `dark`, `light` | `ts-scheme-light` |  |
 | `isolation` | isolation | `auto` | `ts-isolation-auto` |  |
-| `list` | list-style | `none`, `disc` | `ts-list-none` |  |
+| `list` | list-style | `none`, `disc`, `decimal` | `ts-list-none` |  |
 | `box` | box-sizing | `border` | `ts-box-border` |  |
 | `will-change` | will-change | `auto`, `transform`, `scroll` | `ts-will-change-auto` |  |
 | `duration` | transition-duration | escala `durations` | `ts-duration-instant` |  |

@@ -10549,6 +10549,30 @@
       "exacta": true
     },
     {
+      "tailwind": "list-none",
+      "taisho": "ts-list-none",
+      "scope": "list-none",
+      "familia": "texto y utilidades",
+      "exacta": false,
+      "nota": "mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` (deja también la viñeta afuera y sin imagen); Tailwind sólo `list-style-type`"
+    },
+    {
+      "tailwind": "list-disc",
+      "taisho": "ts-list-disc",
+      "scope": "list-disc",
+      "familia": "texto y utilidades",
+      "exacta": false,
+      "nota": "mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` (deja también la viñeta afuera y sin imagen); Tailwind sólo `list-style-type`"
+    },
+    {
+      "tailwind": "list-decimal",
+      "taisho": "ts-list-decimal",
+      "scope": "list-decimal",
+      "familia": "texto y utilidades",
+      "exacta": false,
+      "nota": "mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` (deja también la viñeta afuera y sin imagen); Tailwind sólo `list-style-type`"
+    },
+    {
       "tailwind": "m-auto",
       "taisho": "ts-m-auto",
       "scope": "m-auto",
@@ -12541,6 +12565,7 @@
       "misma intención, otro valor: dibuja 1px en `gray-200` entre los hijos; `divide-x` de Tailwind pone el ancho (1px) y toma el color de `divide-<color>`, que no existe en el DS": "same intent, different value: it draws 1px in `gray-200` between the children; Tailwind’s `divide-x` sets the width (1px) and takes its color from `divide-<color>`, which doesn’t exist here",
       "mismo efecto (deshace `sr-only`, p. ej. con `focus:`), otra implementación: Tailwind restablece con `clip-path: none`, TaishoDS con `clip: auto`": "same effect (undoes `sr-only`, e.g. with `focus:`), different implementation—Tailwind resets with `clip-path: none`, TaishoDS with `clip: auto`",
       "mismo efecto (fuera de la vista, legible por un lector de pantalla), otra implementación: Tailwind recorta con `clip-path`, TaishoDS con `clip` y sin borde": "same effect (off-screen, readable by a screen reader), different implementation—Tailwind clips with `clip-path`, TaishoDS with `clip` and no border",
+      "mismo efecto, otra implementación: TaishoDS usa el atajo `list-style` (deja también la viñeta afuera y sin imagen); Tailwind sólo `list-style-type`": "same effect, different implementation—TaishoDS uses the `list-style` shorthand (it also keeps the marker outside and with no image); Tailwind sets only `list-style-type`",
       "quita también el contorno del foco (`:focus-visible`): sin otro indicador de foco, el teclado queda sin referencia": "it also removes the focus outline (`:focus-visible`): without another focus indicator, keyboard users lose their place",
       "sentido lógico: va hacia el inicio o el fin de la lectura y se da vuelta en RTL; `to-r` y `to-l` de Tailwind son físicos": "logical direction—it points to the start or the end of reading and flips in RTL; Tailwind’s `to-r` and `to-l` are physical",
       "va junto a un borde (`border-N` o `border-t-<familia>-<n>`): dibuja el estilo en los lados que ese borde dibuja, no en los otros; en cualquier orden": "goes with a border (`border-N` or `border-t-<family>-<n>`): it draws the style on the sides that border draws, not on the others; in any order"

@@ -16,11 +16,13 @@
       "Always put the options inside a `role=\"radiogroup\"` and leave one checked by default.",
       "Give the group a name (`aria-label`). It names the question (“Environment”). Inside the `field` markup, the `field` provides the name.",
       "Show the error once on the group, not on each option.",
-      "Order the options logically (by frequency or magnitude)."
+      "Order the options logically (by frequency or magnitude).",
+      "Details that go with an option (its status, its environment) go at the end, in the suffix (`radio-suffix`, with `has-suffix` on the option). It describes the radio and stays out of its name, which is still the label."
     ],
     "donts": [
       "Don’t use it for a single yes/no option → `checkbox`.",
-      "Don’t use it for long lists. It turns into a wall of options → `select`."
+      "Don’t use it for long lists. It turns into a wall of options → `select`.",
+      "Don’t put a button or a link in the suffix. It sits inside the label, and a click there picks the option."
     ],
     "related": [
       "segmented-control",

@@ -27,6 +27,8 @@ function prepararDeRespaldo(root: Document | HTMLElement): void {
     for (const el of root.querySelectorAll<HTMLElement>('[data-ts-tooltip-root]')) m.overlays?.preparar(el);
     for (const el of root.querySelectorAll<HTMLElement>('[data-ts-toggle-group]')) m.toggleGroup?.preparar(el);
     if (m.toast) for (const el of root.querySelectorAll<HTMLElement>(m.toast.CONTENEDOR)) m.toast.preparar(el);
+    // Un carrusel con resplandor que sale del documento suelta su capa; al volver (aunque ya estuviera dibujado) la arma de nuevo.
+    for (const el of root.querySelectorAll<HTMLElement>('[data-ts-carousel-ambilight]')) m.carouselAmbilight?.preparar(el);
 }
 
 /** Las raíces que `refrescar` dibuja. Las de los módulos que todavía no cargaron no están: su carga vuelve a llamar a `iniciar`. */
@@ -49,7 +51,11 @@ function refrescar(root: Document | HTMLElement): void {
     for (const nav of root.querySelectorAll<HTMLElement>('[data-ts-pagination]')) {
         m.pagination?.pintar(nav);
     }
-    for (const c of root.querySelectorAll<HTMLElement>('[data-ts-carousel]')) m.carousel?.preparar(c);
+    // El resplandor va en la raíz del carrusel: su módulo (si cargó) recorre las mismas raíces y deja las que no lo piden.
+    for (const c of root.querySelectorAll<HTMLElement>('[data-ts-carousel]')) {
+        m.carousel?.preparar(c);
+        m.carouselAmbilight?.preparar(c);
+    }
     m.datePicker?.fijarAnchos(root);
     for (const d of root.querySelectorAll<HTMLElement>('[data-ts-date-picker]')) {
         m.datePicker?.recordar(d);
@@ -101,7 +107,7 @@ const CLICKS: ((destino: Element, evento: Event) => boolean)[] = [
     (d) => m.commandPalette?.alHacerClick(d) ?? false,
     (d) => m.select?.alHacerClick(d) ?? false,
     (d) => m.menu?.alHacerClick(d) ?? false,
-    (d) => m.datePicker?.alHacerClick(d) ?? false,
+    (d, e) => m.datePicker?.alHacerClick(d, e) ?? false,
     (d) => m.table?.alHacerClick(d) ?? false,
     (d) => m.sidebar?.alHacerClick(d) ?? false,
     (d) => m.toggle?.alHacerClick(d) ?? false,
@@ -141,7 +147,9 @@ export function alClick(e: Event): void {
 function alTeclado(e: KeyboardEvent): void {
     const destino = e.target as Element | null;
     if (!destino?.closest) return;
-    if (m.commandPalette?.alPresionarTeclaGlobal(e.key, e.metaKey, e.ctrlKey)) {
+    // Una tecla que otro ya atendió (`defaultPrevented`) no abre la paleta. Si su módulo todavía se descarga, el atajo
+    // se guarda y la abre al llegar; el preventDefault va igual ahora, para que el navegador no abra lo suyo.
+    if (!e.defaultPrevented && (m.commandPalette ? m.commandPalette.alPresionarTeclaGlobal(e) : cargador.diferirAtajo?.(e, e.currentTarget as Document | HTMLElement))) {
         e.preventDefault();
         return;
     }
@@ -186,6 +194,7 @@ function alEnfocarNumero(e: Event): void {
     if (e.type === 'focusin') {
         m.numberInput?.alEnfocar(destino);
         m.select?.alEnfocar(destino);
+        m.datePicker?.alEnfocar(destino);
         alEnfocarRequerido(destino);
     } else {
         m.numberInput?.alDesenfocar(destino);
@@ -197,6 +206,11 @@ function alEnfocarNumero(e: Event): void {
 
 function alPresionar(e: PointerEvent): void {
     const destino = e.target as Element | null;
+    // Sobre un control deshabilitado el navegador no emite `click`: el cierre por clic afuera (Select, Menu) se hace al presionar.
+    if (destino?.closest?.(':disabled')) {
+        m.select?.alHacerClickAfuera(destino);
+        m.menu?.alHacerClickAfuera(destino);
+    }
     if (destino?.closest) m.toggle?.alPresionarAfuera(destino);
     if (destino?.closest) m.invokers?.alPresionarFondo(destino, e);
     if (destino?.closest && m.select?.alPresionarOpcion(destino, e.pointerType)) e.preventDefault();
@@ -229,6 +243,7 @@ function alEscribir(e: Event): void {
     m.alertDialog?.alEscribir(destino);
     m.clear?.alEscribir(destino);
     m.campo?.alEscribir(destino);
+    m.datePicker?.alEntrarHora(e as InputEvent);
     if (m.commandPalette?.alEscribir(destino)) return;
     if (m.numberInput?.alEscribir(destino)) return;
     m.select?.alEscribir(destino);
@@ -283,6 +298,7 @@ export function iniciar(root: Document | HTMLElement = document): void {
     root.addEventListener('reset', (e) => m.slider?.alRestablecer(e));
     root.addEventListener('input', alEscribir);
     root.addEventListener('beforeinput', (e) => m.numberInput?.alAntesDeEscribir(e as InputEvent));
+    root.addEventListener('beforeinput', (e) => m.datePicker?.alAntesDeEscribir(e as InputEvent));
     root.addEventListener('contextmenu', alMenuContextual as EventListener);
     root.addEventListener('scroll', alDesplazarElemento, true);
     for (const t of ['dragover', 'dragleave', 'drop']) {
@@ -296,6 +312,7 @@ export function iniciar(root: Document | HTMLElement = document): void {
     root.addEventListener('cancel', (e) => m.invokers?.alCancelar(e), true);
     root.addEventListener('close', (e) => m.alertDialog?.alCerrar(e.target as Element), true);
     root.addEventListener('close', (e) => m.invokers?.alCerrarDialogo(e.target as Element), true);
+    root.addEventListener('close', (e) => m.commandPalette?.alCerrar(e.target as Element), true);
     root.addEventListener('beforetoggle', (e) => m.overlays?.alAntesDeAlternarPopover(e), true);
     root.addEventListener('focusin', alEnfocarNumero);
     root.addEventListener('focusout', alEnfocarNumero);

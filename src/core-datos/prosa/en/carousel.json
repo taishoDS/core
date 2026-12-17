@@ -16,10 +16,13 @@
     "dos": [
       "The `aria-label` says what it shows (“News”, “Team projects”), without the word “carousel”: the role already announces it.",
       "Automatic rotation is for short notices with a long interval (5 seconds or more). It leaves time to read, and the pause button comes first.",
-      "Each slide makes sense on its own. Someone who lands on the third one hasn’t seen the first two."
+      "Each slide makes sense on its own. Someone who lands on the third one hasn’t seen the first two.",
+      "The glow (`data-ts-carousel-ambilight`) goes with content that has its own color (images, video, colored cards): the halo comes from what is shown, and behind a neutral card it barely shows. With a video from another site (`iframe`) or a custom element, which are never copied, the slide gets a poster (`data-ts-carousel-ambilight-poster`) or a color (`data-ts-carousel-ambilight-color`).",
+      "An image gallery uses thumbnails (`carousel-thumbs` with one `carousel-thumb` per slide) instead of the dots: each one is a tab that leads to its slide. The thumbnail image goes with `alt=\"\"`; the carousel provides the name “Slide 2 of 5”."
     ],
     "donts": [
       "Don’t hide a primary action in a slide that isn’t in view.",
+      "Don’t turn on live mode (`data-ts-carousel-ambilight=\"live\"`) on several carousels at once: each one samples a video, and the cost adds up.",
       "Don’t add automatic rotation to a carousel with forms or links people need to use.",
       "Don’t overlay the controls on the slides. They cover the content and the focus."
     ],
@@ -50,9 +53,13 @@
       "action": "On a dot: first and last page."
     },
     {
+      "keys": "→ ← Home / End on a thumbnail",
+      "action": "With thumbnails (`data-ts-carousel-thumbs`), the strip is a single Tab stop. The arrows go to the next and previous thumbnail and select its slide (one thumbnail per slide); Home and End go to the first and last. They stop at the ends; with loop they wrap around; in RTL they swap. With several slides per view, they go up to the last one that starts a view. Enter and Space select the focused thumbnail."
+    },
+    {
       "keys": "→ ← on the track",
       "action": "The track is a Tab stop and scrolls with the browser’s arrow keys; the slide left in view becomes the current one."
     }
   ],
-  "nucleo": "The current slide, the dots, the ends, and automatic rotation are state. Without JS the track is a scroll-snap row you can scroll, with no buttons or dots. Shows the controls and the dots, clones the model dot up to the number of pages (one per group of slides in view), and names each slide “2 of 5” if it has no `aria-label`. An `IntersectionObserver` tracks the current one; a `ResizeObserver` recalculates the pages when the width changes, and if the dots don’t fit they become a “3 / 12” counter. At the ends, previous and next get `aria-disabled` (unless `data-ts-carousel-loop` is set) and focus stays put. When a slide is reached, the `role=\"status\"` region (`data-ts-carousel-status`) says “Slide 3 of 5” or the slide’s own name; while rotating it stays quiet. With automatic rotation, the pause button changes its name and icon without being replaced, and the current dot fills up during the interval (no bar with reduced motion)."
+  "nucleo": "The current slide, the dots, the ends, and automatic rotation are state. Without JS the track is a scroll-snap row you can scroll, with no buttons or dots. Shows the controls and the dots, clones the model dot up to the number of pages (one per group of slides in view), and names each slide “2 of 5” if it has no `aria-label`. An `IntersectionObserver` tracks the current one; a `ResizeObserver` recalculates the pages when the width changes, and if the dots don’t fit they become a “3 / 12” counter. At the ends, previous and next get `aria-disabled` (unless `data-ts-carousel-loop` is set) and focus stays put. When a slide is reached, the `role=\"status\"` region (`data-ts-carousel-status`) says “Slide 3 of 5” or the slide’s own name; while rotating it stays quiet. With automatic rotation, the pause button changes its name and icon without being replaced, and the current dot fills up during the interval (no bar with reduced motion). With `data-ts-carousel-ambilight`, another module (it only loads with that attribute) builds the glow: it copies the slide in view behind the track, with no focus and not read, and swaps it with a fade when `data-ts-carousel-index` changes. With thumbnails (`data-ts-carousel-thumbs` on the list, one `data-ts-carousel-thumb` per slide) it clones and removes nothing: it gives each thumbnail its role, selection, tab stop, the panel it controls, and the name “Slide 2 of 5”, never switches to the counter, and brings the selected one into view by scrolling the strip, not the page."
 }

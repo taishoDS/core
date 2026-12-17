@@ -8,7 +8,7 @@ import { validarAtomico, escalasDe } from './naming-table';
 import { buildVocabularyColors } from '../config/scales';
 import { userColors, userStates, userGridMins } from '../config/taisho.user';
 
-const ESPERADO = { atomicas: 3737, utilities: 56, componentes: 216, extensionDelSitio: 77, mecanicos: 376 };
+const ESPERADO = { atomicas: 3738, utilities: 56, componentes: 230, extensionDelSitio: 77, mecanicos: 376 };
 
 const E = leerEmitidos();
 const manifiesto = JSON.parse(fs.readFileSync('src/lib/css/manifiesto-componentes.json', 'utf8')) as {

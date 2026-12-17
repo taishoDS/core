@@ -14,7 +14,8 @@
     ],
     "dos": [
       "Label it with the `field` markup, which ties the label, hint, and error to the control.",
-      "Order the options deliberately (by frequency or alphabetically), and group them if there are many."
+      "Order the options deliberately (by frequency or alphabetically), and group them if there are many.",
+      "A short piece of data that helps compare options (a price, a stock count) goes at the end of the row (`data-select-option-meta`), already formatted, so the figures line up in a column."
     ],
     "donts": [
       "Don’t use it for two or three mutually exclusive options that should always be visible → `segmented-control` or `radio`.",

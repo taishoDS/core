@@ -3177,6 +3177,16 @@ describe('AlertDialog: confirmText', () => {
         expect(q<HTMLInputElement>('[data-ts-confirm-input]').value).toBe('');
         expect(q<HTMLButtonElement>('[data-ts-confirm]').disabled).toBe(true);
     });
+
+    // `close` llega como tarea aparte: si el diálogo ya se reabrió, ese aviso es del cierre anterior.
+    it('un close atrasado con el diálogo reabierto no vacía el campo', () => {
+        montar(HTML);
+        q('dialog').setAttribute('open', '');
+        escribir('Panel de control');
+        q('dialog').dispatchEvent(new Event('close'));
+        expect(q<HTMLInputElement>('[data-ts-confirm-input]').value).toBe('Panel de control');
+        expect(q<HTMLButtonElement>('[data-ts-confirm]').disabled).toBe(false);
+    });
 });
 
 describe('Combobox allowCustom', () => {

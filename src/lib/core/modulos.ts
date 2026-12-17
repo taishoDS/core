@@ -16,9 +16,10 @@ export const MODULOS = {
     button: { pesado: false, slugs: ['button'], funciones: { setButtonLoading: 'cargando' } },
     campo: { pesado: false, slugs: ['input', 'textarea', 'field'], ganchos: ['data-ts-input', 'data-ts-textarea', 'data-ts-debounce', 'data-ts-field-spinner'], funciones: { setInputLoading: 'cargando', setTextareaLoading: 'cargando' } },
     carousel: { pesado: true, slugs: ['carousel'], ganchos: ['data-ts-carousel'], raices: ['data-ts-carousel'] },
+    carouselAmbilight: { pesado: true, ganchos: ['data-ts-carousel-ambilight'], raices: ['data-ts-carousel-ambilight'] },
     clear: { pesado: false, ganchos: ['data-ts-clear'] },
     clipboard: { pesado: false, ganchos: ['data-ts-copy', 'data-ts-copied'] },
-    commandPalette: { pesado: true, slugs: ['command-palette'], ganchos: ['data-ts-command', 'data-ts-empty-for', 'data-ts-keywords', 'data-ts-shortcut'], raices: ['data-ts-command-palette', 'data-ts-command-open'], requiere: ['listbox'] },
+    commandPalette: { pesado: true, slugs: ['command-palette'], ganchos: ['data-ts-command', 'data-ts-empty-for', 'data-ts-keywords', 'data-ts-shortcut'], raices: ['data-ts-command-palette', 'data-ts-command-open'], requiere: ['listbox'], funciones: { setCommandPaletteLoading: 'cargando' } },
     datePicker: {
         pesado: true,
         slugs: ['date-picker'],

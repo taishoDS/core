@@ -11,7 +11,7 @@ import { contenedores, contrasteDelPaso, UMBRAL_INDICADOR } from '../lib/theme/p
 import { avisosDePares } from '../lib/theme/pares-fijados';
 import { semanticosDeFabrica } from '../lib/theme/semanticos';
 import { effectiveNeutrals, fixedColors } from '../lib/theme/neutrals';
-import { luzOscuro, spotlightDeTema } from '../lib/theme/opciones';
+import { luzOscuro, materialDeRespaldo, spotlightDeTema } from '../lib/theme/opciones';
 import { interlineadoRtl, reglaRtl, trackingRtl } from '../lib/theme/typography-scale';
 import { anchosDeFocoEnCero } from '../lib/theme/aviso-borde';
 import { radiosSquircle } from '../lib/theme/radius-scale';
@@ -367,6 +367,7 @@ export function buildTokensCSS(model: ResolvedThemeTokens, darkMode: DarkMode = 
     }
     css += matVars(t.material.light);
     css += `  --ts-spotlight-color: ${ld(t.spotlight.light, t.spotlight.dark)};\n`;
+    for (const [k, v] of materialDeRespaldo(t.colors.background?.['100']?.dark)) css += `  ${k}: ${v};\n`;
     const cuerpoRaiz = css.slice(css.indexOf(':root {\n') + ':root {\n'.length);
     const darkMat = matVars(t.material.dark);
     if (darkMat) css += `}\n\n.dark {\n${darkMat}`;

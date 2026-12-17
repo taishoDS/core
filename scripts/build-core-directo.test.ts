@@ -131,6 +131,8 @@ describe('Core del Modo directo', () => {
 		expect(gzipSync(de('taisho.core.js'), { level: 9 }).length).toBeLessThan(17_600);
 	});
 
+	// 2026-12-16: base.ts pasa de 3.099 B a 3.150 B (+51 B) por `setCommandPaletteLoading`, que la base expone y carga a pedido con la paleta.
+	// 2026-12-16: base.ts pasa de 3.150 B a 3.512 B (+362 B): el atajo de la paleta que llega mientras su módulo se descarga se guarda y la abre al llegar.
 	it('cada módulo de la base se queda dentro de su presupuesto (bytes minificados, scripts/presupuesto-core-base.json)', () => {
 		const presupuesto: Record<string, number> = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'presupuesto-core-base.json'), 'utf8'));
 		const [base] = metafiles;

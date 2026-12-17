@@ -5,6 +5,7 @@ import type * as Avatar from './avatar';
 import type * as Button from './button';
 import type * as Campo from './campo';
 import type * as Carousel from './carousel';
+import type * as CarouselAmbilight from './carousel-ambilight';
 import type * as Clear from './clear';
 import type * as Clipboard from './clipboard';
 import type * as CommandPalette from './command-palette';
@@ -41,6 +42,7 @@ export interface Modulos {
     button: typeof Button.ficha;
     campo: typeof Campo.ficha;
     carousel: typeof Carousel.ficha;
+    carouselAmbilight: typeof CarouselAmbilight.ficha;
     clear: typeof Clear.ficha;
     clipboard: typeof Clipboard.ficha;
     commandPalette: typeof CommandPalette.ficha;
@@ -71,6 +73,6 @@ export interface Modulos {
     toggleGroup: typeof ToggleGroup.ficha;
 }
 
-export const cargador: { diferirClick?: (destino: Element) => boolean } = {};
+export const cargador: { diferirClick?: (destino: Element) => boolean; diferirAtajo?: (e: KeyboardEvent, root: Document | HTMLElement) => boolean } = {};
 
 export const m: Partial<Modulos> = {};

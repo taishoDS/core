@@ -14,7 +14,8 @@
     ],
     "dos": [
       "El campo se etiqueta con el HTML de `field`: label, ayuda y error atados al control.",
-      "Las opciones se ordenan con criterio (frecuencia o alfabético) y se agrupan si son muchas."
+      "Las opciones se ordenan con criterio (frecuencia o alfabético) y se agrupan si son muchas.",
+      "Un dato corto que ayuda a comparar opciones (un precio, un stock) va al final de la fila (`data-select-option-meta`), ya formateado: las cifras quedan en columna."
     ],
     "donts": [
       "No se usa para dos o tres opciones excluyentes que conviene ver siempre → `segmented-control` o `radio`.",

@@ -80,7 +80,9 @@
         "carousel-slide",
         "carousel-dots",
         "carousel-dot",
-        "carousel-counter"
+        "carousel-counter",
+        "carousel-thumbs",
+        "carousel-thumb"
       ],
       "runtime": []
     },
@@ -173,9 +175,12 @@
         "datepicker-presets",
         "datepicker-preset",
         "calendar",
-        "calendar-caption",
-        "calendar-caption-select",
+        "calendar-view-button",
+        "calendar-view-grid",
+        "calendar-view-row",
         "calendar-time",
+        "calendar-time-field",
+        "calendar-time-segment",
         "calendar-months",
         "calendar-month",
         "calendar-month-title",
@@ -188,7 +193,8 @@
         "calendar-week",
         "calendar-day-empty",
         "calendar-week-number",
-        "calendar-day"
+        "calendar-day",
+        "calendar-view-cell"
       ],
       "runtime": [
         "calendar-day",
@@ -199,6 +205,8 @@
         "calendar-grid",
         "calendar-month",
         "calendar-month-title",
+        "calendar-view-cell",
+        "calendar-view-row",
         "calendar-week",
         "calendar-week-number"
       ]
@@ -283,6 +291,20 @@
       "gancho": null,
       "bloques": [
         "link"
+      ],
+      "runtime": []
+    },
+    "list": {
+      "gancho": null,
+      "bloques": [
+        "list",
+        "list-item",
+        "list-media",
+        "list-content",
+        "list-title",
+        "list-description",
+        "list-actions",
+        "list-link"
       ],
       "runtime": []
     },

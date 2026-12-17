@@ -14,7 +14,7 @@ import { diferenciasP3, paletasDePrimario, paletasDeSemillas, semillaPrimaria, S
 import { avisarSemillasEntrePasos } from './aviso-semilla';
 import { effectiveNeutrals } from './neutrals';
 import { MEDIA_OSCURO, RAIZ_POR_SISTEMA, type DarkMode } from './modo-oscuro';
-import { luzOscuro, opcionesDeTema } from './opciones';
+import { luzOscuro, materialDeRespaldo, opcionesDeTema } from './opciones';
 import { bloqueSinLightDark } from './sin-light-dark';
 import { masContraste, type AvisoMas } from './mas-contraste';
 import { avisarMasContraste } from './aviso-mas-contraste';
@@ -119,6 +119,8 @@ function construirTema(def: ThemeDef, { darkMode = 'class', contrastMode = 'medi
     const materialClaro = matVars(ov.material?.light);
     const materialOscuro = matVars(ov.material?.dark);
     root += materialClaro;
+    // La superficie de respaldo del material sigue al `background-100` oscuro: con neutros propios se vuelve a derivar.
+    if (ov.neutral) for (const [k, v] of materialDeRespaldo(eff.dark.background?.['100'])) root += `${k}:${v};`;
 
     let materiales = '';
     if (materialOscuro) {

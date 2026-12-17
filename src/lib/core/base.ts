@@ -27,6 +27,8 @@ import { ficha as fichaToast } from './toast';
 import { ficha as toggle } from './toggle';
 import type { cargando as cargandoNumero } from './number-input';
 import type { cargando as cargandoSelect } from './select';
+import type { cargando as cargandoPaleta } from './command-palette';
+import { P } from './dom';
 import type { cargando as cargandoFecha, deshabilitar as deshabilitarFecha } from './date-picker';
 import type { markInvalid as markInvalidTipo, clearInvalid as clearInvalidTipo } from './invalid';
 import { cargando as cargandoCampo } from './campo';
@@ -47,6 +49,7 @@ interface Pesado {
 
 const IMPORTAR: Record<string, () => Promise<Pesado>> = {
     carousel: () => import('./pesados/carousel'),
+    'carousel-ambilight': () => import('./pesados/carousel-ambilight'),
     'command-palette': () => import('./pesados/command-palette'),
     'date-picker': () => import('./pesados/date-picker'),
     'file-upload': () => import('./pesados/file-upload'),
@@ -82,6 +85,15 @@ cargador.diferirClick = (destino) => {
     return true;
 };
 
+// El atajo de la paleta que llega mientras su módulo se descarga (como el click de arriba): uno solo, aunque se apriete varias veces.
+// La regla del atajo es la de `isTriggerShortcut` (logica/command-palette.ts), copiada para no sumar ese archivo a la base.
+const PALETA = 'command-palette';
+let atajo: [KeyboardEvent, Document | HTMLElement] | null = null;
+cargador.diferirAtajo = (e, root) =>
+    cargas.has(PALETA) && !cargados.has(PALETA) && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey &&
+    [...document.querySelectorAll(`[${P}command-palette]`)].some((r) => (r.getAttribute(`${P}shortcut`) ?? 'k').toLowerCase() == e.key.toLowerCase()) &&
+    !!(atajo ??= [e, root]);
+
 function cargar(archivo: string): Promise<void> {
     let carga = cargas.get(archivo);
     if (!carga) {
@@ -94,10 +106,16 @@ function cargar(archivo: string): Promise<void> {
                 for (const [nombre, args] of colas.get(archivo) ?? []) (apis[nombre] as (...a: unknown[]) => void)(...args);
                 colas.delete(archivo);
                 entregarClick();
+                if (atajo && archivo == PALETA) {
+                    iniciar(atajo[1]);
+                    m.commandPalette!.alPresionarTeclaGlobal(atajo[0]);
+                    atajo = null;
+                }
             },
             (error) => {
                 cargas.delete(archivo);
                 fallidos.add(archivo);
+                if (archivo == PALETA) atajo = null;
                 console.error(`[taisho] no se pudo cargar el módulo "${archivo}" del Core:`, error);
                 if (ultimoClick?.archivos.includes(archivo)) entregarClick(true);
             },
@@ -201,6 +219,9 @@ export const setComboboxLoading = aPedido<typeof cargandoSelect>('select', 'setC
 
 /** Marca el Select como cargando o no: Spinner en el campo, `aria-busy` y «Cargando…» en el panel. No bloquea la edición. */
 export const setSelectLoading = aPedido<typeof cargandoSelect>('select', 'setSelectLoading');
+
+/** Marca la CommandPalette como buscando o no: `aria-busy` en la lista y puntos de carga en el campo. Las opciones que ya había siguen visibles. */
+export const setCommandPaletteLoading = aPedido<typeof cargandoPaleta>('command-palette', 'setCommandPaletteLoading');
 
 /** Marca el NumberInput como cargando o no (`is-loading`, `aria-busy`, Spinner). No bloquea la edición. */
 export const setNumberInputLoading = aPedido<typeof cargandoNumero>('number-input', 'setNumberInputLoading');

@@ -17,6 +17,7 @@
       "It’s only a time, with no date, or a value that isn’t a date → the matching control."
     ],
     "dos": [
+      "If the date may be far away, make the calendar title a button (`data-ts-date-view-button`): it opens the months and the years in the same panel, and picking a month or a year only moves the view, not the value.",
       "Use `data-ts-min`/`data-ts-max` to restrict it to valid dates, and `data-ts-disabled-weekdays`, `data-ts-disabled-dates`, or `setDatePickerDisabledDate` for individual days that can’t be picked.",
       "Use `data-ts-day-marks` to flag events with a dot and a short label. Screen readers announce the label, and it’s also used as the `title`.",
       "Call `setDatePickerLoading(root, true)` while you fetch marks or unavailable days from the server. It doesn’t block the field.",
@@ -54,6 +55,34 @@
     {
       "keys": "Shift + Page Up / Page Down",
       "action": "Previous and next year."
+    },
+    {
+      "keys": "Escape (month and year views)",
+      "action": "Goes up one level: from years to months and from months to days. Only from the days does it close the panel."
+    },
+    {
+      "keys": "Page Up / Page Down (month and year views)",
+      "action": "One year at a time in the month view and twelve years in the year view."
+    },
+    {
+      "keys": "Digits (year view)",
+      "action": "Typing a year jumps to it; if it can’t be picked, focus lands on the nearest allowed year."
+    },
+    {
+      "keys": "Up / Down (time)",
+      "action": "Adds or subtracts one on the focused part and wraps at the edges (23 to 00, 59 to 00)."
+    },
+    {
+      "keys": "Page Up / Page Down (time)",
+      "action": "One hour in the hours part and ten minutes in the minutes part, with the same wrap-around."
+    },
+    {
+      "keys": "a / p (12-hour clock)",
+      "action": "Picks AM or PM from either part of the time."
+    },
+    {
+      "keys": "Backspace (time)",
+      "action": "Empties the focused part until a value is typed or focus leaves the field, where it is restored."
     },
     {
       "keys": "Enter / Space",

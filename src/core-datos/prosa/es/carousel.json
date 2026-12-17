@@ -16,10 +16,13 @@
     "dos": [
       "El `aria-label` dice qué muestra («Novedades», «Proyectos del equipo»), sin la palabra «carrusel»: el rol ya la anuncia.",
       "La rotación automática se reserva para avisos breves y con un intervalo largo (5 segundos o más): da tiempo a leer y el botón de pausa queda primero.",
-      "Cada diapositiva tiene sentido sola: quien llega a la tercera no vio las dos anteriores."
+      "Cada diapositiva tiene sentido sola: quien llega a la tercera no vio las dos anteriores.",
+      "El resplandor (`data-ts-carousel-ambilight`) va con contenido que tiene color propio (imágenes, video, tarjetas de color): el halo sale de lo que se ve, y sobre una tarjeta neutra casi no se nota. Con un video de otro sitio (`iframe`) o un elemento personalizado, que no se copian, la diapositiva lleva un póster (`data-ts-carousel-ambilight-poster`) o un color (`data-ts-carousel-ambilight-color`).",
+      "Una galería de imágenes usa miniaturas (`carousel-thumbs` con un `carousel-thumb` por diapositiva) en lugar de los puntos: cada una es una pestaña que lleva a su diapositiva. La imagen de la miniatura va con `alt=\"\"`; el nombre «Diapositiva 2 de 5» lo pone el carrusel."
     ],
     "donts": [
       "No se esconde una acción principal en una diapositiva que no está a la vista.",
+      "No se prende el modo en vivo (`data-ts-carousel-ambilight=\"live\"`) en varios carruseles a la vez: cada uno muestrea un video, y el costo se suma.",
       "No se pone rotación automática en un carrusel con formularios o enlaces que la persona tiene que usar.",
       "No se superponen los controles sobre las diapositivas: tapan el contenido y el foco."
     ],
@@ -50,9 +53,13 @@
       "action": "Sobre un punto: primera y última página."
     },
     {
+      "keys": "→ ← Home / End sobre una miniatura",
+      "action": "Con miniaturas (`data-ts-carousel-thumbs`), la tira es una sola parada de Tab. Las flechas van a la miniatura siguiente y a la anterior y eligen su diapositiva (una miniatura por diapositiva); Home y End, a la primera y a la última. Frenan en los extremos; con bucle dan la vuelta; en RTL se invierten. Con varias diapositivas por vista, recorren hasta la última que empieza una vista. Enter y Espacio eligen la miniatura con el foco."
+    },
+    {
       "keys": "→ ← sobre el riel",
       "action": "El riel es parada de Tab y se desplaza con las flechas del navegador; la diapositiva que queda a la vista pasa a ser la actual."
     }
   ],
-  "nucleo": "La diapositiva actual, los puntos, los extremos y la rotación automática son estado: sin JS el riel es una fila con scroll-snap que se desplaza, sin botones ni puntos. Muestra los controles y los puntos, clona el punto modelo hasta las páginas (una por grupo de diapositivas a la vista) y nombra cada diapositiva «2 de 5» si no trae `aria-label`. La actual la mide un `IntersectionObserver`; un `ResizeObserver` recalcula las páginas al cambiar el ancho, y si los puntos no entran pasan a un contador «3 / 12». En los extremos, anterior y siguiente quedan con `aria-disabled` (salvo con `data-ts-carousel-loop`) y el foco no se mueve. Al llegar a una diapositiva, la región `role=\"status\"` (`data-ts-carousel-status`) dice «Diapositiva 3 de 5» o el nombre propio de la diapositiva; mientras gira no habla. Con rotación automática, el botón de pausa cambia de nombre e ícono sin reemplazarse, y el punto actual se llena durante el intervalo (sin barra con movimiento reducido)."
+  "nucleo": "La diapositiva actual, los puntos, los extremos y la rotación automática son estado: sin JS el riel es una fila con scroll-snap que se desplaza, sin botones ni puntos. Muestra los controles y los puntos, clona el punto modelo hasta las páginas (una por grupo de diapositivas a la vista) y nombra cada diapositiva «2 de 5» si no trae `aria-label`. La actual la mide un `IntersectionObserver`; un `ResizeObserver` recalcula las páginas al cambiar el ancho, y si los puntos no entran pasan a un contador «3 / 12». En los extremos, anterior y siguiente quedan con `aria-disabled` (salvo con `data-ts-carousel-loop`) y el foco no se mueve. Al llegar a una diapositiva, la región `role=\"status\"` (`data-ts-carousel-status`) dice «Diapositiva 3 de 5» o el nombre propio de la diapositiva; mientras gira no habla. Con rotación automática, el botón de pausa cambia de nombre e ícono sin reemplazarse, y el punto actual se llena durante el intervalo (sin barra con movimiento reducido). Con `data-ts-carousel-ambilight`, otro módulo (sólo carga con ese atributo) arma el resplandor: copia la diapositiva a la vista detrás del riel, sin foco ni lectura, y la cambia con un fundido cuando cambia `data-ts-carousel-index`. Con miniaturas (`data-ts-carousel-thumbs` en la lista, un `data-ts-carousel-thumb` por diapositiva) no clona ni borra nada: a cada miniatura le pone rol, selección, parada de Tab, el panel que controla y el nombre «Diapositiva 2 de 5», nunca pasa al contador y trae la elegida a la vista desplazando la tira, no la página."
 }

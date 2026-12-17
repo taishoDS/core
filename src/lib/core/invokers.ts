@@ -13,7 +13,13 @@ function comandoEvento(comando: string, fuente: Element): Event {
 function abrir(dialogo: HTMLDialogElement, disparador: HTMLElement): void {
     if (dialogo.open) return;
     dialogo.showModal();
-    dialogo.addEventListener('close', () => { if (disparador.isConnected) disparador.focus(); }, { once: true });
+    // Un `close` atrasado de un cierre anterior llega con el diálogo abierto: se ignora y se espera el propio.
+    const alCerrar = () => {
+        if (dialogo.open) return;
+        dialogo.removeEventListener('close', alCerrar);
+        if (disparador.isConnected) disparador.focus();
+    };
+    dialogo.addEventListener('close', alCerrar);
 }
 
 // WebKit no enfoca un `<button>` al hacerle clic, así que `showModal()` recuerda `body` y el cierre
@@ -65,7 +71,8 @@ export function alAbrirDialogo(destino: Element): void {
 }
 
 export function alCerrarDialogo(destino: Element): void {
-    if (!(destino instanceof HTMLDialogElement)) return;
+    // `close` llega como tarea aparte: si el diálogo ya se volvió a abrir, el aviso es del cierre anterior.
+    if (!(destino instanceof HTMLDialogElement) || destino.open) return;
     const volver = disparadores.get(destino);
     disparadores.delete(destino);
     const doc = destino.ownerDocument;

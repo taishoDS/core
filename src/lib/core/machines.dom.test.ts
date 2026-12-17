@@ -1,7 +1,7 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getByRole } from '@testing-library/dom';
-import { init, toast, updateToast, clearToasts, setButtonLoading, setComboboxLoading, setSelectLoading } from './index';
+import { init, toast, updateToast, clearToasts, setButtonLoading, setComboboxLoading, setSelectLoading, setCommandPaletteLoading } from './index';
 
 function montar(html: string): HTMLElement {
     document.body.innerHTML = html;
@@ -1973,5 +1973,257 @@ describe('Combobox: opciones ricas', () => {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         tecla(input, 'Escape');
         expect(input.value).toBe('Free');
+    });
+});
+
+// Búsqueda remota, carga y atajo de la paleta en el Core (criterios 8, 9 y 10 de la especificación).
+describe('CommandPalette: búsqueda remota, carga y atajo', () => {
+    const paleta = (raiz: string, opciones = true) => `
+<div data-ts-listbox="command" data-ts-command-palette ${raiz}>
+  <button type="button" data-ts-command-open>Abrir</button>
+  <dialog data-ts-command-dialog>
+    <input data-ts-listbox-input role="combobox" aria-expanded="true" aria-controls="lp">
+    <span data-ts-listbox-spinner hidden>…</span>
+    <div id="lp" data-ts-listbox-panel role="listbox">${opciones ? `
+      <div role="option" data-ts-value="panel">Panel de control</div>
+      <div role="option" data-ts-value="pagos">API de pagos</div>` : ''}
+    </div>
+    <div data-ts-listbox-loading hidden>Buscando...</div>
+    <div data-ts-listbox-empty data-ts-empty-for="Ningún proyecto coincide." hidden>Se busca a partir de 2 letras.</div>
+  </dialog>
+</div>`;
+    const montarPaleta = (raiz: string, opciones = true) => {
+        montar(paleta(raiz, opciones));
+        const dlg = q<HTMLDialogElement>('dialog');
+        dlg.showModal = () => dlg.setAttribute('open', '');
+        // Como el navegador: cerrar el <dialog> dispara `close` (no burbujea; el Core lo oye en captura).
+        dlg.close = () => {
+            if (!dlg.hasAttribute('open')) return;
+            dlg.removeAttribute('open');
+            dlg.dispatchEvent(new Event('close'));
+        };
+        return { raiz: q('[data-ts-command-palette]'), dlg, input: q<HTMLInputElement>('[data-ts-listbox-input]') };
+    };
+    const escribir = (input: HTMLInputElement, valor: string) => {
+        input.value = valor;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const atajo = (init: KeyboardEventInit) => {
+        const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        document.body.dispatchEvent(e);
+        return e;
+    };
+    const visibles = () => qq('[role="option"]').filter((o) => !o.hidden).map((o) => o.textContent);
+
+    it('data-ts-async no oculta opciones aunque no coincidan, y activa la primera', () => {
+        const { input } = montarPaleta('data-ts-async');
+        q('[data-ts-command-open]').click();
+        escribir(input, 'zzz');
+        expect(visibles()).toEqual(['Panel de control', 'API de pagos']);
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(true);
+        expect(input.getAttribute('aria-activedescendant')).toBe(qq('[role="option"]')[0].id);
+    });
+
+    it('criterio 4 (meta): el filtro lee sólo data-cmd-label, no el dato del final', () => {
+        montar(`
+<div data-ts-listbox="command" data-ts-command-palette>
+  <button type="button" data-ts-command-open>Abrir</button>
+  <dialog data-ts-command-dialog>
+    <input data-ts-listbox-input role="combobox" aria-expanded="true" aria-controls="lm">
+    <div id="lm" data-ts-listbox-panel role="listbox">
+      <div role="option" data-ts-value="monitor" aria-labelledby="m-l" aria-describedby="m-m"><span data-cmd-text><span id="m-l" data-cmd-label>Monitor 27 pulgadas</span></span><span id="m-m" data-cmd-meta>8 u. · $ 189.900</span></div>
+      <div role="option" data-ts-value="mouse"><span data-cmd-text><span data-cmd-label>Mouse ergonómico</span></span></div>
+    </div>
+    <div data-ts-listbox-empty hidden>Vacío</div>
+  </dialog>
+</div>`);
+        const dlg = q<HTMLDialogElement>('dialog');
+        dlg.showModal = () => dlg.setAttribute('open', '');
+        q('[data-ts-command-open]').click();
+        const input = q<HTMLInputElement>('[data-ts-listbox-input]');
+        const ver = (v: string) => {
+            input.value = v;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            return qq('[role="option"]').filter((o) => !o.hidden).map((o) => o.getAttribute('data-ts-value'));
+        };
+        expect(ver('189.900')).toEqual([]);
+        expect(ver('monitor')).toEqual(['monitor']);
+        expect(ver('')).toEqual(['monitor', 'mouse']);
+    });
+
+    it('sin data-ts-async sigue filtrando', () => {
+        const { input } = montarPaleta('');
+        q('[data-ts-command-open]').click();
+        escribir(input, 'pagos');
+        expect(visibles()).toEqual(['API de pagos']);
+    });
+
+    it('cada tecleo emite ts:change con component y query', () => {
+        const { raiz, input } = montarPaleta('data-ts-async');
+        const avisos: unknown[] = [];
+        const oir = (e: Event) => avisos.push((e as CustomEvent).detail);
+        raiz.addEventListener('ts:change', oir);
+        q('[data-ts-command-open]').click();
+        escribir(input, 'a');
+        escribir(input, 'ap');
+        escribir(input, '');
+        expect(avisos).toEqual([
+            { component: 'command-palette', query: 'a' },
+            { component: 'command-palette', query: 'ap' },
+            { component: 'command-palette', query: '' },
+        ]);
+    });
+
+    it('cerrar con texto escrito emite ts:change con query "" una sola vez; cerrar sin texto y abrir no emiten', () => {
+        const { raiz, dlg, input } = montarPaleta('data-ts-async');
+        const consultas: unknown[] = [];
+        raiz.addEventListener('ts:change', (e) => {
+            const d = (e as CustomEvent).detail;
+            if ('query' in d) consultas.push(d.query);
+        });
+        q('[data-ts-command-open]').click();
+        expect(consultas).toEqual([]); // abrir no emite
+        escribir(input, 'ap');
+        dlg.close();
+        expect(consultas).toEqual(['ap', '']);
+        expect(input.value).toBe('');
+        q('[data-ts-command-open]').click();
+        dlg.close();
+        expect(consultas).toEqual(['ap', '']);
+    });
+
+    // `close` llega como tarea aparte: si la paleta ya se reabrió, ese aviso es del cierre anterior.
+    it('un close atrasado con la paleta reabierta no vacía la búsqueda ni la avisa', () => {
+        const { raiz, dlg, input } = montarPaleta('data-ts-async');
+        const consultas: unknown[] = [];
+        raiz.addEventListener('ts:change', (e) => {
+            const d = (e as CustomEvent).detail;
+            if ('query' in d) consultas.push(d.query);
+        });
+        q('[data-ts-command-open]').click();
+        escribir(input, 'ap');
+        dlg.dispatchEvent(new Event('close'));
+        expect(input.value).toBe('ap');
+        expect(consultas).toEqual(['ap']);
+    });
+
+    it('elegir con texto escrito: primero la opción y después query "" al cerrarse', () => {
+        const { raiz, input } = montarPaleta('data-ts-async');
+        const avisos: unknown[] = [];
+        raiz.addEventListener('ts:change', (e) => avisos.push((e as CustomEvent).detail));
+        q('[data-ts-command-open]').click();
+        escribir(input, 'pa');
+        tecla(input, 'Enter');
+        expect(avisos).toEqual([
+            { component: 'command-palette', query: 'pa' },
+            { component: 'command-palette', value: 'panel' },
+            { component: 'command-palette', query: '' },
+        ]);
+    });
+
+    it('vacío: el texto propio sin búsqueda y la plantilla de data-ts-empty-for con ella', () => {
+        const { input } = montarPaleta('', false);
+        q('[data-ts-command-open]').click();
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(false);
+        expect(q('[data-ts-listbox-empty]').textContent).toBe('Se busca a partir de 2 letras.');
+        escribir(input, 'zz');
+        expect(q('[data-ts-listbox-empty]').textContent).toBe('Ningún proyecto coincide.');
+    });
+
+    it('receta «Buscar en el servidor»: con una letra el vacío dice que se busca a partir de 2; con 2 o más, que no hay coincidencias', () => {
+        const { raiz, input } = montarPaleta('data-ts-async', false);
+        const lista = q('[data-ts-listbox-panel]');
+        const vacio = q('[data-ts-listbox-empty]');
+        // La parte sin red del manejador de la receta (core-status.ts): la app cambia la plantilla del vacío según el largo.
+        raiz.addEventListener('ts:change', (e) => {
+            const query = (e as CustomEvent<{ query?: string }>).detail.query;
+            if (query === undefined) return;
+            if (query.trim().length < 2) {
+                lista.replaceChildren();
+                vacio.dataset.tsEmptyFor = 'Se busca a partir de 2 letras.';
+                return setCommandPaletteLoading(raiz, false);
+            }
+            vacio.dataset.tsEmptyFor = 'Ningún proyecto coincide.';
+            setCommandPaletteLoading(raiz, false);
+        });
+        q('[data-ts-command-open]').click();
+        escribir(input, 'a');
+        expect(vacio.hidden).toBe(false);
+        expect(vacio.textContent).toBe('Se busca a partir de 2 letras.');
+        escribir(input, 'ap');
+        expect(vacio.textContent).toBe('Ningún proyecto coincide.');
+    });
+
+    it('setCommandPaletteLoading con opciones: aria-busy y puntos, las opciones siguen y no aparece «Buscando...»', () => {
+        const { raiz, input } = montarPaleta('data-ts-async');
+        q('[data-ts-command-open]').click();
+        escribir(input, 'ap');
+        setCommandPaletteLoading(raiz, true);
+        expect(q('[data-ts-listbox-panel]').getAttribute('aria-busy')).toBe('true');
+        expect(q('[data-ts-listbox-spinner]').hidden).toBe(false);
+        expect(visibles()).toHaveLength(2);
+        expect(q('[data-ts-listbox-loading]').hidden).toBe(true);
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(true);
+    });
+
+    it('setCommandPaletteLoading sin opciones: «Buscando...» en lugar del vacío; con false vuelve el vacío y se activa la primera opción', () => {
+        const { raiz, input } = montarPaleta('data-ts-async', false);
+        q('[data-ts-command-open]').click();
+        escribir(input, 'ap');
+        setCommandPaletteLoading(raiz, true);
+        expect(q('[data-ts-listbox-loading]').hidden).toBe(false);
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(true);
+        // Llegan los resultados: la app los pone y apaga la carga.
+        q('[data-ts-listbox-panel]').innerHTML = '<div role="option" data-ts-value="pagos">API de pagos</div>';
+        setCommandPaletteLoading(raiz, false);
+        expect(q('[data-ts-listbox-panel]').hasAttribute('aria-busy')).toBe(false);
+        expect(q('[data-ts-listbox-spinner]').hidden).toBe(true);
+        expect(q('[data-ts-listbox-loading]').hidden).toBe(true);
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(true);
+        expect(input.getAttribute('aria-activedescendant')).toBe(q('[role="option"]').id);
+        // Sin resultados: vuelve el vacío, con la plantilla porque hay búsqueda.
+        q('[data-ts-listbox-panel]').innerHTML = '';
+        setCommandPaletteLoading(raiz, false);
+        expect(q('[data-ts-listbox-empty]').hidden).toBe(false);
+        expect(q('[data-ts-listbox-empty]').textContent).toBe('Ningún proyecto coincide.');
+        expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+    });
+
+    it('Enter con «Buscando...» y sin opciones no elige nada', () => {
+        const { raiz, input } = montarPaleta('data-ts-async', false);
+        const avisos: unknown[] = [];
+        raiz.addEventListener('ts:change', (e) => avisos.push((e as CustomEvent).detail));
+        q('[data-ts-command-open]').click();
+        setCommandPaletteLoading(raiz, true);
+        tecla(input, 'Enter');
+        expect(avisos.filter((a) => (a as { value?: string }).value !== undefined)).toEqual([]);
+    });
+
+    it('el atajo: Ctrl o ⌘ más la tecla, sin distinguir mayúsculas; con Mayús o Alt no', () => {
+        const { dlg } = montarPaleta('data-ts-shortcut="k"');
+        atajo({ key: 'k', ctrlKey: true, shiftKey: true });
+        expect(dlg.hasAttribute('open')).toBe(false);
+        atajo({ key: 'k', metaKey: true, altKey: true });
+        expect(dlg.hasAttribute('open')).toBe(false);
+        expect(atajo({ key: 'K', ctrlKey: true }).defaultPrevented).toBe(true);
+        expect(dlg.hasAttribute('open')).toBe(true);
+    });
+
+    it('data-ts-shortcut="" apaga el atajo', () => {
+        const { dlg } = montarPaleta('data-ts-shortcut=""');
+        for (const key of ['k', 'b', 'j']) atajo({ key, ctrlKey: true });
+        expect(dlg.hasAttribute('open')).toBe(false);
+    });
+
+    it('una tecla que otro ya atendió (defaultPrevented) no abre la paleta', () => {
+        const { dlg } = montarPaleta('data-ts-shortcut="b"');
+        const antes = (e: Event) => e.preventDefault();
+        document.body.addEventListener('keydown', antes);
+        try {
+            atajo({ key: 'b', ctrlKey: true });
+            expect(dlg.hasAttribute('open')).toBe(false);
+        } finally {
+            document.body.removeEventListener('keydown', antes);
+        }
     });
 });

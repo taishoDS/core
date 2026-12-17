@@ -346,3 +346,88 @@ describe('Carousel (Core): revisión UX', () => {
         expect(q('[data-ts-carousel-controls]').hidden).toBe(false);
     });
 });
+
+/** El HTML de un Carousel con miniaturas: una por diapositiva, que escribe quien arma la página (el Core no las clona). */
+function htmlMiniaturas({ n = 5, loop = false, ocupado = false, indice }: { n?: number; loop?: boolean; ocupado?: boolean; indice?: number } = {}): string {
+    const slides = Array.from({ length: n }, (_, i) => `<div class="ts carousel-slide snap-start min-w-0" data-ts-carousel-slide role="tabpanel" aria-roledescription="slide"><img src="/c${i}.svg" alt="Captura ${i + 1}"></div>`).join('');
+    const minis = Array.from({ length: n }, (_, i) => `<button type="button" class="ts carousel-thumb" data-ts-carousel-thumb role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-label="Diapositiva ${i + 1} de ${n}"><img src="/c${i}.svg" alt=""></button>`).join('');
+    return `<section class="ts carousel" data-ts-carousel aria-roledescription="carousel" aria-label="Capturas"${loop ? ' data-ts-carousel-loop' : ''}${ocupado ? ' aria-busy="true"' : ''}${indice !== undefined ? ` data-ts-carousel-index="${indice}"` : ''}>
+  <div class="ts carousel-controls" data-ts-carousel-controls hidden>${boton('data-ts-carousel-prev', 'Diapositiva anterior')}${boton('data-ts-carousel-next', 'Diapositiva siguiente')}</div>
+  <div class="ts carousel-track scroll-area orientation-horizontal snap-x" data-ts-carousel-track role="group" aria-label="Diapositivas" tabindex="0">${slides}</div>
+  <span class="ts sr-only" role="status" data-ts-carousel-status></span>
+  <div class="ts carousel-thumbs" data-ts-carousel-dots data-ts-carousel-thumbs role="tablist" aria-label="Elegir diapositiva" hidden>${minis}</div>
+</section>`;
+}
+function montarMiniaturas(opciones?: Parameters<typeof htmlMiniaturas>[0]): HTMLElement {
+    document.body.innerHTML = htmlMiniaturas(opciones);
+    init(document);
+    return document.body.firstElementChild as HTMLElement;
+}
+const elegidas = () => qq('[data-ts-carousel-thumb]').map((m) => m.getAttribute('aria-selected'));
+
+describe('Carousel (Core): miniaturas', () => {
+    it('criterio 1: muestra la tira; no clona ni borra las miniaturas; rol, nombre y panel que controla cada una', async () => {
+        montarMiniaturas({ n: 5 });
+        expect(q('[data-ts-carousel-thumbs]').hidden).toBe(false);
+        const ms = qq('[data-ts-carousel-thumb]');
+        expect(ms).toHaveLength(5);
+        expect(qq('[data-ts-carousel-dot]')).toHaveLength(0);
+        expect(ms.map((m) => m.getAttribute('role'))).toEqual(Array(5).fill('tab'));
+        expect(ms.map((m) => m.getAttribute('aria-label'))).toEqual([1, 2, 3, 4, 5].map((n) => `Diapositiva ${n} de 5`));
+        const slides = qq('[data-ts-carousel-slide]');
+        ms.forEach((m, i) => expect(m.getAttribute('aria-controls')).toBe(slides[i].id));
+        expect(await axe(document.body)).toHaveNoViolations();
+    });
+
+    it('criterio 1: el nombre sale de la plantilla del HTML (otro idioma) y el Core no lo pisa con el suyo', () => {
+        document.body.innerHTML = htmlMiniaturas({ n: 3 }).replace(/Diapositiva (\d) de 3/g, 'Slide $1 of 3');
+        init(document);
+        expect(qq('[data-ts-carousel-thumb]').map((m) => m.getAttribute('aria-label'))).toEqual(['Slide 1 of 3', 'Slide 2 of 3', 'Slide 3 of 3']);
+    });
+
+    it('criterio 2: aria-selected y la parada de Tab siguen a la actual; un clic va a esa diapositiva', () => {
+        const raiz = montarMiniaturas({ n: 4 });
+        q<HTMLButtonElement>('[data-ts-carousel-thumb]:nth-child(3)').click();
+        expect(elegidas()).toEqual(['false', 'false', 'true', 'false']);
+        expect(qq('[data-ts-carousel-thumb]').map((m) => m.tabIndex)).toEqual([-1, -1, 0, -1]);
+        expect(raiz.getAttribute('data-ts-carousel-index')).toBe('2');
+        expect(q('[data-ts-carousel-status]').textContent).toBe('Diapositiva 3 de 4');
+    });
+
+    it('criterio 2: las flechas, Inicio y Fin mueven como en los puntos; con loop dan la vuelta; en RTL se invierten', () => {
+        montarMiniaturas({ n: 3, loop: true });
+        const m = () => qq('[data-ts-carousel-thumb]');
+        m()[0].focus();
+        tecla(m()[0], 'ArrowRight');
+        expect(elegidas()).toEqual(['false', 'true', 'false']);
+        expect(document.activeElement).toBe(m()[1]);
+        tecla(m()[1], 'End');
+        expect(elegidas()).toEqual(['false', 'false', 'true']);
+        tecla(m()[2], 'ArrowRight');
+        expect(elegidas()).toEqual(['true', 'false', 'false']);
+        q('[data-ts-carousel-thumbs]').setAttribute('dir', 'rtl');
+        tecla(m()[0], 'ArrowLeft');
+        expect(elegidas()).toEqual(['false', 'true', 'false']);
+    });
+
+    it('criterio 3: nunca pasa al contador y trae la elegida a la vista desplazando la tira (no la página)', () => {
+        const intoView = vi.fn();
+        Element.prototype.scrollIntoView = intoView;
+        montarMiniaturas({ n: 8 });
+        const tira = q('[data-ts-carousel-thumbs]');
+        const desplazar = vi.fn();
+        tira.scrollBy = desplazar as unknown as typeof tira.scrollBy;
+        tira.getBoundingClientRect = () => ({ left: 0, right: 200, top: 0, bottom: 72, width: 200, height: 72, x: 0, y: 0, toJSON() {} }) as DOMRect;
+        qq('[data-ts-carousel-thumb]').forEach((m, i) => (m.getBoundingClientRect = () => ({ left: 4 + i * 72, right: 68 + i * 72, top: 4, bottom: 68, width: 64, height: 64, x: 4 + i * 72, y: 4, toJSON() {} }) as DOMRect));
+        qq('[data-ts-carousel-thumb]')[6].click();
+        expect(desplazar).toHaveBeenCalledTimes(1);
+        expect(desplazar.mock.calls[0][0].left).toBeGreaterThan(0);
+        expect(intoView).not.toHaveBeenCalled();
+        expect(q('[data-ts-carousel-thumbs]').hidden).toBe(false);
+    });
+
+    it('criterio 6: mientras carga (aria-busy) la tira queda oculta', () => {
+        montarMiniaturas({ n: 3, ocupado: true });
+        expect(q('[data-ts-carousel-thumbs]').hidden).toBe(true);
+    });
+});

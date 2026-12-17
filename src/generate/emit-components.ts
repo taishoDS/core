@@ -58,7 +58,7 @@ export function buildComponentsCSS(
     const ELECCION_INVALIDA = ':has(> input[aria-invalid="true"]), [role="radiogroup"][aria-invalid="true"] *';
     const EN_ERROR = `:is(.is-invalid, ${ELECCION_INVALIDA})`;
     const deVariante = (name: string): string => (name === 'danger' ? `:is(.variant-danger, ${ELECCION_INVALIDA})` : `.variant-${name}`);
-    const FIELD_BG = `background-color: var(--ts-material-bg, var(--color-background-100));`;
+    const FIELD_BG = `background-color: var(--ts-material-bg, var(--ts-base-material-bg, var(--color-background-100)));`;
 
     const densityOverride = (families: string[], conXs = false): string => {
         let out = '';
@@ -77,6 +77,7 @@ export function buildComponentsCSS(
 
     let componentsCSS = '/* Archivo auto-generado: COMPONENTS */\n\n';
 
+    componentsCSS += `@keyframes ts-calendar-view-in { from { opacity: 0; } to { opacity: 1; } }\n\n`;
     componentsCSS += `@keyframes ts-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }\n\n`;
     componentsCSS += `@keyframes ts-ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.4); opacity: 0; } }\n\n`;
     componentsCSS += `@keyframes ts-progress-indeterminate { 0% { inset-inline-start: -40%; } 100% { inset-inline-start: 100%; } }\n\n`;
@@ -247,7 +248,7 @@ export function buildComponentsCSS(
     componentsCSS += `  }\n\n`;
 
     componentsCSS += `  & .ts-checkbox-box {\n`;
-    componentsCSS += `    @apply ts-bg-background-100 ts-radius-sm ts-flex-shrink-0 ts-transition-all;\n`;
+    componentsCSS += `    ${FIELD_BG} @apply ts-radius-sm ts-flex-shrink-0 ts-transition-all;\n`;
     componentsCSS += `    ${ANILLO_CAMPO}\n`;
     componentsCSS += `    display: grid;\n`;
     componentsCSS += `    place-items: center;\n`;
@@ -357,7 +358,7 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-disabled {\n`;
     componentsCSS += `    @apply ts-disabled;\n`;
     componentsCSS += `    & .ts-radio-box {\n`;
-    componentsCSS += `      @apply ts-bg-background-100 ts-cursor-not-allowed ts-ring-gray-300;\n`;
+    componentsCSS += `      ${FIELD_BG} @apply ts-cursor-not-allowed ts-ring-gray-300;\n`;
     componentsCSS += `    }\n`;
     componentsCSS += `    & .ts-radio-dot {\n`;
     componentsCSS += `      @apply ts-bg-gray-400;\n`;
@@ -371,7 +372,7 @@ export function buildComponentsCSS(
     componentsCSS += `    pointer-events: none;\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  & .ts-radio-box {\n`;
-    componentsCSS += `    @apply ts-bg-background-100 ts-radius-full ts-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-transition-all;\n`;
+    componentsCSS += `    ${FIELD_BG} @apply ts-radius-full ts-flex ts-items-center ts-justify-center ts-flex-shrink-0 ts-transition-all;\n`;
     componentsCSS += `    ${ANILLO_CAMPO}\n`;
     componentsCSS += `    &:active:not(:disabled) {\n`;
     componentsCSS += `      @apply ts-scale-95;\n`;
@@ -400,6 +401,15 @@ export function buildComponentsCSS(
     componentsCSS += `    /* En un grupo horizontal las tarjetas comparten el ancho y bajan de línea cuando no entran. La base es \`auto\`, no 0: así\n`;
     componentsCSS += `       un ancho que ponga quien las usa (\`w-full\`, \`sm:w-auto\`) sigue mandando. */\n`;
     componentsCSS += `    .ts-flex-row > & { @apply ts-w-auto ts-min-w-160; flex: 1 1 auto; }\n`;
+    componentsCSS += `  }\n`;
+    // Sufijo: contenido al final de la opción (etiquetas, un precio). La opción ocupa el ancho; el cuerpo toma lo que sobra y se
+    // parte primero (base 0). El sufijo se encoge recién cuando el cuerpo ya no se puede partir (su palabra más larga), y sus piezas
+    // bajan de línea contra el borde final. Con tarjeta o descripción va con la primera línea; sin ellas, centrado.
+    componentsCSS += `  &.has-suffix {\n`;
+    componentsCSS += `    @apply ts-w-full;\n`;
+    componentsCSS += `    & > .ts-radio-card-body, & > .ts-radio-label { @apply ts-flex-1; }\n`;
+    componentsCSS += `    & .ts-radio-suffix { @apply ts-flex ts-flex-wrap ts-items-center ts-justify-end ts-gap-quarter; }\n`;
+    componentsCSS += `    &:is(.is-card, .has-description) .ts-radio-suffix { @apply ts-self-start; }\n`;
     componentsCSS += `  }\n\n`;
     componentsCSS += `  /* Sizes */\n`;
     componentsCSS += `  &.size-sm {\n`;
@@ -437,7 +447,7 @@ export function buildComponentsCSS(
     componentsCSS += `    }\n\n`;
     componentsCSS += `    &.variant-primary, &${SIN_VARIANTE} {\n`;
     componentsCSS += `      & .ts-radio-box {\n`;
-    componentsCSS += `        @apply ts-bg-background-100;\n`;
+    componentsCSS += `        ${FIELD_BG}\n`;
     componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-primary-solid);\n`;
     componentsCSS += `        & .ts-radio-dot { @apply ts-bg-primary-solid; }\n`;
     componentsCSS += `      }\n`;
@@ -451,7 +461,7 @@ export function buildComponentsCSS(
         radioVariantKeys.forEach(name => {
             componentsCSS += `    &${deVariante(name)} {\n`;
             componentsCSS += `      & .ts-radio-box {\n`;
-            componentsCSS += `        @apply ts-bg-background-100;\n`;
+            componentsCSS += `        ${FIELD_BG}\n`;
             componentsCSS += `        box-shadow: 0 0 0 var(--ts-border-width-1) var(--color-${name}-solid-border);\n`;
             componentsCSS += `        & .ts-radio-dot { @apply ts-bg-${name}-solid; }\n`;
             componentsCSS += `      }\n`;
@@ -734,10 +744,24 @@ export function buildComponentsCSS(
     componentsCSS += `    @apply ts-flex ts-flex-shrink-0 ts-color-copy;\n`;
     componentsCSS += `  }\n`;
     componentsCSS += `  & [data-select-option-checkbox] { @apply ts-me-half; }\n`;
+    // Dato al final de la fila (meta): una línea, como máximo la mitad de la fila, siempre en la primera línea de la etiqueta; antes del tilde.
+    // Si la etiqueta y el dato entran, los dos se ven enteros. Si no, cede primero la etiqueta (flex-shrink 1000 contra 1),
+    // hasta su piso: el menor entre su ancho y la mitad de la fila. Ese piso es el min-width automático, que toma el menor
+    // entre `width: 50%` y el ancho mínimo del contenido; por eso la etiqueta va con `overflow: clip` (`hidden` lo anularía)
+    // y en una línea. Después cede el dato, que se corta con «…». La mitad es de toda la fila: el ícono, la casilla y el
+    // lugar del tilde salen del dato. Con descripción, el piso es el del bloque de texto; la descripción no cuenta para su
+    // ancho (`contain: inline-size`) y baja de línea igual que siempre.
+    componentsCSS += `  & [data-select-option-meta] { @apply ts-self-start ts-ms-half ts-weight-normal ts-color-subtle ts-tabular-nums ts-truncate; flex: 0 1 max-content; min-width: 0; max-width: 50%; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) > :is([data-select-option-label], [data-select-option-text]) { flex: 1 1000 max-content; width: 50%; min-width: auto; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) [data-select-option-label] { overflow: clip; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) [data-select-option-description] { contain: inline-size; }\n`;
+    componentsCSS += `  & [data-select-option-meta] + [data-select-option-check] { @apply ts-ms-half; }\n`;
+    // Sin tilde (y sin casilla: en el múltiple el tilde no va al final), el dato reserva el lugar del tilde (14 px) y su margen: las cifras quedan en la misma columna.
+    componentsCSS += `  &:not(:has(> [data-select-option-check], > [data-select-option-checkbox])) > [data-select-option-meta] { margin-inline-end: calc(var(--ts-sizing-14) + var(--ts-space-half)); }\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-select-search {\n`;
-    componentsCSS += `  @apply ts-sticky ts-top-0 ts-flex ts-items-center ts-gap-quarter ts-px-quarter ts-pb-quarter ts-mb-quarter ts-bg-background-100 ts-border-b-gray-200; z-index: var(--ts-z-sticky);\n`;
+    componentsCSS += `  ${FIELD_BG} @apply ts-sticky ts-top-0 ts-flex ts-items-center ts-gap-quarter ts-px-quarter ts-pb-quarter ts-mb-quarter ts-border-b-gray-200; z-index: var(--ts-z-sticky);\n`;
     componentsCSS += `  & [data-select-search-icon] { @apply ts-flex ts-flex-shrink-0 ts-color-gray-500; }\n`;
     componentsCSS += `}\n\n`;
     componentsCSS += `@utility ts-select-group-label {\n`;
@@ -855,20 +879,58 @@ export function buildComponentsCSS(
     componentsCSS += `@utility ts-calendar {\n`;
     componentsCSS += `  @apply ts-flex ts-flex-col ts-gap-quarter ts-select-none; width: calc(var(--ts-sizing-32) * 7);\n`;
     componentsCSS += `  &.is-multi { @apply ts-relative ts-max-w-full; width: fit-content; }\n`;
+    // Con varios meses, las vistas de mes y de año guardan el tamaño que tenían los meses (se fija al abrir la vista) y el panel no se angosta.
+    componentsCSS += `  &.is-multi.has-views { min-inline-size: var(--ts-calendar-w, 0); min-block-size: var(--ts-calendar-h, 0); }\n`;
     componentsCSS += `  &.has-week-numbers:not(.is-multi), &.has-week-numbers .ts-calendar-month { width: calc(var(--ts-sizing-32) * 7 + var(--ts-sizing-24)); }\n`;
     componentsCSS += `  &.has-week-numbers :is(.ts-calendar-dow-row, .ts-calendar-week) { grid-template-columns: var(--ts-sizing-24) repeat(7, 1fr); }\n`;
-    componentsCSS += `  &.is-multi:not(.has-dropdowns) > .ts-calendar-header { @apply ts-absolute ts-pointer-events-none; inset-inline: 0; top: 0; }\n`;
-    componentsCSS += `  &.is-multi:not(.has-dropdowns) > .ts-calendar-header .ts-calendar-nav { pointer-events: auto; }\n`;
-    componentsCSS += `  &:is(.is-multi, .has-dropdowns) > .ts-calendar-header .ts-calendar-heading { @apply ts-sr-only; }\n`;
+    componentsCSS += `  &.is-multi:not(.has-views) > .ts-calendar-header { @apply ts-absolute ts-pointer-events-none; inset-inline: 0; top: 0; }\n`;
+    componentsCSS += `  &.is-multi:not(.has-views) > .ts-calendar-header .ts-calendar-nav { pointer-events: auto; }\n`;
+    componentsCSS += `  &:is(.is-multi, .has-views) > .ts-calendar-header .ts-calendar-heading { @apply ts-sr-only; }\n`;
     componentsCSS += `}\n\n`;
-    componentsCSS += `@utility ts-calendar-caption { @apply ts-flex ts-flex-1 ts-min-w-0 ts-gap-quarter ts-mx-quarter; }\n\n`;
-    componentsCSS += `@utility ts-calendar-caption-select { @apply ts-flex-1 ts-min-w-0; }\n\n`;
+    // El título que abre las vistas de mes y de año. En la vista de años queda deshabilitado (no hay un nivel más arriba).
+    componentsCSS += `@utility ts-calendar-view-button {\n`;
+    componentsCSS += `  & [data-ts-date-view-label] { @apply ts-weight-semibold ts-color-heading; }\n`;
+    // El chevrón apunta a lo que abre el botón: abajo en los días (los meses), arriba en los meses (los años) y no está en los años (no hay un nivel más).
+    componentsCSS += `  & svg { @apply ts-transition-transform; }\n`;
+    componentsCSS += `  .ts-calendar[data-ts-view='month'] & svg { transform: rotate(180deg); }\n`;
+    componentsCSS += `  .ts-calendar[data-ts-view='year'] & svg { display: none; }\n`;
+    componentsCSS += `}\n\n`;
+    // Las vistas de mes y de año ocupan el lugar de la grilla de días: mismo alto (el de 6 semanas), así el panel no cambia de tamaño.
+    // Las columnas salen del tipo de grilla: 3 en la de meses y 4 en la de años (la última fila de años puede quedar incompleta).
+    componentsCSS += `@utility ts-calendar-view-grid {\n`;
+    componentsCSS += `  @apply ts-flex ts-flex-col ts-gap-quarter ts-relative ts-box-border ts-overflow-y-auto;\n`;
+    componentsCSS += `  overscroll-behavior: contain; block-size: calc(var(--ts-sizing-24) + var(--ts-space-quarter) + var(--ts-sizing-32) * 6);\n`;
+    // Las vistas entran con un fundido corto (los tokens de duración valen 0 con `prefers-reduced-motion`).
+    componentsCSS += `  &:not([hidden]) { animation: ts-calendar-view-in var(--ts-duration-fast) var(--ts-ease-standard); }\n`;
+    componentsCSS += `  &[hidden] { display: none; }\n`;
+    componentsCSS += `  &[data-ts-date-view='year'] > .ts-calendar-view-row { grid-template-columns: repeat(4, 1fr); flex: 0 0 var(--ts-sizing-44); }\n`;
+    componentsCSS += `}\n\n`;
+    componentsCSS += `@utility ts-calendar-view-row { @apply ts-grid ts-gap-quarter; flex: 1 0 var(--ts-sizing-44); grid-template-columns: repeat(3, 1fr); }\n\n`;
+    // La hora: reloj, campo hh:mm y AM/PM en una sola línea. El campo y el AM/PM se estiran a la misma altura.
     componentsCSS += `@utility ts-calendar-time {\n`;
-    componentsCSS += `  @apply ts-flex ts-flex-wrap ts-items-center ts-justify-center ts-gap-quarter ts-pt-half;\n`;
-    componentsCSS += `  & > .ts-input-wrapper { @apply ts-flex-1 ts-min-w-0; width: auto; }\n`;
-    componentsCSS += `  & > .ts-select-wrapper { flex-basis: 100%; }\n`;
+    componentsCSS += `  @apply ts-flex ts-items-stretch ts-gap-half ts-pt-half;\n`;
+    componentsCSS += `  & > .ts-icon { @apply ts-self-center; }\n`;
+    componentsCSS += `  & > .ts-segmented-control { @apply ts-ms-auto ts-flex-shrink-0; }\n`;
     componentsCSS += `}\n\n`;
-    componentsCSS += `@utility ts-calendar-months { @apply ts-flex ts-flex-wrap ts-justify-center ts-gap-base; }\n\n`;
+    componentsCSS += `@utility ts-calendar-time-field {\n`;
+    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-justify-center ts-box-border ts-px-quarter ts-transition-input ts-text-14 ts-color-gray-1000;\n`;
+    componentsCSS += `  ${FIELD_BG} ${RADIO_CONTROL('md')} direction: ltr; min-block-size: calc(var(--ts-control-h-sm) + var(--ts-space-quarter) * 2);\n`;
+    componentsCSS += `  @apply ts-field-box;\n`;
+    componentsCSS += `  &:has(> .ts-calendar-time-segment:disabled) { @apply ts-disabled ts-bg-gray-100; }\n`;
+    componentsCSS += `}\n\n`;
+    componentsCSS += `@utility ts-calendar-time-segment {\n`;
+    componentsCSS += `  @apply ts-outline-none ts-border-none ts-bg-transparent ts-appearance-none ts-font-inherit ts-color-gray-1000 ts-text-14 ts-align-center ts-tabular-nums ts-tap-highlight-none ts-box-border ts-radius-sm;\n`;
+    // Cada parte ocupa todo el alto de la caja (zona de clic de 24 por 42 px, separadas por los «:»). La enfocada se invierte (el mismo recurso que el día elegido), así se ve cuál se está cambiando aunque la selección se colapse al usar las flechas.
+    // El fondo de la parte enfocada se dibuja más bajo que la zona de clic: el borde transparente la deja de 24 px, centrada, con el fondo recortado en el borde interior.
+    componentsCSS += `  padding: 0; inline-size: var(--ts-sizing-24); align-self: stretch; caret-color: transparent; cursor: text; border: none; border-block: var(--ts-sizing-10) solid transparent; background-clip: padding-box;\n`;
+    // La selección nativa no se dibuja (la parte enfocada ya se invierte) y conserva el color de la parte, también el invertido.
+    componentsCSS += `  &::selection { @apply ts-color-gray-1000; background: transparent; }\n`;
+    componentsCSS += `  &:focus::selection { @apply ts-color-background-100; background: transparent; }\n`;
+    componentsCSS += `  &:focus:not(:disabled) { @apply ts-bg-gray-1000 ts-color-background-100; }\n`;
+    componentsCSS += `  &:disabled { @apply ts-cursor-not-allowed; }\n`;
+    componentsCSS += `  @media (forced-colors: active) {\n    &:focus:not(:disabled) { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }\n  }\n`;
+    componentsCSS += `}\n\n`;
+    componentsCSS += `@utility ts-calendar-months { @apply ts-flex ts-flex-wrap ts-justify-center ts-gap-base; &[hidden] { display: none; } }\n\n`;
     componentsCSS += `@utility ts-calendar-month { @apply ts-flex ts-flex-col ts-gap-quarter ts-flex-shrink-0; width: calc(var(--ts-sizing-32) * 7); }\n\n`;
     componentsCSS += `@utility ts-calendar-month-title { @apply ts-flex ts-items-center ts-justify-center ts-text-14 ts-weight-semibold ts-color-heading ts-mb-quarter; height: var(--ts-control-h-sm); }\n\n`;
     componentsCSS += `@utility ts-calendar-header { @apply ts-flex ts-items-center ts-justify-between ts-mb-quarter; }\n\n`;
@@ -876,20 +938,41 @@ export function buildComponentsCSS(
     componentsCSS += `@utility ts-calendar-nav {\n`;
     componentsCSS += `  [dir="rtl"] & svg { transform: scaleX(-1); }\n`;
     componentsCSS += `}\n\n`;
-    componentsCSS += `@utility ts-calendar-grid { @apply ts-flex ts-flex-col ts-gap-none; }\n\n`;
+    componentsCSS += `@utility ts-calendar-grid { @apply ts-flex ts-flex-col ts-gap-none; &[hidden] { display: none; } }\n\n`;
     componentsCSS += `@utility ts-calendar-dow-row { @apply ts-grid ts-mb-quarter; grid-template-columns: repeat(7, 1fr); }\n\n`;
     componentsCSS += `@utility ts-calendar-dow { @apply ts-flex ts-items-center ts-justify-center ts-text-12 ts-weight-medium ts-color-subtle ts-capitalize; height: var(--ts-sizing-24); }\n\n`;
     componentsCSS += `@utility ts-calendar-week { @apply ts-grid; grid-template-columns: repeat(7, 1fr); }\n\n`;
     componentsCSS += `@utility ts-calendar-day-empty { @apply ts-size-32; }\n\n`;
     componentsCSS += `@utility ts-calendar-week-number { @apply ts-flex ts-items-center ts-justify-center ts-text-12 ts-weight-medium ts-color-subtle; height: var(--ts-sizing-32); }\n\n`;
+    // El aspecto de una celda del calendario se escribe una sola vez: lo comparten el día (`calendar-day`) y la celda de mes y de año
+    // (`calendar-view-cell`). Lo propio del día (rango, marcas, días de otro mes) queda en el día.
+    const CELDA_BASE = [
+        `  @apply ts-inline-flex ts-items-center ts-justify-center ts-radius-md ts-border-none ts-bg-transparent ts-font-sans ts-text-14 ts-color-copy ts-cursor-pointer ts-transition-colors ts-box-border ts-relative;\n`,
+        `  &:hover:not([aria-disabled='true']) { @apply ts-bg-gray-100; }\n`,
+        `  &:focus-visible { @apply ts-focus-ring-inset; }\n`,
+        `  &.is-selected { --_focus: var(--color-background-100); }\n`,
+    ].join('');
+    const CELDA_ESTADOS = [
+        `  &.is-today { @apply ts-weight-semibold ts-color-heading; }\n`,
+        `  &.is-today::after { content: ''; @apply ts-absolute ts-size-4 ts-radius-full; inset-inline: 0; margin-inline: auto; bottom: var(--ts-sizing-4); background-color: currentColor; }\n`,
+        `  &.is-selected { @apply ts-bg-gray-1000 ts-color-background-100 ts-weight-medium; }\n`,
+        `  &.is-selected:hover { @apply ts-bg-gray-1000; }\n`,
+    ].join('');
+    const CELDA_INACTIVA = `  &[aria-disabled='true'] { @apply ts-disabled; }\n`;
+    const CELDA_FORZADA = [
+        `  @media (forced-colors: active) {\n`,
+        `    &.is-selected, &.is-selected:hover { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }\n`,
+        `    &.is-today:not(.is-selected) { text-decoration: underline; text-decoration-color: CanvasText; text-underline-offset: var(--ts-sizing-2); }\n`,
+        `    &.is-today:not(.is-selected)::after { display: none; }\n`,
+        `    &:focus-visible { outline: var(--ts-border-width-2) solid Highlight; outline-offset: var(--ts-sizing-1); }\n`,
+        `    &.is-selected:focus-visible { outline-color: CanvasText; }\n`,
+        `  }\n`,
+    ].join('');
     componentsCSS += `@utility ts-calendar-day {\n`;
-    componentsCSS += `  @apply ts-inline-flex ts-items-center ts-justify-center ts-size-32 ts-radius-md ts-border-none ts-bg-transparent ts-font-sans ts-text-14 ts-color-copy ts-cursor-pointer ts-transition-colors ts-box-border ts-relative;\n`;
-    componentsCSS += `  &:hover:not([aria-disabled='true']) { @apply ts-bg-gray-100; }\n`;
-    componentsCSS += `  &:focus-visible { @apply ts-focus-ring-inset; }\n`;
-    componentsCSS += `  &.is-selected { --_focus: var(--color-background-100); }\n`;
+    componentsCSS += `  @apply ts-size-32;\n`;
+    componentsCSS += CELDA_BASE;
     componentsCSS += `  &.is-outside { @apply ts-color-subtle; }\n`;
-    componentsCSS += `  &.is-today { @apply ts-weight-semibold ts-color-heading; }\n`;
-    componentsCSS += `  &.is-today::after { content: ''; @apply ts-absolute ts-size-4 ts-radius-full; inset-inline: 0; margin-inline: auto; bottom: var(--ts-sizing-4); background-color: currentColor; }\n`;
+    componentsCSS += CELDA_ESTADOS;
     componentsCSS += `  & .ts-calendar-day-mark { @apply ts-absolute ts-size-4 ts-radius-full ts-pointer-events-none ts-bg-gray-600; inset-inline: 0; margin-inline: auto; bottom: var(--ts-sizing-4); }\n`;
     STATUS.forEach(name => {
         componentsCSS += `  & .ts-calendar-day-mark.variant-${name} { background-color: var(--color-${name}-500); }\n`;
@@ -897,8 +980,6 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-selected .ts-calendar-day-mark.variant-default { background-color: currentColor; }\n`;
     componentsCSS += `  &.is-today.has-mark::after { inset-inline: auto; margin-inline: 0; inset-inline-start: calc(50% - var(--ts-sizing-4) - var(--ts-sizing-1)); }\n`;
     componentsCSS += `  &.is-today.has-mark .ts-calendar-day-mark { inset-inline: auto; margin-inline: 0; inset-inline-start: calc(50% + var(--ts-sizing-1)); }\n`;
-    componentsCSS += `  &.is-selected { @apply ts-bg-gray-1000 ts-color-background-100 ts-weight-medium; }\n`;
-    componentsCSS += `  &.is-selected:hover { @apply ts-bg-gray-1000; }\n`;
     componentsCSS += `  &.is-in-range, &.is-range-preview { border-radius: 0; }\n`;
     componentsCSS += `  &.is-in-range { @apply ts-bg-gray-200; }\n`;
     componentsCSS += `  &.is-range-preview { @apply ts-bg-gray-100; }\n`;
@@ -906,17 +987,21 @@ export function buildComponentsCSS(
     componentsCSS += `  &.is-range-end:not(.is-range-start):not(:first-child):not(.ts-calendar-week-number + *) { border-start-start-radius: 0; border-end-start-radius: 0; }\n`;
     componentsCSS += `  &:is(.is-in-range, .is-range-preview):is(:first-child, .ts-calendar-week-number + *) { border-start-start-radius: var(--ts-radius-md); border-end-start-radius: var(--ts-radius-md); ${FORMA_ESQUINA} }\n`;
     componentsCSS += `  &:is(.is-in-range, .is-range-preview):last-child { border-start-end-radius: var(--ts-radius-md); border-end-end-radius: var(--ts-radius-md); ${FORMA_ESQUINA} }\n`;
-    componentsCSS += `  &[aria-disabled='true'] { @apply ts-disabled; }\n`;
+    componentsCSS += CELDA_INACTIVA;
+    componentsCSS += CELDA_FORZADA;
     componentsCSS += `  @media (forced-colors: active) {\n`;
-    componentsCSS += `    &.is-selected, &.is-selected:hover { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }\n`;
     componentsCSS += `    &.is-in-range, &.is-range-preview { forced-color-adjust: none; color: Highlight; background-color: Canvas; box-shadow: inset 0 var(--ts-sizing-2) 0 Highlight, inset 0 calc(var(--ts-sizing-2) * -1) 0 Highlight; }\n`;
-    componentsCSS += `    &.is-today:not(.is-selected) { text-decoration: underline; text-decoration-color: CanvasText; text-underline-offset: var(--ts-sizing-2); }\n`;
-    componentsCSS += `    &.is-today:not(.is-selected)::after { display: none; }\n`;
     componentsCSS += `    & .ts-calendar-day-mark { forced-color-adjust: none; background-color: CanvasText; }\n`;
     componentsCSS += `    &.is-selected .ts-calendar-day-mark { background-color: HighlightText; }\n`;
-    componentsCSS += `    &:focus-visible { outline: var(--ts-border-width-2) solid Highlight; outline-offset: var(--ts-sizing-1); }\n`;
-    componentsCSS += `    &.is-selected:focus-visible { outline-color: CanvasText; }\n`;
     componentsCSS += `  }\n`;
+    componentsCSS += `}\n\n`;
+    // La celda de una grilla de meses o de años: llena su lugar de la fila.
+    componentsCSS += `@utility ts-calendar-view-cell {\n`;
+    componentsCSS += `  @apply ts-w-full ts-h-full;\n`;
+    componentsCSS += CELDA_BASE;
+    componentsCSS += CELDA_ESTADOS;
+    componentsCSS += CELDA_INACTIVA;
+    componentsCSS += CELDA_FORZADA;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-combobox {\n`;
@@ -984,12 +1069,20 @@ export function buildComponentsCSS(
     componentsCSS += `  ${RADIO_INTERNO('xl', RELLENO_PANEL)}\n`;
     componentsCSS += `  &.is-focused { @apply ts-color-copy; @apply ts-bg-highlight; }\n`;
     componentsCSS += `  &.is-selected { @apply ts-weight-medium ts-color-copy; }\n`;
-    componentsCSS += `  &:has(> [data-select-option-icon], > [data-select-option-text], > [data-select-option-label]) { @apply ts-flex ts-items-center ts-gap-half; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-icon], > [data-select-option-text], > [data-select-option-label], > [data-select-option-meta]) { @apply ts-flex ts-items-center ts-gap-half; }\n`;
     componentsCSS += `  & [data-select-option-checkbox] { @apply ts-flex-shrink-0; }\n`;
     componentsCSS += `  & [data-select-option-icon] { @apply ts-flex ts-flex-shrink-0 ts-color-gray-600; }\n`;
     componentsCSS += `  & [data-select-option-text] { @apply ts-flex ts-flex-col ts-flex-1 ts-min-w-0 ts-align-start; }\n`;
     componentsCSS += `  & [data-select-option-label] { @apply ts-flex-1 ts-min-w-0 ts-align-start ts-break-words; }\n`;
     componentsCSS += `  & [data-select-option-description] { @apply ts-type-copy-12 ts-weight-normal ts-color-subtle ts-break-words; }\n`;
+    // Dato al final de la fila (meta): las mismas reglas que en ts-select-option (cede primero la etiqueta, hasta el menor entre su
+    // ancho y la mitad de la fila; después el dato). Con dato, la etiqueta va en una línea y se corta con «…», como en el Select:
+    // si bajara de línea, su ancho mínimo sería el de la palabra más larga y no podría conservar la mitad. Sin dato, baja de
+    // línea como siempre. El espacio con la etiqueta lo da el gap.
+    componentsCSS += `  & [data-select-option-meta] { @apply ts-self-start ts-weight-normal ts-color-subtle ts-tabular-nums ts-truncate; flex: 0 1 max-content; min-width: 0; max-width: 50%; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) > :is([data-select-option-label], [data-select-option-text]) { flex: 1 1000 max-content; width: 50%; min-width: auto; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) [data-select-option-label] { @apply ts-truncate; overflow: clip; }\n`;
+    componentsCSS += `  &:has(> [data-select-option-meta]) [data-select-option-description] { contain: inline-size; }\n`;
     componentsCSS += `}\n\n`;
     componentsCSS += `@utility ts-combobox-group-label {\n`;
     componentsCSS += `  @apply ts-px-half ts-pt-half ts-pb-quarter ts-text-12 ts-weight-semibold ts-uppercase ts-tracking-wide ts-color-subtle ts-select-none;\n`;
@@ -1233,6 +1326,89 @@ export function buildComponentsCSS(
     componentsCSS += `  & .ts-empty-state-actions {\n`;
     componentsCSS += `    @apply ts-flex ts-items-center ts-flex-wrap ts-justify-center ts-gap-half ts-mt-half;\n`;
     componentsCSS += `  }\n`;
+    componentsCSS += `}\n\n`;
+
+    /* List: filas con medio, título, descripción y acciones. El medio y las acciones se centran en
+       una franja (`--_list-band`) del alto del Avatar del mismo tamaño, sin bajar de la altura de un
+       control; el título baja (franja − 1lh) / 2 para que su primera línea quede en el centro de la
+       franja (como Toast). La franja no baja con `compact`: la alineación sobrevive a la densidad. */
+    componentsCSS += `@utility ts-list {\n`;
+    componentsCSS += `  @apply ts-list-none ts-m-none ts-p-none;\n`;
+    componentsCSS += `  --_list-band: max(var(--ts-sizing-32), var(--ts-control-h-sm));\n`;
+    componentsCSS += `  --_list-py: var(--ts-space-half);\n`;
+    componentsCSS += `  --_list-px: 0px;\n`;
+    componentsCSS += `  &.size-sm { --_list-band: max(var(--ts-sizing-24), var(--ts-control-h-xs)); --_list-py: var(--ts-space-quarter); }\n`;
+    componentsCSS += `  &.size-lg { --_list-band: max(var(--ts-sizing-40), var(--ts-control-h-md)); }\n`;
+    componentsCSS += `  &.size-sm .ts-list-description { @apply ts-type-copy-12 ts-color-subtle; }\n`;
+    componentsCSS += `  &.size-lg .ts-list-title { @apply ts-type-label-16 ts-weight-medium ts-color-copy; }\n`;
+    componentsCSS += `  /* Una lista con filas interactivas lleva aire lateral para el fondo del hover, en todas las filas para no desalinearlas. */\n`;
+    componentsCSS += `  &:has(.ts-list-link) { --_list-px: var(--ts-space-half); }\n`;
+    componentsCSS += `  &.is-plain { --_list-radius: var(--ts-radius-md); }\n`;
+    componentsCSS += `  &:not(.is-plain) > .ts-list-item + .ts-list-item { border-block-start: var(--ts-border-width-1) solid var(--color-gray-200); }\n`;
+    componentsCSS += `  /* Hija directa de una Card: las filas llegan a los bordes y el texto queda alineado con el relleno de la Card. */\n`;
+    componentsCSS += `  .ts-card > & {\n`;
+    componentsCSS += `    margin-inline: calc(-1 * var(--ts-card-padding));\n`;
+    componentsCSS += `    --_list-px: max(var(--ts-card-padding), var(--ts-space-half));\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-item {\n`;
+    componentsCSS += `  @apply ts-relative ts-flex ts-flex-wrap ts-items-start ts-gap-half ts-transition-colors;\n`;
+    componentsCSS += `  padding-block: var(--_list-py, var(--ts-space-half));\n`;
+    componentsCSS += `  padding-inline: var(--_list-px, 0px);\n`;
+    componentsCSS += `  border-radius: var(--_list-radius, 0px); ${FORMA_ESQUINA}\n`;
+    componentsCSS += `  &:has(.ts-list-link:not(:disabled, [aria-disabled="true"])):hover:not(:has(.ts-list-actions:hover)) { @apply ts-bg-highlight; }\n`;
+    componentsCSS += `  &:has(.ts-list-link:not(:disabled, [aria-disabled="true"]):active):not(:has(.ts-list-actions:hover)) { @apply ts-bg-highlight-strong; }\n`;
+    componentsCSS += `  &:has(.ts-list-link[aria-current]:not([aria-current="false"])) {\n`;
+    componentsCSS += `    @apply ts-bg-highlight;\n`;
+    componentsCSS += `    &::before {\n`;
+    componentsCSS += `      content: "";\n`;
+    componentsCSS += `      @apply ts-absolute ts-inset-y-0;\n`;
+    componentsCSS += `      inset-inline-start: 0;\n`;
+    componentsCSS += `      inline-size: var(--ts-border-width-2);\n`;
+    componentsCSS += `      background-color: var(--color-gray-1000);\n`;
+    componentsCSS += `      @media (forced-colors: active) { forced-color-adjust: none; background-color: Highlight; }\n`;
+    componentsCSS += `    }\n`;
+    componentsCSS += `  }\n`;
+    componentsCSS += `  &:has(.ts-list-link:is(:disabled, [aria-disabled="true"])) { @apply ts-disabled; }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-media {\n`;
+    componentsCSS += `  @apply ts-flex ts-items-center ts-justify-center ts-flex-none ts-color-subtle;\n`;
+    componentsCSS += `  min-block-size: var(--_list-band);\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-content {\n`;
+    componentsCSS += `  @apply ts-flex ts-flex-col ts-gap-quarter ts-min-w-0;\n`;
+    componentsCSS += `  /* 160 px de texto antes de que las acciones bajen; en una fila más angosta, lo que deja el medio (que no pasa de la franja): el texto no baja debajo del medio. */\n`;
+    componentsCSS += `  flex: 1 1 min(var(--ts-sizing-160), 100% - var(--_list-band, var(--ts-sizing-32)) - var(--ts-space-half));\n`;
+    componentsCSS += `  min-block-size: var(--_list-band);\n`;
+    componentsCSS += `  overflow-wrap: anywhere;\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-title {\n`;
+    componentsCSS += `  @apply ts-flex ts-flex-wrap ts-items-baseline ts-m-none ts-type-label-14 ts-weight-medium ts-color-copy;\n`;
+    componentsCSS += `  column-gap: var(--ts-space-quarter);\n`;
+    componentsCSS += `  padding-block-start: calc((var(--_list-band, var(--ts-sizing-32)) - 1lh) / 2);\n`;
+    componentsCSS += `  /* El reset pone \`break-word\` en p y h1…h6, que no cuenta para el ancho mínimo: un título flex sin espacios no se achicaría y desbordaría la fila. */\n`;
+    componentsCSS += `  overflow-wrap: anywhere;\n`;
+    componentsCSS += `  /* El sufijo (un Badge o un Tag de 24 px) es 4 px más alto que la línea de 20: con 2 px menos arriba y abajo no la agranda ni corre el texto, y se centra en ella. */\n`;
+    componentsCSS += `  & > :not(.ts-list-link) { align-self: center; margin-block: calc(-1 * var(--ts-sizing-2)); }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-description {\n`;
+    componentsCSS += `  @apply ts-m-none ts-type-copy-14 ts-color-subtle;\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-actions {\n`;
+    componentsCSS += `  @apply ts-relative ts-flex ts-flex-wrap ts-items-center ts-gap-half ts-flex-none;\n`;
+    componentsCSS += `  z-index: var(--ts-z-raised);\n`;
+    componentsCSS += `  margin-inline-start: auto;\n`;
+    componentsCSS += `  max-inline-size: 100%;\n`;
+    componentsCSS += `  min-block-size: var(--_list-band);\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-list-link {\n`;
+    componentsCSS += `  /* El enlace o botón del título cubre la fila con su ::after: la fila entera se activa sin anidar nada interactivo. */\n`;
+    componentsCSS += `  @apply ts-m-none ts-p-none ts-border-none ts-bg-transparent ts-font-inherit ts-no-underline ts-cursor-pointer ts-align-start;\n`;
+    componentsCSS += `  color: inherit;\n`;
+    componentsCSS += `  &::after { content: ""; @apply ts-absolute ts-inset-0; border-radius: var(--_list-radius, 0px); ${FORMA_ESQUINA} }\n`;
+    componentsCSS += `  &:focus-visible { @apply ts-outline-none; }\n`;
+    componentsCSS += `  &:focus-visible::after { @apply ts-focus-ring-inset; @media (forced-colors: active) { outline-offset: calc(-1 * var(--ts-border-width-2)); } }\n`;
+    componentsCSS += `  &:is(:disabled, [aria-disabled="true"]) { @apply ts-cursor-not-allowed; }\n`;
     componentsCSS += `}\n\n`;
 
     componentsCSS += `@utility ts-scroll-area {\n`;
@@ -2082,6 +2258,33 @@ export function buildComponentsCSS(
     componentsCSS += `    &::after { content: ''; @apply ts-absolute ts-radius-full; inset-inline-start: calc(50% - var(--_pill) / 2); inline-size: var(--_pill); block-size: ${PUNTO}; background-color: ${ACTIVO}; animation: ts-carousel-progreso var(--ts-carousel-autoplay) var(--ts-ease-linear) both; }\n`;
     componentsCSS += `    @media (forced-colors: active) { &::before { background-color: ButtonText; } &::after { background-color: Highlight; } }\n`;
     componentsCSS += `  }\n`;
+    // Ambilight: la copia desenfocada de la diapositiva a la vista (la arma el JS de las dos puertas). La capa va antes del riel con alto 0
+    // y el margen negativo del `gap`: no mueve nada del diseño, y su copia (`position: absolute`) nace en el borde superior del riel,
+    // con el mismo relleno que él (la diapositiva queda donde está la real). Va detrás de todo (un `z-index` un escalón debajo de la base, dentro del contexto de
+    // apilamiento que abre `isolation` en la raíz, para no quedar atrás del fondo de lo que la rodea) y sin `overflow`: el resplandor sangra fuera del carrusel. Sin escala ni pulso: la escala sumaría desborde
+    // horizontal a la página. El fundido entre diapositivas usa el token de duración, que vale 0 con `prefers-reduced-motion`.
+    componentsCSS += `  &[data-ts-carousel-ambilight] { @apply ts-isolate; }\n`;
+    componentsCSS += `  /* Ambilight del carrusel — la copia de la diapositiva a la vista, detrás y desenfocada */\n`;
+    componentsCSS += `  & [data-carousel-ambilight] {\n`;
+    componentsCSS += `    @apply ts-relative ts-pointer-events-none ts-select-none;\n`;
+    componentsCSS += `    z-index: calc(var(--ts-z-base) - 1);\n`;
+    componentsCSS += `    block-size: 0;\n`;
+    componentsCSS += `    margin-block-end: calc(-1 * var(--ts-gap-quarter));\n`;
+    componentsCSS += `    @media (forced-colors: active) { display: none; }\n`;
+    componentsCSS += `    & [data-carousel-ambilight-copy] {\n`;
+    componentsCSS += `      @apply ts-absolute ts-flex ts-box-border ts-opacity-0;\n`;
+    componentsCSS += `      inset-block-start: 0;\n`;
+    componentsCSS += `      inset-inline: 0;\n`;
+    componentsCSS += `      padding-block: var(--ts-sizing-4);\n`;
+    componentsCSS += `      padding-inline: calc(var(--ts-carousel-peek, 0px) + var(--ts-sizing-4));\n`;
+    componentsCSS += `      filter: blur(var(--ts-blur-xl)) saturate(6);\n`;
+    componentsCSS += `      transition: ${tr('opacity', 'slower')};\n`;
+    componentsCSS += `      will-change: opacity, filter;\n`;
+    componentsCSS += `      &.is-active { opacity: var(--ts-opacity-60); }\n`;
+    componentsCSS += `    }\n`;
+    // El bloque de un elemento personalizado lleva el ancho del original (`--ts-carousel-ambilight-width`, lo escribe el JS): un ícono no se vuelve una franja del ancho de la diapositiva.
+    componentsCSS += `    & [data-carousel-ambilight-color] { aspect-ratio: var(--ts-carousel-ambilight-ratio, 16 / 9); background-color: var(--ts-carousel-ambilight-color, var(--color-primary-solid)); min-inline-size: var(--ts-carousel-ambilight-width, auto); max-inline-size: var(--ts-carousel-ambilight-width, none); }\n`;
+    componentsCSS += `  }\n`;
     componentsCSS += `}\n`;
     // Alineados con el borde del contenido: el relleno del riel (asomo + lugar del anillo) más el medio espacio de la diapositiva.
     componentsCSS += `@utility ts-carousel-controls {\n`;
@@ -2129,6 +2332,31 @@ export function buildComponentsCSS(
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-carousel-counter {\n`;
     componentsCSS += `  @apply ts-type-label-14 ts-color-subtle ts-tabular-nums ts-text-center;\n`;
+    componentsCSS += `}\n`;
+    // Miniaturas (`indicator`): una pestaña por diapositiva en una tira que se desplaza en horizontal cuando no entran (nunca pasa
+    // al contador). Centradas con margen automático en los extremos, que al desbordar deja ver la primera. El relleno de la tira
+    // deja lugar al anillo y al foco (el `overflow` los recortaría). La elegida lleva un anillo separado (forma, no sólo color) y,
+    // con colores forzados, un contorno. No tiene barra de rotación: esa es de `carousel-dot`.
+    const MINIATURA = 'var(--ts-carousel-thumb-size, var(--ts-sizing-64))';
+    componentsCSS += `@utility ts-carousel-thumbs {\n`;
+    componentsCSS += `  @apply ts-flex ts-items-center ts-gap-quarter ts-overflow-x-auto ts-box-border;\n`;
+    componentsCSS += `  padding: var(--ts-sizing-4);\n`;
+    componentsCSS += `  overscroll-behavior-x: contain;\n`;
+    componentsCSS += `  scrollbar-width: thin;\n`;
+    componentsCSS += `  & > :first-child { margin-inline-start: auto; }\n`;
+    componentsCSS += `  & > :last-child { margin-inline-end: auto; }\n`;
+    componentsCSS += `}\n`;
+    componentsCSS += `@utility ts-carousel-thumb {\n`;
+    componentsCSS += `  @apply ts-relative ts-flex ts-flex-shrink-0 ts-p-0 ts-border-none ts-bg-transparent ts-cursor-pointer ts-overflow-hidden ts-outline-none ts-box-border;\n`;
+    componentsCSS += `  inline-size: ${MINIATURA};\n`;
+    componentsCSS += `  block-size: ${MINIATURA};\n`;
+    componentsCSS += `  border-radius: var(--ts-radius-md); ${FORMA_ESQUINA}\n`;
+    componentsCSS += `  transition: ${tr('box-shadow')};\n`;
+    componentsCSS += `  & > :is(img, picture, video, svg) { inline-size: 100%; block-size: 100%; object-fit: cover; }\n`;
+    componentsCSS += `  &:hover:not([aria-selected="true"]) { box-shadow: 0 0 0 var(--ts-border-width-1) var(--ts-color-field-border-hover); }\n`;
+    componentsCSS += `  &[aria-selected="true"] { box-shadow: ${ANILLO_SEPARADO(ACTIVO)}; }\n`;
+    componentsCSS += `  &:focus-visible { @apply ts-focus-ring; }\n`;
+    componentsCSS += `  @media (forced-colors: active) { &[aria-selected="true"] { outline: var(--ts-border-width-2) solid Highlight; outline-offset: var(--ts-border-width-2); } }\n`;
     componentsCSS += `}\n\n`;
 
     // Stepper: lista ordenada de pasos. Cada paso es una grilla [marca][texto][conector]; el disparador (navegable) toma las dos
@@ -2332,7 +2560,7 @@ export function buildComponentsCSS(
     componentsCSS += `@utility ts-popover {\n`;
     componentsCSS += `  @apply ts-absolute ts-material-menu ts-overflow-hidden ts-box-border; z-index: var(--ts-z-dropdown);\n`;
     componentsCSS += `  @apply ts-popover-reset; padding: 0;\n`;
-    componentsCSS += `  &:has(.ts-calendar:is(.has-dropdowns, .has-time)) { overflow: visible; }\n`;
+    componentsCSS += `  &:has(> :is(.ts-calendar, .ts-datepicker-panel)) { @apply ts-p-half; }\n`;
     componentsCSS += `  &.placement-bottom-start { top: 100%; inset-inline-start: 0; @apply ts-mt-quarter; }\n`;
     componentsCSS += `  &.placement-bottom-end   { top: 100%; inset-inline-end: 0; @apply ts-mt-quarter; }\n`;
     componentsCSS += `  &.placement-bottom       { top: 100%; left: 50%; transform: translateX(-50%); @apply ts-mt-quarter; }\n`;
@@ -2805,6 +3033,10 @@ export function buildComponentsCSS(
     componentsCSS += `  & [data-cmd-label] { @apply ts-type-copy-14 ts-color-heading ts-align-start ts-truncate; }\n`;
     componentsCSS += `  & [data-cmd-desc]  { @apply ts-type-copy-12 ts-color-subtle ts-truncate; }\n`;
     componentsCSS += `  & [data-cmd-shortcut] { @apply ts-flex ts-items-center ts-flex-shrink-0; gap: var(--ts-sizing-2); }\n`;
+    // Dato al final de la fila (meta), como en ts-select-option: no se encoge, una línea, como máximo la mitad del ancho, siempre en la
+    // primera línea de la etiqueta (el bloque de texto sube con él); con atajo, el atajo va último.
+    componentsCSS += `  & [data-cmd-meta] { @apply ts-flex-shrink-0 ts-self-start ts-type-copy-14 ts-weight-normal ts-color-subtle ts-tabular-nums ts-truncate; max-width: 50%; }\n`;
+    componentsCSS += `  &:has(> [data-cmd-meta]) > [data-cmd-text] { @apply ts-self-start; }\n`;
     componentsCSS += `}\n`;
     componentsCSS += `@utility ts-command-mark {\n`;
     componentsCSS += `  background: transparent;\n`;

@@ -169,7 +169,7 @@ describe('safelist: tabla de errores', () => {
     });
 });
 
-describe('cobertura rápida: los 59 catálogos del Core', () => {
+describe('cobertura rápida: los 60 catálogos del Core', () => {
     const DIR = path.join(RAIZ, 'src/core-datos/html');
     const catalogos = fs.readdirSync(DIR).filter((n) => n.endsWith('.html')).sort();
     const completo = compile(config, []).css;
@@ -183,7 +183,7 @@ describe('cobertura rápida: los 59 catálogos del Core', () => {
         return [...out];
     };
 
-    it('hay 59 catálogos', () => expect(catalogos).toHaveLength(59));
+    it('hay 60 catálogos', () => expect(catalogos).toHaveLength(60));
     it.each(catalogos)('%s: lo que el modo completo define para sus clases, a demanda también', (nombre) => {
         const html = fs.readFileSync(path.join(DIR, nombre), 'utf8');
         expect(clasesDe(html).length).toBeGreaterThan(0);

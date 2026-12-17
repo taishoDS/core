@@ -64,8 +64,8 @@ describe('invalid-without-message', () => {
 		expect(avisar('x.html', '<input aria-invalid="true" aria-errormessage="e"><p id="e"></p>')).toHaveLength(1);
 	});
 
-	it('incluye los disparadores del Core con variant-danger (Select, DatePicker; el Combobox es un input)', () => {
-		for (const c of ['select', 'date-picker']) expect(contratoCore[c].atributos).toContain('data-ts-listbox-trigger');
+	it('incluye el disparador del Core con variant-danger (Select; el Combobox es un input y el DatePicker ya no lleva Select)', () => {
+		for (const c of ['select']) expect(contratoCore[c].atributos).toContain('data-ts-listbox-trigger');
 		const [a] = avisar('x.html', '<button class="ts field-box-trigger variant-danger" data-ts-listbox-trigger></button>');
 		expect(a.params).toEqual({ element: 'button', attribute: 'variant-danger' });
 		expect(avisar('x.html', '<button class="ts field-box-trigger variant-danger" data-ts-listbox-trigger aria-describedby="e"></button><p id="e">Falta</p>')).toEqual([]);

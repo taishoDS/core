@@ -56,7 +56,9 @@ describe('taisho.core.js del Modo compilado', () => {
 		// Tope 5.300 B (era 5.150 B, 2026-11-14). 2026-11-30 mide 5.236 B: subió por el pegajoso acumulado (sticky.ts), el
 		// respaldo de posición por JS (anclado.ts, Menu y Popover) y los arreglos de foco de la 0.18. El peso se mide y se
 		// informa; sólo bloquea el desperdicio.
-		expect(await gz(js)).toBeLessThan(5300);
+		// Tope 5.400 B. 2026-12-16 mide 5.355 B: el núcleo guarda el atajo de la paleta que llega antes que
+		// su módulo, atiende su cierre y mira si otro ya atendió la tecla.
+		expect(await gz(js)).toBeLessThan(5400);
 	});
 
 	it('sin content escribe el JS completo: taisho.core.js, los trozos pesados y el aviso de la llave, todos del mismo prefijo', async () => {

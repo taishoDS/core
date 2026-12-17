@@ -6,6 +6,7 @@ export interface CommandItem {
   icon?: string;
   group?: string;
   shortcut?: string[];
+  meta?: string;
   keywords?: string[];
   disabled?: boolean;
   action: () => void;
@@ -46,4 +47,16 @@ export function commandKeyAction(key: string): CommandKeyAction | null {
     default:
       return null;
   }
+}
+
+/**
+ * Si la tecla abre o cierra la paleta: ⌘ o Ctrl más `triggerKey`, sin Mayús ni Alt y sin distinguir mayúsculas
+ * (con Bloq Mayús, Ctrl+K sigue abriendo). Con `false` o `''` el atajo está apagado.
+ */
+export function isTriggerShortcut(
+  e: { key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean },
+  triggerKey: string | false,
+): boolean {
+  if (!triggerKey || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return false;
+  return e.key.toLowerCase() === triggerKey.toLowerCase();
 }

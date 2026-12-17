@@ -277,9 +277,42 @@ export function addMonthsKeepDay(d: Date, n: number): Date {
     return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
 }
 
+/** El mes y el año como los escribe el idioma, sin forzar la mayúscula: el nombre accesible de cada mes de la vista de meses. */
+export function monthYearName(displayMonth: Date, locale: string): string {
+    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(displayMonth);
+}
+
 export function monthYearLabel(displayMonth: Date, locale: string): string {
     const s = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(displayMonth);
     return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Palabras de enlace entre el mes y el año que el título compacto quita («septiembre de 2026»). Cualquier otro texto (el «m.» del lituano, el «năm» del vietnamita) se conserva. */
+const ENLACES = new Set(['de', 'del', 'da', 'do', 'di', "d'", 'd’']);
+
+function mesYAnio(displayMonth: Date, locale: string, month: 'long' | 'short', sinEnlaces: boolean): string {
+    const partes = new Intl.DateTimeFormat(locale, { month, year: 'numeric' }).formatToParts(displayMonth);
+    const [m, a] = [partes.findIndex((p) => p.type === 'month'), partes.findIndex((p) => p.type === 'year')];
+    const [desde, hasta] = [Math.min(m, a), Math.max(m, a)];
+    const s = partes
+        .map((p, i) => (sinEnlaces && p.type === 'literal' && i > desde && i < hasta && ENLACES.has(p.value.trim().toLowerCase()) ? ' ' : p.value))
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * El mes y el año sin la palabra de enlace («septiembre 2026», no «septiembre de 2026»): es el texto del título que abre las vistas, donde el ancho
+ * del calendario es fijo. Sólo se quitan los enlaces de la lista (`de`, `del`…) que están entre el mes y el año.
+ */
+export function monthYearCompact(displayMonth: Date, locale: string): string {
+    return mesYAnio(displayMonth, locale, 'long', true);
+}
+
+/** La forma corta del título («sept 2026»), para cuando ni la compacta entra en el ancho del calendario. */
+export function monthYearShort(displayMonth: Date, locale: string): string {
+    return mesYAnio(displayMonth, locale, 'short', true);
 }
 
 export function moveFocusByKey(
@@ -456,4 +489,61 @@ export function resolveTypedDateTime(text: string, locale: string, src: Unavaila
     if (!text.trim()) return null;
     const d = parseDateTime(text, locale);
     return d && !isUnavailable(d, src) && d.getTime() === clampDateTime(d, src.min, src.max).getTime() ? d : undefined;
+}
+
+export const MONTH_COLS = 3;
+export const YEAR_COLS = 4;
+export const YEAR_PAGE = 12;
+
+export function moveCellKey(key: string, index: number, count: number, cols: number, rtl = false): number | null {
+    const fila = Math.floor(index / cols);
+    const acotar = (i: number) => Math.min(count - 1, Math.max(0, i));
+    switch (key) {
+        case 'ArrowLeft':
+            return acotar(index + (rtl ? 1 : -1));
+        case 'ArrowRight':
+            return acotar(index + (rtl ? -1 : 1));
+        case 'ArrowUp':
+            return index - cols >= 0 ? index - cols : index;
+        case 'ArrowDown':
+            return index + cols < count ? index + cols : Math.floor((count - 1) / cols) > fila ? count - 1 : index;
+        case 'Home':
+            return fila * cols;
+        case 'End':
+            return acotar(fila * cols + cols - 1);
+        default:
+            return null;
+    }
+}
+
+export function typedYear(typed: string, years: readonly number[]): number | null {
+    if (!/^\d+$/.test(typed)) return null;
+    return years.find((y) => String(y).startsWith(typed)) ?? null;
+}
+
+export function typeDigit(pending: string, digit: string, min: number, max: number): { value: number; pending: string; done: boolean } {
+    const completo = pending ? Number(pending + digit) : NaN;
+    if (completo <= max) return { value: Math.max(min, completo), pending: '', done: true };
+    const primero = Number(digit);
+    const done = primero * 10 > max;
+    return { value: Math.min(max, Math.max(min, primero)), pending: done ? '' : digit, done };
+}
+
+/**
+ * La hora que dice un texto pegado en una parte del campo: «14:30», «2:30 PM», «9.05 a. m.». Devuelve la hora en 24 y los minutos, o `null` si no es una hora.
+ * Sin período, en reloj de 12 horas las horas de 1 a 12 conservan el período `pm` actual; en reloj de 24 valen tal cual.
+ */
+export function resolvePastedTime(text: string, cycle: HourCycle, currentPm: boolean): { hours: number; minutes: number } | null {
+    const m = /^\s*(\d{1,2})\s*[:.hH]\s*(\d{2})\s*(?:([ap])\.?\s*m?\.?)?\s*$/i.exec(text);
+    if (!m) return null;
+    const [h, minutes, periodo] = [Number(m[1]), Number(m[2]), m[3]?.toLowerCase()];
+    if (minutes > 59) return null;
+    if (periodo) return h >= 1 && h <= 12 ? { hours: from12Hour(h, periodo === 'p'), minutes } : null;
+    if (cycle === 12 && h >= 1 && h <= 12) return { hours: from12Hour(h, currentPm), minutes };
+    return h <= 23 ? { hours: h, minutes } : null;
+}
+
+export function timeValueText(part: 'hour' | 'minute', value: number, cycle: HourCycle, period: string, locale = 'en'): string {
+    if (part === 'minute') return dos(value);
+    return cycle === 12 ? `${value} ${period}` : new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(value);
 }

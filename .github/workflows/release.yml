@@ -1,4 +1,5 @@
-# Publicación de @taishods/core en el registro público de npm, con procedencia (--provenance).
+# Publicación de @taishods/core y de `taisho` (el paquete que reenvía al CLI del Core) en el registro público de npm,
+# con procedencia (--provenance).
 #
 # Dos jobs con privilegios separados:
 #   1. «construir»: instala dependencias, corre las pruebas, arma dist-core/ y lo empaqueta en un .tgz con su checksum.
@@ -11,8 +12,9 @@
 # Sin token de larga vida: npm confía en este workflow por OIDC («trusted publishing»). Lo que hay que configurar a
 # mano, una sola vez:
 #
-#   En npmjs.com → paquete @taishods/core → Settings → Trusted Publisher → GitHub Actions:
+#   En npmjs.com → paquete @taishods/core y paquete taisho → Settings → Trusted Publisher → GitHub Actions:
 #     Organization o usuario: taishoDS · Repositorio: core · Workflow: release.yml · Environment: publicar
+#     · Allowed actions: «Allow npm publish» (configurado el 2026-12-12 en los dos paquetes).
 #   En GitHub → este repo → Settings → Environments → New environment «publicar»:
 #     Required reviewers = el mantenedor. Es la parada manual: el job «publicar» no empieza hasta que se apruebe, y es
 #     el único job que usa este environment (el de construcción corre sin aprobación, no tiene permiso de publicar).
@@ -50,13 +52,15 @@ jobs:
     outputs:
       archivo: ${{ steps.empaquetar.outputs.archivo }}
       sha256: ${{ steps.empaquetar.outputs.sha256 }}
+      archivo_cli: ${{ steps.empaquetar.outputs.archivo_cli }}
+      sha256_cli: ${{ steps.empaquetar.outputs.sha256_cli }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
 
@@ -104,20 +108,35 @@ jobs:
             exit 1
           fi
 
-      # El .tgz que se publica es exactamente este: se calcula su checksum acá y el job de publicación lo vuelve a verificar.
-      - name: Empaquetar y calcular el checksum
+      # `taisho` no tiene código propio: va en la misma versión y depende del Core exacto de esta etiqueta.
+      - name: Verificar el paquete taisho
+        run: |
+          CLI=scripts/npm-reserva-taisho/package.json
+          NOMBRE="$(node -p "require('./$CLI').name")"
+          VERSION="$(node -p "require('./$CLI').version")"
+          CORE="$(node -p "require('./$CLI').dependencies['@taishods/core']")"
+          if [[ "$NOMBRE" != "taisho" || "$VERSION" != "${GITHUB_REF_NAME#v}" || "$CORE" != "${GITHUB_REF_NAME#v}" ]]; then
+            echo "::error::$CLI dice $NOMBRE@$VERSION (con @taishods/core $CORE) y la etiqueta es $GITHUB_REF_NAME."
+            exit 1
+          fi
+
+      # Los .tgz que se publican son exactamente estos: se calculan sus checksums acá y el job de publicación los vuelve a
+      # verificar.
+      - name: Empaquetar y calcular los checksums
         id: empaquetar
         run: |
           mkdir -p paquete
-          npm pack ./dist-core --ignore-scripts --pack-destination paquete
-          ARCHIVO="$(ls paquete)"
-          if [[ "$(ls paquete | wc -l)" != "1" || "$ARCHIVO" != *.tgz ]]; then
-            echo "::error::Se esperaba un único .tgz en paquete/ y hay: $ARCHIVO"
+          ARCHIVO="$(npm pack ./dist-core --ignore-scripts --pack-destination paquete | tail -n 1)"
+          ARCHIVO_CLI="$(npm pack ./scripts/npm-reserva-taisho --ignore-scripts --pack-destination paquete | tail -n 1)"
+          if [[ "$(ls paquete | wc -l)" != "2" || ! -f "paquete/$ARCHIVO" || ! -f "paquete/$ARCHIVO_CLI" ]]; then
+            echo "::error::Se esperaban dos .tgz en paquete/ ($ARCHIVO y $ARCHIVO_CLI) y hay: $(ls paquete)"
             exit 1
           fi
-          (cd paquete && sha256sum "$ARCHIVO" > SHA256SUMS)
+          (cd paquete && sha256sum "$ARCHIVO" "$ARCHIVO_CLI" > SHA256SUMS)
           echo "archivo=$ARCHIVO" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(cut -d' ' -f1 paquete/SHA256SUMS)" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "paquete/$ARCHIVO" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "archivo_cli=$ARCHIVO_CLI" >> "$GITHUB_OUTPUT"
+          echo "sha256_cli=$(sha256sum "paquete/$ARCHIVO_CLI" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           cat paquete/SHA256SUMS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -137,7 +156,7 @@ jobs:
     permissions:
       id-token: write   # el token OIDC que npm canjea por permiso de publicación y por la procedencia
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           package-manager-cache: false
@@ -151,22 +170,31 @@ jobs:
           name: paquete
           path: paquete/
 
-      - name: Verificar el checksum
+      - name: Verificar los checksums
         env:
           ARCHIVO: ${{ needs.construir.outputs.archivo }}
           SHA256: ${{ needs.construir.outputs.sha256 }}
+          ARCHIVO_CLI: ${{ needs.construir.outputs.archivo_cli }}
+          SHA256_CLI: ${{ needs.construir.outputs.sha256_cli }}
         run: |
           cd paquete
-          if [[ "$(ls | grep -c '\.tgz$')" != "1" ]]; then
-            echo "::error::El artefacto debe traer un único .tgz."
+          if [[ "$(ls | grep -c '\.tgz$')" != "2" ]]; then
+            echo "::error::El artefacto debe traer dos .tgz: el Core y taisho."
             exit 1
           fi
           # Dos comprobaciones: contra el valor que calculó el job de construcción (salida del job, no del artefacto)
           # y contra el archivo de sumas que viaja en el artefacto.
           echo "$SHA256  $ARCHIVO" | sha256sum --check --strict -
+          echo "$SHA256_CLI  $ARCHIVO_CLI" | sha256sum --check --strict -
           sha256sum --check --strict SHA256SUMS
 
-      - name: Publicar en npm con procedencia
+      # Primero el Core: `taisho` depende de esa versión exacta.
+      - name: Publicar @taishods/core en npm con procedencia
         env:
           ARCHIVO: ${{ needs.construir.outputs.archivo }}
         run: npm publish "./paquete/$ARCHIVO" --provenance --access public
+
+      - name: Publicar taisho en npm con procedencia
+        env:
+          ARCHIVO_CLI: ${{ needs.construir.outputs.archivo_cli }}
+        run: npm publish "./paquete/$ARCHIVO_CLI" --provenance --access public

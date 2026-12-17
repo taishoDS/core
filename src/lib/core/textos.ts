@@ -36,6 +36,24 @@ export interface CoreTexts {
     carouselSlide: (n: number, total: number) => string;
     /** Carousel: nombre de un punto cuando el punto modelo no trae `aria-label`. */
     carouselGoTo: (n: number, total: number) => string;
+    /** DatePicker: nombre del botón del título en la vista de días; `label` es el mes y el año ya formateados («Elegir mes y año, julio de 2026»). */
+    chooseMonthYear: (label: string) => string;
+    /** DatePicker: nombre del botón del título en la vista de meses; `year` ya viene formateado. */
+    chooseYear: (year: string) => string;
+    /** DatePicker: nombre de la grilla de meses. */
+    monthGrid: (year: string) => string;
+    /** DatePicker: nombre de la grilla de años («Años, de 2020 a 2031»). */
+    yearGrid: (from: string, to: string) => string;
+    /** DatePicker: nombre del botón del título en la vista de años («Años 2020–2031»); `from` y `to` ya vienen formateados. */
+    yearRange: (from: string, to: string) => string;
+    /** DatePicker: nombre de la flecha anterior en la vista de meses. */
+    prevYear: string;
+    /** DatePicker: nombre de la flecha siguiente en la vista de meses. */
+    nextYear: string;
+    /** DatePicker: nombre de la flecha anterior en la vista de años (doce años atrás). */
+    prevYears: string;
+    /** DatePicker: nombre de la flecha siguiente en la vista de años (doce años adelante). */
+    nextYears: string;
 }
 
 export type TextosPorIdioma = Record<string, Partial<CoreTexts>>;

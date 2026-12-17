@@ -72,6 +72,15 @@ describe('resolveThemeColors', () => {
 		expect(t.light['--ts-acme-card-gap']).toBeUndefined();
 	});
 
+	it('resuelve el respaldo del material: en claro el de siempre, en oscuro la superficie 0,03 más clara y el anillo en grayAlpha-300', () => {
+		const t = resolveThemeColors(configDeFabrica()).taisho;
+		expect(t.light['--ts-base-material-bg']).toBe(t.light['--color-background-100']);
+		expect(t.dark['--ts-base-material-bg']).toMatch(HEX);
+		expect(t.dark['--ts-base-material-bg']).toBe(compositeOver('oklch(0.15 0 0)', '#000'));
+		expect(t.light['--ts-base-material-border']).toBe(t.light['--color-grayAlpha-200']);
+		expect(t.dark['--ts-base-material-border']).toBe(t.dark['--color-grayAlpha-300']);
+	});
+
 	it('da un resultado por tema', () => {
 		const config: TaishoConfig = { themes: { a: { colors: { brand: '#7c3aed' } }, b: { colors: { brand: '#d42424' } } }, fontFaces: [] };
 		const r = resolveThemeColors(config);

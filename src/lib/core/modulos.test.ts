@@ -63,7 +63,7 @@ describe('tabla de módulos del Core', () => {
 	});
 
 	it('todo data-ts-* que el JS de un módulo pesado consulta tiene dueño', () => {
-		const PROPIOS = new Set(['anchor', 'busy', 'content', 'focused']);
+		const PROPIOS = new Set(['anchor', 'busy', 'content', 'cursor', 'focused', 'view']);
 		const sinDueno: string[] = [];
 		for (const n of nombres.filter((x) => MODULOS[x].pesado)) {
 			const codigo = sinComentarios(fuente(archivoDe(n)));

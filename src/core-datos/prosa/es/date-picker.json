@@ -17,6 +17,7 @@
       "Es sólo una hora, sin fecha, o un valor que no es una fecha → el control que corresponda."
     ],
     "dos": [
+      "Si la fecha puede estar lejos, el título del calendario va como botón (`data-ts-date-view-button`): abre los meses y los años en el mismo panel, y elegir un mes o un año sólo mueve la vista, no el valor.",
       "Se restringe a las fechas válidas con `data-ts-min`/`data-ts-max`, y los días sueltos que no se pueden elegir se marcan con `data-ts-disabled-weekdays`, `data-ts-disabled-dates` o `setDatePickerDisabledDate`.",
       "`data-ts-day-marks` señala eventos con un punto y un texto corto: el texto llega al lector de pantalla y al `title`.",
       "Mientras se traen marcas o días no disponibles del servidor, se llama a `setDatePickerLoading(root, true)`: no bloquea el campo.",
@@ -54,6 +55,34 @@
     {
       "keys": "Mayús + RePág / AvPág",
       "action": "Año anterior y siguiente."
+    },
+    {
+      "keys": "Escape (vistas de mes y de año)",
+      "action": "Sube un nivel: de los años a los meses y de los meses a los días. Sólo desde los días cierra el panel."
+    },
+    {
+      "keys": "RePág / AvPág (vistas de mes y de año)",
+      "action": "De a un año en la vista de meses y de a doce años en la de años."
+    },
+    {
+      "keys": "Dígitos (vista de años)",
+      "action": "Escribir un año salta a él, y si no se puede elegir queda en el más cercano permitido."
+    },
+    {
+      "keys": "Arriba / Abajo (hora)",
+      "action": "Suma o resta uno a la parte enfocada y da la vuelta en los bordes (23 a 00, 59 a 00)."
+    },
+    {
+      "keys": "RePág / AvPág (hora)",
+      "action": "Una hora en la parte de horas y diez minutos en la de minutos, con la misma vuelta."
+    },
+    {
+      "keys": "a / p (hora de 12 horas)",
+      "action": "Elige AM o PM desde cualquier parte de la hora."
+    },
+    {
+      "keys": "Retroceso (hora)",
+      "action": "Vacía la parte enfocada hasta escribir un valor o salir del campo, donde se restituye."
     },
     {
       "keys": "Enter / Espacio",

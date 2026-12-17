@@ -43,8 +43,8 @@ export function buildUtilitiesCSS(scales: Scales = defaultScales, contrastMode: 
         utilitiesCSS += `@utility ts-floating-${key} { @apply ts-bg-background-100 ts-radius-xl ts-shadow-${key}; }\n`;
     }
 
-    const matBg = 'var(--ts-material-bg, var(--color-background-100))';
-    const matRing = '0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--color-grayAlpha-200))';
+    const matBg = 'var(--ts-material-bg, var(--ts-base-material-bg, var(--color-background-100)))';
+    const matRing = '0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--ts-base-material-border, var(--color-grayAlpha-200)))';
     // Más contraste: el anillo del material pasa a un gris opaco (el contorno de un control lo lleva a 3:1 en su propio bloque).
     const matRingMas = '0 0 0 var(--ts-border-width-1) var(--ts-material-border, var(--color-gray-500))';
     const mat = (radiusKey: string, shadowKey: string) =>

@@ -23,7 +23,8 @@ export function alEscribir(destino: Element): boolean {
 
 export function alCerrar(destino: Element): void {
     const dialogo = dialogoDe(destino);
-    if (!dialogo || dialogo !== destino) return;
+    // `close` llega como tarea aparte: si el diálogo ya se volvió a abrir, el aviso es del cierre anterior.
+    if (!dialogo || dialogo !== destino || dialogo.open) return;
     const campo = dialogo.querySelector<HTMLInputElement>(`[${P}confirm-input]`);
     if (campo) campo.value = '';
     sincronizar(dialogo);

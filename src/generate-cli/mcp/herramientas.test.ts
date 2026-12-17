@@ -42,7 +42,7 @@ describe('herramientas del MCP', () => {
 		// El nivel sale del tier del catálogo, no de los atributos: Modal y Drawer son nativos y Checkbox, Radio, Toggle y Popover
 		// no llevan `data-ts-*`, pero los seis usan el JS del Core.
 		for (const slug of ['modal', 'drawer', 'checkbox', 'radio', 'toggle', 'popover']) expect(lista.find((c: { slug: string }) => c.slug === slug).needsJs, slug).toBe(true);
-		expect(lista.filter((c: { needsJs: boolean }) => c.needsJs)).toHaveLength(43);
+		expect(lista.filter((c: { needsJs: boolean }) => c.needsJs)).toHaveLength(44);
 		expect(lista.length).toBeGreaterThan(43);
 		expect(lista.map((c: { slug: string }) => c.slug)).not.toContain('provider');
 	});

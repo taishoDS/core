@@ -1,5 +1,6 @@
 // TaishoDS Core — Copyright (c) 2026 Pablo Di Filippo. Licencia MIT (ver LICENSE).
 import { oklchToLinear, wcagRatio } from '../lib/theme/color-math';
+import { materialDeRespaldo } from '../lib/theme/opciones';
 import { resolveThemeTokens } from './emit-tokens';
 import { comodo } from './valor-token';
 import type { TaishoExtensions } from './extension';
@@ -178,6 +179,7 @@ export function resolveThemeColors(config: TaishoConfig, extensions: TaishoExten
 			if (matClaro?.[clave]) poner(`--ts-material-${nombre}`, matClaro[clave]!, matOscuro?.[clave] ?? matClaro[clave]!);
 			else if (matOscuro?.[clave]) declaradas.dark[`--ts-material-${nombre}`] = matOscuro[clave]!;
 		}
+		for (const [k, v] of materialDeRespaldo(t.colors.background?.['100']?.dark)) poner(k, v);
 		for (const { prefix, tokens } of Object.values(t.components)) {
 			for (const [k, v] of Object.entries(tokens)) if (PARECE_COLOR.test(comodo(v).trim())) poner(`--ts-${prefix}-${k}`, comodo(v));
 		}

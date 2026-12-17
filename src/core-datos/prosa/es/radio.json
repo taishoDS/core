@@ -16,11 +16,13 @@
       "Las opciones van siempre dentro de un `role=\"radiogroup\"`, con una marcada por defecto.",
       "El grupo lleva un nombre (`aria-label`): es lo que nombra la pregunta (“Entorno”). Dentro del HTML de `field`, el nombre lo pone el `field`.",
       "El error se muestra una vez en el grupo, no en cada opción.",
-      "Las opciones se ordenan con lógica (frecuencia, magnitud)."
+      "Las opciones se ordenan con lógica (frecuencia, magnitud).",
+      "Los datos que acompañan a una opción (su estado, su entorno) van al final, en el sufijo (`radio-suffix`, con `has-suffix` en la opción): describe al radio y no entra en su nombre, que sigue siendo el label."
     ],
     "donts": [
       "No se usa para una sola opción de sí/no → `checkbox`.",
-      "No se usa para listas largas: se vuelve una pared de opciones → `select`."
+      "No se usa para listas largas: se vuelve una pared de opciones → `select`.",
+      "No se pone un botón ni un enlace en el sufijo: va dentro del label, y un clic ahí elige la opción."
     ],
     "related": [
       "segmented-control",

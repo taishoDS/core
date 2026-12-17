@@ -170,6 +170,56 @@ describe('Select emitido', () => {
 	});
 });
 
+describe('presionar un control deshabilitado con el panel abierto cierra (el navegador no emite click ahí)', () => {
+	const deshabilitado = () => {
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.disabled = true;
+		b.innerHTML = '<span>Deshabilitado</span>';
+		document.body.append(b);
+		return b;
+	};
+	const presionar = (el: Element) => el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+
+	it('Select: cierra el panel, aria-expanded vuelve a false y no queda opción activa (también desde un hijo del botón)', () => {
+		montar('select');
+		const trigger = q('[data-ts-listbox-trigger]');
+		trigger.click();
+		expect(trigger.getAttribute('aria-expanded')).toBe('true');
+		presionar(deshabilitado().firstElementChild!);
+		expect(q('[data-ts-listbox-panel]').hidden).toBe(true);
+		expect(trigger.getAttribute('aria-expanded')).toBe('false');
+		expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+	});
+
+	it('Select: presionar la opción deshabilitada de su propio panel no lo cierra', () => {
+		montar('select');
+		const trigger = q('[data-ts-listbox-trigger]');
+		trigger.click();
+		const propia = q('[data-ts-listbox-panel] [role="option"][disabled]');
+		presionar(propia);
+		expect(q('[data-ts-listbox-panel]').hidden).toBe(false);
+		expect(trigger.getAttribute('aria-expanded')).toBe('true');
+	});
+
+	it('Menu: cierra el panel', () => {
+		montar('menu');
+		q('[data-ts-menu-trigger]').click();
+		expect(q('[data-ts-menu-panel]').hidden).toBe(false);
+		presionar(deshabilitado());
+		expect(q('[data-ts-menu-panel]').hidden).toBe(true);
+	});
+
+	it('sin control deshabilitado, presionar afuera no cierra (el cierre sigue siendo al hacer click)', () => {
+		montar('select');
+		q('[data-ts-listbox-trigger]').click();
+		const p = document.createElement('p');
+		document.body.append(p);
+		presionar(p);
+		expect(q('[data-ts-listbox-panel]').hidden).toBe(false);
+	});
+});
+
 describe('Select emitido: botón de limpiar', () => {
 	it('el ejemplo con clearable trae la selección y el botón, y limpiar devuelve el foco al disparador', () => {
 		montar('select');
@@ -685,7 +735,8 @@ describe('CommandPalette emitida', () => {
 	it('monta sobre <dialog> nativo, que es lo que le da modal y foco gratis', () => {
 		montar('command-palette');
 		expect(q('[data-ts-command-dialog]').tagName).toBe('DIALOG');
-		expect(qq('[role="option"]').length).toBe(3);
+		// La primera paleta del ejemplo (el emitido trae también la de los productos con dato).
+		expect(qq('[data-ts-command-palette]:first-of-type [role="option"]').length).toBe(3);
 	});
 
 	it('filtra por las palabras clave, no sólo por la etiqueta', () => {
@@ -694,7 +745,7 @@ describe('CommandPalette emitida', () => {
 		input.value = 'crear';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 
-		const visibles = qq('[role="option"]').filter((o) => !o.hidden);
+		const visibles = qq('[data-ts-command-palette]:first-of-type [role="option"]').filter((o) => !o.hidden);
 		expect(visibles.map((o) => o.textContent?.trim())).toEqual(['Nuevo archivo']);
 	});
 });
@@ -890,9 +941,9 @@ describe('DatePicker emitido con disparador y popover', () => {
 
 	it('cada disparador nombra su panel con `popovertarget`, trae aria-haspopup y aria-expanded="false"', () => {
 		montar('date-picker');
-		expect(disparadores()).toHaveLength(26);
+		expect(disparadores()).toHaveLength(27);
 		const conPanel = disparadores().filter((d) => !d.classList.contains('is-readonly'));
-		expect(conPanel).toHaveLength(25);
+		expect(conPanel).toHaveLength(26);
 		for (const d of conPanel) {
 			const panel = panelDe(d);
 			expect(panel.getAttribute('popover')).toBe('auto');

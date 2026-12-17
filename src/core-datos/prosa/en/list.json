@@ -1,0 +1,36 @@
+{
+  "nombre": "List",
+  "guia": {
+    "what": "Rows with media, a title, a description, and actions, separated by a line. A row can be static, lead to another page through a link in the title (`ts list-link`) that covers the whole row, or be a setting with its control in `ts list-actions`.",
+    "whenUse": [
+      "Records that are read one at a time, with text of different lengths: open sessions, members, invoices.",
+      "A settings page, where each row names and describes a control (Toggle, Select, Button).",
+      "A list of destinations, where each row leads to its detail page and can have its own actions."
+    ],
+    "whenAvoid": [
+      "The records are compared column by column or need sorting → `table`.",
+      "One option has to be picked from several rows → `radio` with `is-card`.",
+      "The list is empty. Use an `empty-state` instead.",
+      "Each item is a visual piece with an image and several sections → `card`."
+    ],
+    "dos": [
+      "Always put `role=\"list\"` on the root. Without bullets, Safari may stop announcing it as a list.",
+      "Put `aria-hidden=\"true\"` on the media. Anything informative goes in the title or the description.",
+      "In a settings row, the title names the control (`<label for>` or `aria-labelledby`) and the description comes through `aria-describedby`.",
+      "A button whose text repeats on every row adds the row to its name, with `aria-labelledby` or an `sr-only` span.",
+      "Media and control sizes follow the list size: a 16, 20, or 24 icon and an `sm`, `md`, or `lg` Avatar in `size-sm`, `size-md`, and `size-lg`."
+    ],
+    "donts": [
+      "Don’t wrap the row in a link or a button. The link goes in the title and the actions stay separate.",
+      "Don’t add `<hr>` elements between rows. The dividers are already a border on the `<li>`."
+    ],
+    "related": [
+      "table",
+      "radio",
+      "empty-state",
+      "card",
+      "menu"
+    ]
+  },
+  "nucleo": "The rows are CSS, and the interactive row is a native link or button. The JS the examples bring is for the controls in the actions (Menu, Select) and for the Avatar. Nothing of its own. The example’s `data-ts-*` attributes belong to Menu, Select, and Avatar, and each one’s Core script handles them."
+}

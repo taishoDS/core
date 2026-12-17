@@ -1,0 +1,36 @@
+{
+  "nombre": "List",
+  "guia": {
+    "what": "Filas con un medio, un título, una descripción y acciones, separadas por una línea. La fila puede ser estática, llevar a otra página con un enlace en el título (`ts list-link`) que cubre toda la fila, o ser un ajuste con su control en `ts list-actions`.",
+    "whenUse": [
+      "Registros que se leen de a uno, con distinto largo de texto: sesiones abiertas, miembros, facturas.",
+      "Una página de ajustes: cada fila nombra y describe un control (Toggle, Select, Button).",
+      "Una lista de destinos: cada fila lleva a su detalle y puede tener acciones propias."
+    ],
+    "whenAvoid": [
+      "Los registros se comparan columna por columna o hay que ordenarlos → `table`.",
+      "Hay que elegir una opción entre varias filas → `radio` con `is-card`.",
+      "La lista está vacía: en su lugar va un `empty-state`.",
+      "Cada elemento es una pieza visual con imagen y varias secciones → `card`."
+    ],
+    "dos": [
+      "La raíz lleva siempre `role=\"list\"`: sin viñetas, Safari puede dejar de anunciarla como lista.",
+      "El medio va con `aria-hidden=\"true\"`: lo que informa se escribe en el título o en la descripción.",
+      "En una fila de ajuste, el título nombra al control (`<label for>` o `aria-labelledby`) y la descripción llega por `aria-describedby`.",
+      "Un botón cuyo texto se repite en cada fila suma la fila a su nombre, con `aria-labelledby` o un `sr-only`.",
+      "El tamaño del medio y de los controles sigue al de la lista: ícono 16, 20 o 24 y Avatar `sm`, `md` o `lg` en `size-sm`, `size-md` y `size-lg`."
+    ],
+    "donts": [
+      "No se pone un enlace o un botón alrededor de la fila: el enlace va en el título y las acciones quedan aparte.",
+      "No se agregan `<hr>` entre filas: las divisiones ya son un borde del `<li>`."
+    ],
+    "related": [
+      "table",
+      "radio",
+      "empty-state",
+      "card",
+      "menu"
+    ]
+  },
+  "nucleo": "Las filas son CSS: la fila interactiva es un enlace o un botón nativo. El JS que traen los ejemplos es el de los controles de las acciones (Menu, Select) y el del Avatar. Nada propio. Los atributos `data-ts-*` del ejemplo son de Menu, Select y Avatar, y los resuelve el Core de cada uno."
+}

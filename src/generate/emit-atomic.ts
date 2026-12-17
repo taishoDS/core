@@ -586,6 +586,7 @@ export function buildAtomicCSS(
     atomicCSS += `@utility ts-scheme-light { color-scheme: light; color: var(--color-gray-1000); }\n`;
     atomicCSS += `@utility ts-scheme-dark { color-scheme: dark; color: var(--color-gray-1000); }\n`;
     atomicCSS += `@utility ts-list-disc { list-style: disc; }\n`;
+    atomicCSS += `@utility ts-list-decimal { list-style: decimal; }\n`;
 
 
     return atomicCSS;
